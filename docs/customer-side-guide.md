@@ -409,6 +409,24 @@ Browser `POST /contact` → middleware (CSRF check, `throttle`) → `routes/web.
 **Request flow (home hero)**
 `GET /` → `HomeController@index` → `SitePhotos::find('hero')` (checks `hero.webp`, `hero.jpg`, …) → `pages/home.blade.php` → `<x-site.photo>` prints `<img>` or the placeholder.
 
+### Polish 2 – Luxury home design (done)
+
+**What was built**
+- Hero: soft blush glow background (CSS gradients), **arch-shaped photo** (`border-radius: 50% 50% 1.5rem 1.5rem / 40% 40% …` = half circle on top) with a thin rose-gold copy of the arch behind it, a small rose-gold sparkle, **"Feel Beautiful" in Great Vibes** (script font), a trust line "Loved by our clients" with five pink stars (screen readers hear "rated 5 out of 5"), and two buttons with an arrow that slides 4 px on hover/focus.
+- Great Vibes (`public/fonts/great-vibes.woff2`, OFL, copyright added to `OFL.txt`), preloaded only on the home page through the new `@yield('preload')` in the layout head.
+- Services strip: icons in white circles with a rose-gold ring; on hover/focus a soft rose-gold + pink glow.
+- `<x-site.divider />`: rose-gold line – flower – line, above "Featured Services" and "About us".
+- Testimonials became the one **dark luxury section** (`.section-dark`): black with faint pink/rose-gold glows, rose-gold eyebrow, stars and names, white heading, soft-blush text, a pink quote mark on each card. The last call-to-action is now a **light** blush band (`.cta-band-light`), so two dark blocks never sit next to each other.
+- Reduced motion: the arrow and the card lift do not move at all (`transform: none`), and every transition is instant.
+
+**Contrast (WCAG AA)**
+| Text | Background | Ratio | Rule |
+|---|---|---|---|
+| Soft blush `#EADBD5` (review text) | `#111013` | ≈ 13 : 1 | body text ≥ 4.5 |
+| Rose-gold `#C99A72` (eyebrow, names, stars) | `#111013` | ≈ 7.5 : 1 | small headings on dark allowed |
+| Pink `#D93678` ("Feel Beautiful", large script) | white | ≈ 4.4 : 1 | large text ≥ 3 |
+| Text secondary `#51433F` | soft blush (CTA band) | ≈ 7 : 1 | body text ≥ 4.5 |
+
 ---
 
 ## 4. Security
@@ -474,6 +492,7 @@ Full rules: `CLAUDE.md`, Section 11.
 | `<x-site.service-card :service="$service" />` | Service card with price and "Book this" | C2a |
 | `<x-site.offer-card :offer="$offer" />` | Offer card with promo code + Copy button | C2a |
 | `<x-site.staff-card :staff="$staff" />` | Stylist card with "Book with {name}" | C2a |
+| `<x-site.divider />` | Decorative rose-gold line with a flower (`aria-hidden`) | Home |
 | `<x-site.photo :photo="$photo" alt="…" icon="stars" />` | Real photo or gradient placeholder | Home, about |
 | `<x-site.field-error name="email" />` | Server error message under a form field (`invalid-feedback`, `id="email-error"`) | Forms |
 | `<x-site.social-links class="…" />` | Social icons (Facebook, Instagram, TikTok, WhatsApp, …); hidden when the list is empty | SEO/polish |
@@ -487,6 +506,13 @@ Full rules: `CLAUDE.md`, Section 11.
 ---
 
 ## 6. Viva questions
+
+### Luxury design
+1. **How is the arch made without an image?** `border-radius: 50% 50% 1.5rem 1.5rem / 40% 40% 1.5rem 1.5rem`: the values before `/` are horizontal radii, after `/` vertical. Half the width across and 40 % of a 4:5 height gives a half circle on top.
+2. **Why only a few words in the script font?** Script fonts are hard to read in small sizes. It is used only for the large "Feel Beautiful", in pink, which is allowed for large text.
+3. **Why preload the script font only on the home page?** Only the home page uses it. Preloading it on every page would waste data.
+4. **How is reduced motion respected?** In `@media (prefers-reduced-motion: reduce)` transitions become instant and the hover movements (`transform`) are switched off.
+5. **Why is the final call-to-action light now?** The testimonials became the dark section; two dark blocks in a row would feel heavy, and the design rule says dark only for one or two highlights.
 
 ### Real photos
 1. **Why check the file in PHP and not in the view?** Views only show data. The controller asks `SitePhotos::find()` and passes `null` or the photo; the view just prints it.

@@ -3,6 +3,7 @@
 
 {{-- figcaption must be a direct child of figure, so the figure itself is the card body --}}
 <figure class="card card-body testimonial-card h-100">
+    <i class="bi bi-quote testimonial-quote" aria-hidden="true"></i>
     <div class="stars" aria-hidden="true">
         @for ($i = 1; $i <= 5; $i++)
             @if ($i <= $review->rating)

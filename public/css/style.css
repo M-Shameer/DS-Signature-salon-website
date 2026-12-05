@@ -22,6 +22,15 @@
     font-display: swap;
 }
 
+/* Script font for a few decorative words ("Feel Beautiful"). Only large text, never body text. */
+@font-face {
+    font-family: "Great Vibes";
+    src: url("../fonts/great-vibes.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
 /* ---------- 2. Design tokens + Bootstrap overrides ---------- */
 :root {
     /* Our colours */
@@ -40,6 +49,7 @@
     /* Our fonts (with fallbacks) */
     --font-heading: "Playfair Display", Georgia, serif;
     --font-body: "Montserrat", system-ui, sans-serif;
+    --font-script: "Great Vibes", "Brush Script MT", cursive;
 
     /* Bootstrap reads these variables, so changing them here
        changes the whole site (body, links, focus ring, borders). */
@@ -393,8 +403,14 @@ textarea:focus-visible,
 }
 
 /* ---------- 9b. Home: hero ---------- */
+/* Soft blush glow in the corners on a white background (pure CSS, no image) */
 .hero {
-    background-color: var(--white);
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 90% 10%, rgba(234, 219, 213, 0.9), transparent 45%),
+        radial-gradient(circle at 0% 100%, rgba(201, 154, 114, 0.15), transparent 40%),
+        var(--white);
     padding: 3rem 0 4rem;
 }
 
@@ -412,13 +428,64 @@ textarea:focus-visible,
     margin-bottom: 2rem;
 }
 
-.hero-image {
+/* "Feel Beautiful" in the script font, on its own line. Large pink text is allowed (CLAUDE.md 11). */
+.hero-script {
     display: block;
+    font-family: var(--font-script);
+    font-weight: 400;
+    font-size: 1.45em;
+    line-height: 1.1;
+    color: var(--signature-pink);
+}
+
+/* Arch: the top is a half circle (50% wide, 40% of the 4:5 height), the bottom softly rounded. */
+.hero-frame {
+    position: relative;
+    max-width: 30rem;
+    margin-inline: auto;
+    padding: 0 0 1rem 1rem;
+}
+
+/* Thin rose-gold copy of the arch, a little lower and to the left (decoration) */
+.hero-frame::before {
+    content: "";
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    bottom: 0;
+    left: 0;
+    border: 1px solid var(--rose-gold);
+    border-radius: 50% 50% 1.5rem 1.5rem / 40% 40% 1.5rem 1.5rem;
+}
+
+.hero-image {
+    position: relative;
+    display: flex;
     width: 100%;
     height: auto;
-    aspect-ratio: 8 / 9;
+    aspect-ratio: 4 / 5;
     object-fit: cover;
-    border-radius: 2rem;
+    border-radius: 50% 50% 1.5rem 1.5rem / 40% 40% 1.5rem 1.5rem;
+    box-shadow: 0 20px 40px rgba(17, 16, 19, 0.12);
+}
+
+.hero-sparkle {
+    position: absolute;
+    top: 8%;
+    left: 0;
+    font-size: 2rem;
+    color: var(--rose-gold);
+}
+
+/* "Loved by our clients" + stars under the buttons */
+.trust-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    margin: 1.75rem 0 0;
+    font-weight: 600;
+    color: var(--text-secondary);
 }
 
 /* Real photos fill their box without stretching (object-fit: cover crops the edges). */
@@ -457,16 +524,24 @@ textarea:focus-visible,
     color: var(--signature-pink-dark);
 }
 
+/* Icon in a circle: white inside, rose-gold ring, pink icon. Glows softly on hover. */
 .category-icon {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 3.5rem;
-    height: 3.5rem;
+    width: 4rem;
+    height: 4rem;
+    border: 1px solid var(--rose-gold);
     border-radius: 50%;
-    background-color: var(--soft-blush);
+    background: radial-gradient(circle, var(--white) 55%, var(--soft-blush));
     color: var(--signature-pink);
-    font-size: 1.5rem;
+    font-size: 1.6rem;
+    transition: box-shadow 0.3s ease, background-color 0.3s ease;
+}
+
+.category-card:hover .category-icon,
+.category-card:focus-visible .category-icon {
+    box-shadow: 0 0 0 6px rgba(201, 154, 114, 0.18), 0 8px 24px rgba(217, 54, 120, 0.25);
 }
 
 .category-name {
@@ -887,6 +962,94 @@ textarea:focus-visible,
     letter-spacing: 0.05em;
 }
 
+/* ---------- 9j-2. Luxury details (home) ---------- */
+/* Button arrow slides a little to the right on hover/focus (no movement with reduced motion). */
+.btn-arrow .bi-arrow-right {
+    display: inline-block;
+    margin-left: 0.35rem;
+    transition: transform 0.25s ease;
+}
+
+.btn-arrow:hover .bi-arrow-right,
+.btn-arrow:focus-visible .bi-arrow-right {
+    transform: translateX(4px);
+}
+
+/* Rose-gold line – small flower – line, between sections */
+.divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    color: var(--rose-gold);
+}
+
+.divider-line {
+    flex: 0 1 8rem;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--rose-gold));
+}
+
+.divider-line:last-child {
+    background: linear-gradient(90deg, var(--rose-gold), transparent);
+}
+
+/* The dark luxury section (testimonials). Text colours keep strong contrast on black:
+   soft blush 13:1, white 18:1, rose-gold 7.5:1 (allowed for small headings on dark). */
+.section-dark {
+    position: relative;
+    background:
+        radial-gradient(circle at 15% 0%, rgba(217, 54, 120, 0.18), transparent 40%),
+        radial-gradient(circle at 85% 100%, rgba(201, 154, 114, 0.16), transparent 40%),
+        var(--primary);
+    color: var(--soft-blush);
+}
+
+.section-dark .eyebrow {
+    color: var(--rose-gold);
+}
+
+.section-dark h2 {
+    color: var(--white);
+}
+
+.section-dark .testimonial-card {
+    background-color: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(201, 154, 114, 0.35);
+    color: var(--soft-blush);
+}
+
+.section-dark .stars,
+.section-dark .testimonial-name {
+    color: var(--rose-gold);
+}
+
+/* Big decorative quote mark in the corner of each review */
+.testimonial-card {
+    position: relative;
+}
+
+.testimonial-quote {
+    position: absolute;
+    top: 0.5rem;
+    right: 1rem;
+    font-size: 3rem;
+    line-height: 1;
+    color: var(--signature-pink);
+    opacity: 0.6;
+}
+
+/* Light version of the call-to-action band */
+.cta-band-light {
+    background: linear-gradient(135deg, var(--soft-blush), var(--white) 60%, var(--soft-blush));
+    border: 1px solid var(--rose-gold);
+    color: var(--text-secondary);
+}
+
+.cta-band-light h2 {
+    color: var(--text-primary);
+}
+
 /* ---------- 9k. Scroll fade-in ---------- */
 /* app.js adds "reveal" only to sections that start below the screen, and only when
    JavaScript runs and the user has not asked for less motion. Without JS nothing is hidden. */
@@ -962,6 +1125,13 @@ textarea:focus-visible,
 @media (prefers-reduced-motion: reduce) {
     .reveal {
         opacity: 1;
+        transform: none;
+    }
+
+    /* No movement at all: cards do not lift, button arrows do not slide. */
+    .card-hover:hover,
+    .btn-arrow:hover .bi-arrow-right,
+    .btn-arrow:focus-visible .bi-arrow-right {
         transform: none;
     }
 
