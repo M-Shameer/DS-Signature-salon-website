@@ -7,7 +7,7 @@
     <x-site.page-header title="Contact Us" text="We would love to hear from you." />
 
     <div class="container section">
-        <div class="row g-5">
+        <div class="row g-4 g-lg-5">
             <div class="col-lg-5">
                 {{-- Details come from config/salon.php (C3: admin settings). An empty value is not shown. --}}
                 <h2 class="h3">Visit or call</h2>

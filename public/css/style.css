@@ -337,8 +337,11 @@ textarea:focus-visible,
 }
 
 /* ---------- 9a. Shared sections, titles and cards ---------- */
+/* Only top and bottom: ".container section" must keep the container's side padding,
+   otherwise rows stick out of the screen on phones. */
 .section {
-    padding: 4rem 0;
+    padding-top: 4rem;
+    padding-bottom: 4rem;
 }
 
 .section-white {
@@ -836,7 +839,21 @@ textarea:focus-visible,
     letter-spacing: 0.05em;
 }
 
-/* ---------- 9k. Error pages ---------- */
+/* ---------- 9k. Scroll fade-in ---------- */
+/* app.js adds "reveal" only to sections that start below the screen, and only when
+   JavaScript runs and the user has not asked for less motion. Without JS nothing is hidden. */
+.reveal {
+    opacity: 0;
+    transform: translateY(1.5rem);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.reveal.is-visible {
+    opacity: 1;
+    transform: none;
+}
+
+/* ---------- 9l. Error pages ---------- */
 .error-logo {
     border-radius: 50%;
     margin-bottom: 1.5rem;
@@ -859,7 +876,8 @@ textarea:focus-visible,
     }
 
     .section {
-        padding: 5.5rem 0;
+        padding-top: 5.5rem;
+        padding-bottom: 5.5rem;
     }
 
     .section-title h2,
@@ -883,9 +901,22 @@ textarea:focus-visible,
     }
 }
 
+/* Printing: always show everything */
+@media print {
+    .reveal {
+        opacity: 1;
+        transform: none;
+    }
+}
+
 /* ---------- 11. Reduced motion ---------- */
 /* Turn off animations for users who ask for less motion */
 @media (prefers-reduced-motion: reduce) {
+    .reveal {
+        opacity: 1;
+        transform: none;
+    }
+
     *,
     *::before,
     *::after {
