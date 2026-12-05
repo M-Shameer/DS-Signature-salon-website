@@ -584,6 +584,249 @@ button:focus-visible,
     margin-bottom: 2rem;
 }
 
+/* ---------- 9h. Inner pages: breadcrumb, filter, packages, offers ---------- */
+.breadcrumb {
+    font-size: 0.85rem;
+    margin-bottom: 1rem;
+}
+
+.filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 3rem;
+}
+
+.filter-btn {
+    border: 1px solid var(--signature-pink-dark);
+    border-radius: 50rem;
+    background-color: var(--white);
+    color: var(--signature-pink-dark);
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 0.4rem 1.1rem;
+    text-decoration: none;
+}
+
+.filter-btn:hover,
+.filter-btn.active {
+    background-color: var(--signature-pink-dark);
+    color: var(--white);
+}
+
+.filter-btn:focus-visible {
+    outline: 3px solid var(--signature-pink-dark);
+    outline-offset: 3px;
+}
+
+/* Keeps headings clear of the sticky navbar when jumping to #category */
+.category-section {
+    scroll-margin-top: 6rem;
+}
+
+.category-section + .category-section {
+    margin-top: 3.5rem;
+}
+
+.category-heading {
+    margin-bottom: 1.5rem;
+}
+
+.category-heading .bi {
+    color: var(--signature-pink);
+    margin-right: 0.5rem;
+}
+
+.card-title-link {
+    color: var(--text-primary);
+    text-decoration: none;
+}
+
+.card-title-link:hover {
+    color: var(--signature-pink-dark);
+    text-decoration: underline;
+}
+
+.check-list li {
+    display: flex;
+    gap: 0.6rem;
+    margin-bottom: 0.5rem;
+}
+
+.check-list .bi {
+    color: var(--signature-pink);
+}
+
+.empty-state {
+    text-align: center;
+}
+
+.empty-state > .bi {
+    display: block;
+    font-size: 3rem;
+    color: var(--signature-pink);
+    margin-bottom: 1rem;
+}
+
+.step-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-bottom: 0.75rem;
+    border-radius: 50%;
+    background-color: var(--soft-blush);
+    font-weight: 700;
+}
+
+/* ---------- 9i. Gallery, FAQ, contact, policies ---------- */
+.narrow {
+    max-width: 50rem;
+}
+
+.gallery-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    padding: 1rem;
+    border: 0;
+    border-radius: 1rem;
+    color: var(--text-primary);
+}
+
+.gallery-tile .bi {
+    font-size: 2rem;
+}
+
+.gallery-tile:focus-visible {
+    outline: 3px solid var(--signature-pink-dark);
+    outline-offset: 3px;
+}
+
+.gallery-caption {
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+/* Placeholder gradients (used by tiles and the lightbox) */
+.gallery-tone-1 {
+    background: linear-gradient(135deg, var(--soft-blush), var(--rose-gold));
+}
+
+.gallery-tone-2 {
+    background: linear-gradient(135deg, var(--background), var(--soft-blush));
+}
+
+.gallery-tone-3 {
+    background: linear-gradient(135deg, var(--rose-gold), var(--soft-blush));
+}
+
+.gallery-tone-4 {
+    background: linear-gradient(135deg, var(--soft-blush), var(--white), var(--rose-gold));
+}
+
+.lightbox-picture {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 4 / 3;
+    border-radius: 0.5rem;
+    font-size: 4rem;
+}
+
+.accordion {
+    --bs-accordion-active-bg: var(--soft-blush);
+    --bs-accordion-active-color: var(--text-primary);
+    --bs-accordion-btn-focus-box-shadow: 0 0 0 0.25rem rgba(192, 42, 102, 0.35);
+}
+
+.map-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    aspect-ratio: 16 / 9;
+    border: 2px dashed var(--rose-gold);
+    border-radius: 1rem;
+    background-color: var(--white);
+    color: var(--text-secondary);
+}
+
+.map-placeholder .bi {
+    font-size: 2.5rem;
+}
+
+/* Honeypot: moved off screen so people never see it, but simple bots still fill it */
+.hp-field {
+    position: absolute;
+    left: -10000px;
+}
+
+/* ---------- 9j. Booking ---------- */
+.booking-step + .booking-step {
+    margin-top: 2rem;
+}
+
+.booking-step legend {
+    font-family: var(--font-heading);
+    font-weight: 600;
+}
+
+.choice {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--soft-blush);
+    border-radius: 0.75rem;
+    background-color: var(--white);
+    cursor: pointer;
+}
+
+.choice[hidden] {
+    display: none;
+}
+
+.choice .form-check-input {
+    flex-shrink: 0;
+    margin: 0;
+}
+
+.choice:has(input:checked) {
+    border-color: var(--signature-pink-dark);
+    background-color: var(--background);
+}
+
+.choice:has(input:disabled) {
+    color: var(--text-secondary);
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.choice-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    column-gap: 0.5rem;
+}
+
+.progress {
+    --bs-progress-bar-bg: var(--signature-pink-dark);
+}
+
+.booking-reference {
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+}
+
 /* ---------- 10. Bigger screens ---------- */
 @media (min-width: 576px) {
     .site-logo-name {

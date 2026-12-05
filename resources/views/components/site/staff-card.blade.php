@@ -1,6 +1,6 @@
 {{-- One stylist: photo (or placeholder), name, role, specialties and a "Book with {name}" button.
      $staff has: name, slug, role, specialties, photo_url (null = placeholder). --}}
-@props(['staff'])
+@props(['staff', 'showBio' => false])
 
 <article class="card staff-card card-hover h-100 text-center">
     <div class="card-body d-flex flex-column align-items-center">
@@ -16,6 +16,10 @@
         <h3 class="h5 mb-1">{{ $staff->name }}</h3>
         <p class="staff-role">{{ $staff->role }}</p>
         <p class="small text-secondary">{{ $staff->specialties }}</p>
+
+        @if ($showBio)
+            <p>{{ $staff->bio }}</p>
+        @endif
 
         <a href="{{ route('booking.create', ['staff' => $staff->slug]) }}" class="btn btn-outline-primary mt-auto">
             Book with {{ $staff->name }}

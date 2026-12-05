@@ -47,7 +47,7 @@
             <div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3 justify-content-center">
                 @foreach ($categories as $category)
                     <div class="col">
-                        <a href="{{ route('services.index') }}" class="card category-card card-hover h-100">
+                        <a href="{{ route('services.index') }}#{{ $category->slug }}" class="card category-card card-hover h-100">
                             <span class="category-icon" aria-hidden="true">
                                 <i class="bi bi-{{ $category->icon }}"></i>
                             </span>
@@ -162,25 +162,7 @@
             <div class="row row-cols-1 row-cols-md-3 g-4">
                 @foreach ($testimonials as $review)
                     <div class="col">
-                        <figure class="card testimonial-card h-100">
-                            <div class="card-body">
-                                <div class="stars" aria-hidden="true">
-                                    @for ($i = 1; $i <= 5; $i++)
-                                        @if ($i <= $review->rating)
-                                            <i class="bi bi-star-fill"></i>
-                                        @else
-                                            <i class="bi bi-star"></i>
-                                        @endif
-                                    @endfor
-                                </div>
-                                <p class="visually-hidden">Rated {{ $review->rating }} out of 5</p>
-
-                                <blockquote class="testimonial-text">
-                                    <p>{{ $review->text }}</p>
-                                </blockquote>
-                                <figcaption class="testimonial-name">{{ $review->customer_name }}</figcaption>
-                            </div>
-                        </figure>
+                        <x-site.testimonial-card :review="$review" />
                     </div>
                 @endforeach
             </div>

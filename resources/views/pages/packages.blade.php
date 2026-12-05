@@ -4,10 +4,15 @@
 @section('meta_description', 'Save with DIS Signature Hair & Beauty Salon packages that combine our most popular services.')
 
 @section('content')
-    <section class="page-header">
-        <div class="container">
-            <h1>Packages</h1>
-            <p class="lead mb-0">This page is coming soon.</p>
+    <x-site.page-header title="Packages" text="Combine services and save. Prices in NZD, GST included." />
+
+    <div class="container section">
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            @foreach ($packages as $package)
+                <div class="col">
+                    <x-site.package-card :package="$package" />
+                </div>
+            @endforeach
         </div>
-    </section>
+    </div>
 @endsection
