@@ -20,6 +20,8 @@
     <link rel="stylesheet" href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.min.css') }}">
     {{-- Our own styles load last so they can override Bootstrap. --}}
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+    {{-- Extra <head> tags for one page, e.g. noindex --}}
+    @yield('head')
 </head>
 <body class="d-flex flex-column min-vh-100">
     <a href="#main" class="visually-hidden-focusable skip-link">Skip to main content</a>
@@ -34,5 +36,7 @@
 
     <script src="{{ asset('vendor/bootstrap/js/bootstrap.bundle.min.js') }}" defer></script>
     <script src="{{ asset('js/app.js') }}" defer></script>
+    {{-- Page-specific script files --}}
+    @yield('scripts')
 </body>
 </html>

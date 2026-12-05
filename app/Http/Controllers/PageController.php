@@ -41,18 +41,6 @@ class PageController extends Controller
         return view('pages.contact', ['openingHours' => $this->openingHours()]);
     }
 
-    // Show the booking page (placeholder until phase C4).
-    public function book(): View
-    {
-        return view('booking.create');
-    }
-
-    // Show the "manage my booking" page (placeholder until phase C5).
-    public function myBooking(): View
-    {
-        return view('booking.manage');
-    }
-
     // Show the booking and privacy policies page.
     public function policies(): View
     {

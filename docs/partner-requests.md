@@ -24,6 +24,9 @@ Needed for **Phase C3** (replacing dummy data with real data) unless noted other
 | 6d | `GalleryImage` has `title`, image URL accessor, `category_id` (or category slug), active flag and order | Gallery grid, filter, lightbox, pagination | Gallery | Pending |
 | 6e | `Faq` has `question`, `answer`, order, `active()` scope | FAQ accordion | FAQ | Pending |
 | 6f | `BusinessHour` with a ready display format per day (e.g. `9:00 am – 5:30 pm` / `Closed`) | Contact page and footer | Contact, footer | Pending |
+| 6g | `Booking` reference format (we assume like `DIS-7K4Q2M`, letters/numbers/hyphen, max 20) | Confirmation URL rule and lookup form | C4, C5 | Pending |
+| 6h | `SlotService`: which dates are bookable (closed days, closed dates, max days ahead) as a method or setting, e.g. `booking_days_ahead` | Date step disables closed days | Booking (C4) | Pending |
+| 6i | `SlotService`/`PricingService` method signatures for service OR package, any stylist, promo code | `/book/slots`, `/book/price`, `store` | C4 | Pending |
 
 ## 2. Settings keys (`setting('key')`)
 
