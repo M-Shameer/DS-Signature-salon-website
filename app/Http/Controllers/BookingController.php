@@ -138,13 +138,13 @@ class BookingController extends Controller
         $price = $this->pricing->calculate($serviceId, $packageId, $promoCode);
 
         if ($promoCode && $price['offer_id'] === null) {
-            return back()->withErrors(['promo_code' => $this->badCodeMessage()])->withInput();
+            return redirect()->route('booking.create')->withErrors(['promo_code' => $this->badCodeMessage()])->withInput();
         }
 
         $reference = $this->saveBooking($data, $serviceId, $packageId, $price);
 
         if ($reference === null) {
-            return back()
+            return redirect()->route('booking.create')
                 ->withErrors(['start_time' => 'Sorry, that time has just been booked. Please choose another time.'])
                 ->withInput();
         }
