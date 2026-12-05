@@ -44,6 +44,7 @@ This file tells Claude Code how to work in this project. Follow it in every sess
 - `public/css/style.css`, `public/js/app.js`, `public/js/booking.js`, `public/images/site/**`, `public/fonts/**`
 - `tests/Feature/Site/**`
 - `app/View/Components/Site/**` (classes for site components), `public/robots.txt`
+- `app/Support/Site/**` (small helper classes: `SalonLinks`, `NzPhone`, and the demo `DemoSlotService`, `DemoPricingService`, `DemoBookingStore` until C3)
 - `config/salon.php` (salon name, contact details and opening hours until C3)
 
 **My partner's files (admin side) – NEVER edit these:**

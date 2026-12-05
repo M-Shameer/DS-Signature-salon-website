@@ -19,7 +19,18 @@ class SalonInfoTest extends TestCase
             ->assertSee('09 999 0000')
             ->assertSee('tel:+6499990000')
             ->assertSee('new@example.com')
-            ->assertDontSee('021 064 7348</a>', false);
+            ->assertDontSee('+64 210 647 348</a>', false);
+    }
+
+    // The real phone is shown in international format; the link dials it without spaces.
+    public function test_phone_is_shown_in_international_format(): void
+    {
+        $this->get('/contact')
+            ->assertSee('<a href="tel:+64210647348">+64 210 647 348</a>', false);
+
+        $this->get('/')
+            ->assertSee('<a href="tel:+64210647348">+64 210 647 348</a>', false)
+            ->assertSee('"telephone":"+64210647348"', false);
     }
 
     // An empty value hides its link and icon.

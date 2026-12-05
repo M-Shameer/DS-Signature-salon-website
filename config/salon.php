@@ -16,7 +16,7 @@ return [
     'tagline' => 'Look Good, Feel Beautiful',
 
     // "phone" is what people read; "phone_link" is what the phone dials (no spaces).
-    'phone' => '021 064 7348',
+    'phone' => '+64 210 647 348',
     'phone_link' => '+64210647348',
     'email' => 'hello@example.com',
 

@@ -321,7 +321,7 @@ Something fails (unknown URL, `abort(404)`, bad CSRF token, an exception) → La
 ### Real contact and social links (done)
 
 **What was built**
-- `config/salon.php`: the salon's real phone (`021 064 7348`), WhatsApp (`https://wa.me/64210647348`), Instagram and TikTok links (tracking `?utm…` parts removed). Facebook stays empty; email, address and map are still sample/empty.
+- `config/salon.php`: the salon's real phone (`+64 210 647 348`, shown in international format; `phone_link` `+64210647348`), WhatsApp (`https://wa.me/64210647348`), Instagram and TikTok links (tracking `?utm…` parts removed). Facebook stays empty; email, address and map are still sample/empty.
 - Social links are now one list, `social_links` (`name`, `icon`, `url`). `<x-site.social-links />` shows them with one `@foreach` in the footer and on the contact page; JSON-LD `sameAs` uses the same list.
 - Contact page: a "Chat on WhatsApp" button in the site's own pink button style (only when `whatsapp_url` is a `https://wa.me/` link).
 - Partner request #13c: everything in `config/salon.php` must become an admin setting (social links as an add/edit/delete/reorder list).
