@@ -21,12 +21,12 @@
     {{-- Our own styles load last so they can override Bootstrap. --}}
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
 </head>
-<body>
+<body class="d-flex flex-column min-vh-100">
     <a href="#main" class="visually-hidden-focusable skip-link">Skip to main content</a>
 
     <x-site.navbar />
 
-    <main id="main">
+    <main id="main" class="flex-grow-1">
         @yield('content')
     </main>
 
