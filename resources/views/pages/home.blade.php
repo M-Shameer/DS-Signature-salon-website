@@ -8,7 +8,7 @@
     {{-- 1. Hero --}}
     <section class="hero">
         <div class="container">
-            <div class="row align-items-center g-5">
+            <div class="row align-items-center g-4 g-lg-5">
                 <div class="col-lg-6">
                     <p class="eyebrow">Premium Hair &amp; Beauty Salon</p>
                     <h1 class="hero-title">Look Good, <span class="text-pink">Feel Beautiful</span></h1>
@@ -102,7 +102,7 @@
     {{-- 5. About preview --}}
     <section class="section">
         <div class="container">
-            <div class="row align-items-center g-5">
+            <div class="row align-items-center g-4 g-lg-5">
                 <div class="col-lg-6">
                     <div class="about-image about-placeholder" aria-hidden="true">
                         <i class="bi bi-stars"></i>

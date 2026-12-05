@@ -8,7 +8,7 @@
         :crumbs="[['label' => 'Services', 'url' => route('services.index')]]" />
 
     <div class="container section">
-        <div class="row g-5">
+        <div class="row g-4 g-lg-5">
             <div class="col-lg-8">
                 <h2 class="h3">About this service</h2>
                 <p>{{ $service->description }}</p>

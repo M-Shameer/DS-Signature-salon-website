@@ -4,7 +4,7 @@ This guide explains the **customer (public) side** of the salon website: what ev
 
 - Written in simple English, with Roman Urdu where it helps.
 - **Updated at the end of every phase** (rule in `CLAUDE.md`, Section 2).
-- **Last updated:** SEO and polish branch – accessibility check.
+- **Last updated:** SEO and polish branch (`feature/customer-seo-polish`) complete: salon config, error pages, SEO, accessibility, fade-in and mobile fixes.
 
 ---
 
@@ -54,7 +54,7 @@ Only customer-side files are listed. Admin-side files belong to my partner (see 
 | Path | What it does | Why it exists |
 |---|---|---|
 | `public/css/style.css` | All our CSS: fonts, colour variables, Bootstrap overrides, navbar, footer, page header, reduced motion | One CSS file, no inline styles (CSP rule) |
-| `public/js/app.js` | Navbar shadow, promo code Copy button, category filter, gallery lightbox, "not switched on yet" message for design-only forms | One JS file, no inline scripts (CSP rule) |
+| `public/js/app.js` | Navbar shadow, Esc closes the mobile menu, promo code Copy button, category filter, gallery lightbox, "not switched on yet" message for design-only forms, scroll fade-in | One JS file, no inline scripts (CSP rule) |
 | `public/vendor/bootstrap/` | Bootstrap 5.3.8 CSS + JS bundle (JS includes Popper) | Local copy, **no CDN** |
 | `public/vendor/bootstrap-icons/` | Bootstrap Icons 1.13.1 CSS + `fonts/` | Local copy; the CSS finds fonts by relative path, so the folder structure must stay the same |
 | `public/fonts/` | Playfair Display + Montserrat (variable `woff2`) and `OFL.txt` | Local fonts, no Google Fonts CDN. `OFL.txt` is the free font licence (it must stay with the fonts) |
@@ -290,6 +290,25 @@ Something fails (unknown URL, `abort(404)`, bad CSRF token, an exception) → La
 
 ---
 
+### Subtle animations and mobile polish (done)
+
+**What was built**
+- Sections gently fade in (0.6 s, small move up) the first time they scroll onto the screen: `setupScrollReveal()` in `app.js` with `IntersectionObserver`, classes `.reveal` / `.is-visible` in `style.css`.
+- Every page checked at 375, 768 and 1024 px.
+
+**When the fade-in does NOT run (checked in Chrome)**
+- `prefers-reduced-motion: reduce`: JS stops at once, and the CSS also forces `.reveal` visible.
+- No JavaScript: the `reveal` class is only ever added by JS, so nothing is hidden.
+- Sections already on screen when the page opens are left alone (no flash). Printing always shows everything.
+
+**Mobile bug fixed**
+| Problem | Cause | Fix |
+|---|---|---|
+| On phones (375 px) most pages could scroll sideways by 8–24 px | `.section { padding: 4rem 0 }` on `<div class="container section">` removed the container's side padding, so the row's negative margins stuck out | `.section` now sets only top and bottom padding |
+| Home, About, Contact, Service detail still stuck out by 12 px | `g-5` gutter (3rem) is wider than the container padding | `g-4 g-lg-5`: smaller gap on phones, same look on desktop |
+
+---
+
 ## 4. Security
 
 | Rule | Attack it stops | How / where | Status |
@@ -356,9 +375,19 @@ Full rules: `CLAUDE.md`, Section 11.
 ### Reusable CSS classes (C2a)
 `.section` (section spacing), `.section-white` (white background), `.eyebrow` (small uppercase pink-dark line), `.text-pink` (large headings only), `.card-hover` (gentle lift on hover, off with reduced motion), `.hero-placeholder` / `.about-placeholder` (gradient until real photos), `.cta-band` (dark highlight box).
 
+### Added in the SEO/polish branch
+`--field-border` (input border colour, 3:1 contrast), `.map-frame` (Google Map iframe), `.reveal` / `.is-visible` (scroll fade-in), `.error-logo` (error pages).
+
 ---
 
 ## 6. Viva questions
+
+### Animations and mobile
+1. **What is IntersectionObserver?** A browser API that tells JS when an element enters the screen, without checking on every scroll event.
+2. **Why `unobserve` after the fade-in?** Each section animates only once, and the browser does less work.
+3. **What if JavaScript is off?** Only JS adds the `reveal` class, so everything is visible as normal (progressive enhancement).
+4. **Why respect `prefers-reduced-motion`?** Movement can make some people dizzy or sick; they set this in their operating system.
+5. **Why did the page scroll sideways on phones?** A Bootstrap `.row` has negative side margins that need the container's padding; our `.section` class removed that padding.
 
 ### Accessibility
 1. **Why only one `<h1>`?** It is the page's main title; screen reader users jump between headings to understand the page.
