@@ -138,6 +138,7 @@ Currency **NZD** shown like `$65.00` with "GST incl."; timezone **Pacific/Auckla
 - **Accessibility:** semantic HTML (`header`, `nav`, `main`, `footer`), labels on every input, visible focus, good colour contrast, keyboard-usable booking form.
 - **SEO:** unique `<title>` and meta description per page, Open Graph tags, `sitemap.xml` route, `robots.txt`, `HairSalon` schema.org JSON-LD in the layout.
 - **Git:** work on `feature/customer-<name>` branches from `develop`; small commits like `feat(site): add services page`; merge to `develop` via pull request.
+  - **No `Co-Authored-By` line and no mention of Claude in any commit message or PR description.** This is also set in `.claude/settings.json` (`attribution` = empty). Older commits that still have the line will be cleaned up at the end of the project.
 - **Code style:** PSR-12; run `./vendor/bin/pint` before committing.
 - **Tests (PHPUnit feature tests with `RefreshDatabase`)** in `tests/Feature/Site/`: all pages return 200; inactive services/staff are hidden; booking validation errors; double booking is refused; a tampered price from the browser is ignored; blocked customer can't book; booking lookup needs both reference and phone; rate limits work.
 
