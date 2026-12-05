@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BookingController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OfferController;
 use App\Http\Controllers\PackageController;
@@ -20,6 +21,9 @@ Route::get('/gallery', [PageController::class, 'gallery'])->name('gallery.index'
 Route::get('/about', [PageController::class, 'about'])->name('about');
 Route::get('/faq', [PageController::class, 'faq'])->name('faq');
 Route::get('/contact', [PageController::class, 'contact'])->name('contact');
-Route::get('/book', [PageController::class, 'book'])->name('booking.create');
-Route::get('/my-booking', [PageController::class, 'myBooking'])->name('booking.manage');
+Route::get('/book', [BookingController::class, 'create'])->name('booking.create');
+Route::get('/book/confirmed/{reference}', [BookingController::class, 'confirmed'])
+    ->where('reference', '[A-Z0-9-]{4,20}')
+    ->name('booking.confirmed');
+Route::get('/my-booking', [BookingController::class, 'manage'])->name('booking.manage');
 Route::get('/policies', [PageController::class, 'policies'])->name('policies');

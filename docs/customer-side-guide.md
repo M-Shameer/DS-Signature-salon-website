@@ -4,7 +4,7 @@ This guide explains the **customer (public) side** of the salon website: what ev
 
 - Written in simple English, with Roman Urdu where it helps.
 - **Updated at the end of every phase** (rule in `CLAUDE.md`, Section 2).
-- **Last updated:** Phase C2c (team, gallery, about, FAQ, contact, policies).
+- **Last updated:** Phase C2d (booking form design and manage booking). Phase C2 is complete..
 
 ---
 
@@ -42,7 +42,7 @@ Only customer-side files are listed. Admin-side files belong to my partner (see 
 | Path | What it does | Why it exists |
 |---|---|---|
 | `public/css/style.css` | All our CSS: fonts, colour variables, Bootstrap overrides, navbar, footer, page header, reduced motion | One CSS file, no inline styles (CSP rule) |
-| `public/js/app.js` | Navbar shadow after scrolling; "Copy" button for promo codes (`navigator.clipboard`) | One JS file, no inline scripts (CSP rule) |
+| `public/js/app.js` | Navbar shadow, promo code Copy button, category filter, gallery lightbox, "not switched on yet" message for design-only forms | One JS file, no inline scripts (CSP rule) |
 | `public/vendor/bootstrap/` | Bootstrap 5.3.8 CSS + JS bundle (JS includes Popper) | Local copy, **no CDN** |
 | `public/vendor/bootstrap-icons/` | Bootstrap Icons 1.13.1 CSS + `fonts/` | Local copy; the CSS finds fonts by relative path, so the folder structure must stay the same |
 | `public/fonts/` | Playfair Display + Montserrat (variable `woff2`) and `OFL.txt` | Local fonts, no Google Fonts CDN. `OFL.txt` is the free font licence (it must stay with the fonts) |
@@ -181,6 +181,28 @@ Changed: `DummyData.php`, `PageController.php`, the six `pages/*.blade.php`, `ho
 - Honeypot field already in the form (hidden by CSS class `.hp-field`).
 - Policy and FAQ text is a **draft**; the page says so until the salon confirms it.
 - Gallery pagination is left for C3 (needs real data; filtering with pagination must be decided then).
+
+---
+
+### Phase C2d – Booking and manage booking (done, design only)
+
+**What was built**
+- `/book`: 6 steps (service/package, stylist, date, time, details, review), Back/Next, progress bar, summary. `?service=`, `?package=`, `?staff=` preselect. Only stylists who can do the choice are shown.
+- `/book/confirmed/{reference}`: sample confirmation page (`noindex`).
+- `/my-booking`: reference + phone form.
+- Nothing is saved or sent.
+
+**Files**
+New: `BookingController.php`, `booking/confirmed.blade.php`, `public/js/booking.js`. Changed: `booking/{create,manage}.blade.php`, `routes/web.php`, `PageController.php`, `layouts/app.blade.php` (`@yield('head')`, `@yield('scripts')`), `style.css`.
+
+**Request flow**
+`GET /book?service=balayage` → route `booking.create` → `BookingController@create` (keeps only slugs that exist, builds dates in `Pacific/Auckland`) → `booking/create.blade.php` → `booking.js` shows one step at a time.
+
+**Decisions**
+- Dates are a list of the next 21 days (not a date picker), so closed days can be disabled. Booking starts from tomorrow. Sunday is closed (sample rule).
+- Without JavaScript all steps are visible on one page.
+- The confirmation page shows a fixed sample booking and does not print the reference from the URL. **C4 must show it only from the session.**
+- Radio names `item` (`service:slug` / `package:slug`) and `staff` are design names; C4 maps them to `service_id` / `package_id` / `staff_id`.
 
 ---
 
@@ -339,3 +361,11 @@ Full rules: `CLAUDE.md`, Section 11.
 3. **How does the lightbox work?** One Bootstrap modal. On `show.bs.modal`, `event.relatedTarget` is the clicked tile; we copy its title and tone into the modal.
 4. **Why `textContent` and not `innerHTML`?** `textContent` never treats text as HTML, so it cannot run a script (XSS).
 5. **What does the Privacy Act 2020 require, in short?** Say what you collect and why, keep it safe, and let people see and correct their information.
+
+### Phase C2d – Booking design
+
+1. **How does the multi-step form work?** It is one `<form>` with six `<fieldset>`s. `booking.js` sets `hidden` on all but the current one.
+2. **How is each step checked?** `checkValidity()` / `reportValidity()` on the fields of that step (HTML `required`, `type="email"`, `pattern`). The server will check everything again in C4.
+3. **Someone types `?service=<script>` in the URL. What happens?** The controller only uses a slug that matches a real service; anything else is ignored and never printed.
+4. **Why can't the browser's price be trusted?** Users can change anything in DevTools. In C4 the price comes only from `PricingService` on the server.
+5. **Why use Pacific/Auckland for dates?** The salon is in New Zealand; "tomorrow" must be the salon's tomorrow, not the server's.

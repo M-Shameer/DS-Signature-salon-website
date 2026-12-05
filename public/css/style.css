@@ -769,6 +769,64 @@ button:focus-visible,
     left: -10000px;
 }
 
+/* ---------- 9j. Booking ---------- */
+.booking-step + .booking-step {
+    margin-top: 2rem;
+}
+
+.booking-step legend {
+    font-family: var(--font-heading);
+    font-weight: 600;
+}
+
+.choice {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--soft-blush);
+    border-radius: 0.75rem;
+    background-color: var(--white);
+    cursor: pointer;
+}
+
+.choice[hidden] {
+    display: none;
+}
+
+.choice .form-check-input {
+    flex-shrink: 0;
+    margin: 0;
+}
+
+.choice:has(input:checked) {
+    border-color: var(--signature-pink-dark);
+    background-color: var(--background);
+}
+
+.choice:has(input:disabled) {
+    color: var(--text-secondary);
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.choice-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    column-gap: 0.5rem;
+}
+
+.progress {
+    --bs-progress-bar-bg: var(--signature-pink-dark);
+}
+
+.booking-reference {
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+}
+
 /* ---------- 10. Bigger screens ---------- */
 @media (min-width: 576px) {
     .site-logo-name {
