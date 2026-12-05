@@ -427,6 +427,15 @@ Browser `POST /contact` → middleware (CSRF check, `throttle`) → `routes/web.
 | Pink `#D93678` ("Feel Beautiful", large script) | white | ≈ 4.4 : 1 | large text ≥ 3 |
 | Text secondary `#51433F` | soft blush (CTA band) | ≈ 7 : 1 | body text ≥ 4.5 |
 
+### Polish 3 – Inner pages (done)
+
+**What was built**
+- Page headers: two soft blush/rose-gold glows and very faint diagonal rose-gold lines (`repeating-linear-gradient`), all CSS, no image.
+- Service cards: more padding, a **"Popular"** badge on featured services (`$service->is_featured`, white on pink-dark 5.6 : 1), duration and a highlighted price in one row above a thin line (`.price-row`).
+- Package cards: rose-gold top border, a black **"Save $X"** ribbon, an "Includes" label, a large Playfair price and an arrow button.
+- Team cards: the stylist photo (or placeholder) now has the same **arch shape** as the hero.
+- Gallery: on hover / keyboard focus a rose-gold ring appears; real photos also zoom 6 % with a dark veil (`:has(.gallery-photo)`), while gradient tiles keep dark text without a veil, so the caption always stays readable. No zoom with reduced motion.
+
 ---
 
 ## 4. Security
@@ -506,6 +515,12 @@ Full rules: `CLAUDE.md`, Section 11.
 ---
 
 ## 6. Viva questions
+
+### Inner pages polish
+1. **How is the page-header pattern made?** CSS only: `radial-gradient` for two soft glows and `repeating-linear-gradient(45deg, …)` for thin diagonal lines. No image to download.
+2. **How does the "Popular" badge know when to show?** The data says `is_featured`; the card has one `@if`. No calculation in the view.
+3. **Why does the gallery caption never hide on hover?** Touch screens have no hover, and the caption is the button's name for screen readers.
+4. **What does `:has(.gallery-photo)` do?** It styles a tile only if it contains a real photo, so gradient tiles do not get a dark veil behind dark text.
 
 ### Luxury design
 1. **How is the arch made without an image?** `border-radius: 50% 50% 1.5rem 1.5rem / 40% 40% 1.5rem 1.5rem`: the values before `/` are horizontal radii, after `/` vertical. Half the width across and 40 % of a 4:5 height gives a half circle on top.

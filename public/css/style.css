@@ -252,8 +252,14 @@ textarea:focus-visible,
 }
 
 /* ---------- 8. Page header (top of inner pages) ---------- */
+/* Soft pattern: two blush glows + very faint rose-gold diagonal lines (pure CSS, no image) */
 .page-header {
-    background-color: var(--white);
+    position: relative;
+    background:
+        radial-gradient(circle at 10% 20%, rgba(234, 219, 213, 0.9), transparent 35%),
+        radial-gradient(circle at 90% 80%, rgba(201, 154, 114, 0.18), transparent 35%),
+        repeating-linear-gradient(45deg, rgba(201, 154, 114, 0.06) 0 1px, transparent 1px 18px),
+        var(--white);
     border-bottom: 1px solid var(--soft-blush);
     padding: 3.5rem 0;
     text-align: center;
@@ -559,6 +565,80 @@ textarea:focus-visible,
     font-weight: 700;
 }
 
+.service-price-lg {
+    font-size: 1.75rem;
+    font-family: var(--font-heading);
+}
+
+.price-note {
+    font-size: 0.8rem;
+    font-family: var(--font-body);
+    font-weight: 400;
+    color: var(--text-secondary);
+}
+
+/* Duration left, price right, with a thin rose-gold line above */
+.price-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    margin-bottom: 1rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--soft-blush);
+}
+
+/* More room inside service and package cards */
+.service-card .card-body,
+.package-card .card-body {
+    padding: 1.5rem;
+}
+
+/* Small "Popular" label on featured services (white on pink-dark = 5.6 : 1) */
+.badge-popular {
+    align-self: flex-start;
+    margin-bottom: 0.75rem;
+    padding: 0.2rem 0.75rem;
+    border-radius: 50rem;
+    background-color: var(--signature-pink-dark);
+    color: var(--white);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+/* Package: rose-gold top line, "Save $X" ribbon, price box */
+.package-card {
+    border-top: 3px solid var(--rose-gold);
+}
+
+.package-ribbon {
+    align-self: flex-end;
+    margin: -0.5rem -0.5rem 0.5rem 0;
+    padding: 0.25rem 0.85rem;
+    border-radius: 50rem;
+    background-color: var(--primary);
+    color: var(--white);
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.package-includes {
+    margin-bottom: 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+}
+
+.package-price-box {
+    padding-top: 1rem;
+    border-top: 1px solid var(--soft-blush);
+}
+
 .offer-badge {
     align-self: flex-start;
     background-color: var(--signature-pink-dark);
@@ -588,19 +668,23 @@ textarea:focus-visible,
     padding: 0.25rem 0.75rem;
 }
 
+/* Arch-shaped stylist photo (same shape as the home hero) */
 .staff-photo {
-    width: 160px;
-    height: 160px;
-    border-radius: 50%;
+    width: 100%;
+    max-width: 15rem;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    border-radius: 50% 50% 1rem 1rem / 40% 40% 1rem 1rem;
     object-fit: cover;
     margin-bottom: 1.25rem;
+    box-shadow: 0 12px 28px rgba(17, 16, 19, 0.1);
 }
 
 .staff-photo-placeholder {
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: var(--soft-blush);
+    background: linear-gradient(160deg, var(--soft-blush), var(--rose-gold));
     color: var(--text-secondary);
     font-size: 4rem;
 }
@@ -829,6 +913,45 @@ textarea:focus-visible,
     width: 100%;
     height: 100%;
     object-fit: cover;
+}
+
+/* Hover / keyboard focus on a gallery tile: the photo zooms a little and a dark veil with a
+   rose-gold ring appears. The caption stays visible all the time (phones have no hover). */
+.gallery-tile::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 2px var(--rose-gold);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+}
+
+.gallery-tile:hover::after,
+.gallery-tile:focus-visible::after {
+    opacity: 1;
+}
+
+/* Only real photos get the dark veil (the caption on them is on a white pill, so it stays readable).
+   Gradient tiles keep dark text, so they only get the rose-gold ring. */
+.gallery-tile:has(.gallery-photo)::after {
+    background: linear-gradient(180deg, rgba(17, 16, 19, 0) 40%, rgba(17, 16, 19, 0.55));
+}
+
+.gallery-photo {
+    transition: transform 0.5s ease;
+}
+
+.gallery-tile:hover .gallery-photo,
+.gallery-tile:focus-visible .gallery-photo {
+    transform: scale(1.06);
+}
+
+/* The caption sits above the veil */
+.gallery-caption {
+    position: relative;
+    z-index: 1;
 }
 
 /* Caption on a real photo: on a light pill, so the text stays readable on any picture */
@@ -1128,7 +1251,9 @@ textarea:focus-visible,
         transform: none;
     }
 
-    /* No movement at all: cards do not lift, button arrows do not slide. */
+    /* No movement at all: cards do not lift, button arrows do not slide, photos do not zoom. */
+    .gallery-tile:hover .gallery-photo,
+    .gallery-tile:focus-visible .gallery-photo,
     .card-hover:hover,
     .btn-arrow:hover .bi-arrow-right,
     .btn-arrow:focus-visible .bi-arrow-right {
