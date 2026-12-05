@@ -166,7 +166,11 @@
                             <x-site.field-error name="promo_code" class="d-block" />
                         </div>
                     </div>
-                    <p class="mt-3 mb-0">Total: <strong data-summary="final">Not chosen</strong> <span class="small text-secondary">GST incl.</span></p>
+                    <div class="mt-3">
+                        {{-- Shown by booking.js only after "Apply" accepted the code --}}
+                        <p class="mb-1 js-discount-row" hidden>Discount: <strong data-summary="discount"></strong></p>
+                        <p class="mb-0">Total: <strong data-summary="final">Not chosen</strong> <span class="small text-secondary">GST incl.</span></p>
+                    </div>
                 </fieldset>
 
                 <fieldset class="booking-step" data-title="Review and confirm">
