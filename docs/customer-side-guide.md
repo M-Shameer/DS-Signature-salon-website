@@ -35,6 +35,7 @@ Only customer-side files are listed. Admin-side files belong to my partner (see 
 | `app/Support/Site/SalonLinks.php` | Checks the map, directions and WhatsApp links (must start with a known safe address) | One place for the "safe link" rule; used by the contact page, footer and JSON-LD |
 | `app/View/Components/Site/Footer.php` | Gives the footer the checked "Get directions" link | Keeps the check out of the view |
 | `app/View/Components/Site/SocialLinks.php` + `components/site/social-links.blade.php` | Social icons from the `social_links` list (footer + contact page); skips empty and non-`https://` links | One list, one loop: the admin can add or remove links later without changing views |
+| `app/View/Components/Site/MobileBookBar.php` + `components/site/mobile-book-bar.blade.php` | Sticky "Book Now" / Call / WhatsApp bar on phones | Decides in PHP (not in the view) that the bar is hidden on `/book` |
 | `public/robots.txt` | Asks search robots to skip private pages; points to the sitemap | SEO |
 
 ### Config
@@ -436,6 +437,17 @@ Browser `POST /contact` → middleware (CSRF check, `throttle`) → `routes/web.
 - Team cards: the stylist photo (or placeholder) now has the same **arch shape** as the hero.
 - Gallery: on hover / keyboard focus a rose-gold ring appears; real photos also zoom 6 % with a dark veil (`:has(.gallery-photo)`), while gradient tiles keep dark text without a veil, so the caption always stays readable. No zoom with reduced motion.
 
+### Polish 4 – Sticky mobile book bar (done)
+
+**What was built**
+- On phones only (`d-md-none`, below 768 px) a white bar is fixed to the bottom of the screen: round **Call** and **WhatsApp** icons (48 px, easy to tap) and a pink **"Book Now"** button.
+- Phone and WhatsApp come from `config/salon.php`; the WhatsApp link goes through `SalonLinks::whatsappUrl()`, so a link that is not a real `https://wa.me/` link is simply not shown.
+- **Not shown on `/book`**: `MobileBookBar::shouldRender()` returns `false` on the `booking.create` route (Laravel then renders nothing). The view has no `@if` for this.
+- **Footer stays visible**: a dark spacer with the same height as the bar sits after the footer, so the last footer line can be scrolled above the bar. `env(safe-area-inset-bottom)` adds room for the iPhone home bar.
+- Accessibility: the bar is a `<nav aria-label="Quick contact and booking">`; icon links have `aria-label` ("Call us on +64 210 647 348", "Chat with us on WhatsApp (opens in a new tab)"); icons are `aria-hidden`; visible focus ring. Hidden when printing.
+
+**Request flow:** any page → `layouts/app.blade.php` → `<x-site.mobile-book-bar />` → `App\View\Components\Site\MobileBookBar` (reads config, decides `shouldRender()`) → `components/site/mobile-book-bar.blade.php`.
+
 ---
 
 ## 4. Security
@@ -502,6 +514,7 @@ Full rules: `CLAUDE.md`, Section 11.
 | `<x-site.offer-card :offer="$offer" />` | Offer card with promo code + Copy button | C2a |
 | `<x-site.staff-card :staff="$staff" />` | Stylist card with "Book with {name}" | C2a |
 | `<x-site.divider />` | Decorative rose-gold line with a flower (`aria-hidden`) | Home |
+| `<x-site.mobile-book-bar />` | Phone-only sticky bar: Call, WhatsApp, "Book Now" (not on `/book`) | Layout |
 | `<x-site.photo :photo="$photo" alt="…" icon="stars" />` | Real photo or gradient placeholder | Home, about |
 | `<x-site.field-error name="email" />` | Server error message under a form field (`invalid-feedback`, `id="email-error"`) | Forms |
 | `<x-site.social-links class="…" />` | Social icons (Facebook, Instagram, TikTok, WhatsApp, …); hidden when the list is empty | SEO/polish |
@@ -515,6 +528,12 @@ Full rules: `CLAUDE.md`, Section 11.
 ---
 
 ## 6. Viva questions
+
+### Sticky mobile book bar
+1. **How is the bar hidden on the booking page without logic in the view?** The component class has `shouldRender()`; it returns `false` when `request()->routeIs('booking.create')`, and Laravel then skips the component.
+2. **Why does the footer not get hidden behind a fixed bar?** A spacer with the bar's height is placed after the footer, so the page is a little longer and the footer can scroll fully above the bar.
+3. **Why do the icon links have `aria-label`?** They only contain an icon; without a label a screen reader would read nothing useful. The icon itself is `aria-hidden="true"`.
+4. **Why `rel="noopener noreferrer"` on WhatsApp?** It opens in a new tab; `noopener` stops that tab from controlling our page, `noreferrer` hides our URL.
 
 ### Inner pages polish
 1. **How is the page-header pattern made?** CSS only: `radial-gradient` for two soft glows and `repeating-linear-gradient(45deg, …)` for thin diagonal lines. No image to download.
