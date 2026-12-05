@@ -30,6 +30,8 @@ Only customer-side files are listed. Admin-side files belong to my partner (see 
 | `app/Http/Requests/LookupBookingRequest.php` | Reference + phone rules for lookup and cancel | Same rules for both forms |
 | `app/Support/Site/DemoBookingStore.php` | Demo bookings in the session | C3: replaced by the `Booking` model |
 | `app/Support/Site/NzPhone.php` | NZ phone regex + `normalize()` | Same phone rule in every form |
+| `app/Support/Site/SitePhotos.php` | Finds a real photo (WebP first) and its size, or `null` | Views never check files |
+| `app/Console/Commands/OptimizePhotos.php` | `php artisan site:optimize-photos`: WebP copies, max 1600/1000 px | Faster pages without a new package |
 | `app/Support/Site/SalonLinks.php` | Checks the map, directions and WhatsApp links (must start with a known safe address) | One place for the "safe link" rule; used by the contact page, footer and JSON-LD |
 | `app/View/Components/Site/Footer.php` | Gives the footer the checked "Get directions" link | Keeps the check out of the view |
 | `app/View/Components/Site/SocialLinks.php` + `components/site/social-links.blade.php` | Social icons from the `social_links` list (footer + contact page); skips empty and non-`https://` links | One list, one loop: the admin can add or remove links later without changing views |
@@ -393,6 +395,20 @@ Browser `POST /contact` → middleware (CSRF check, `throttle`) → `routes/web.
 - **Error box:** the red "Please check your booking" box is shown only on a step that still has a server error; changing a field removes its error (`clearServerError()`), and the box hides when the step has none left.
 - **Focus outline:** step headings (`legend`, focused by JS) have no outline; buttons and inputs keep the pink keyboard outline.
 
+### Polish 1 – Real photo support (done, branch `feature/customer-polish`)
+
+**What was built**
+- Folder `public/images/site/photos/` (`photos_folder` in `config/salon.php`): `hero.jpg`, `about.jpg`, one per stylist named after the slug (`aroha.jpg`), `gallery-1.jpg` … `gallery-12.jpg`. JPG, PNG or WebP.
+- `app/Support/Site/SitePhotos.php`: `find('hero')` returns `{url, width, height}` when the file exists (WebP first), otherwise `null`. Only controllers / `DummyData` call it, never a view.
+- `<x-site.photo :photo="$heroImage" alt="…" />`: shows the `<img>` with its real `width`/`height`, `loading="lazy"` (the hero uses `fetchpriority="high"` instead) and `object-fit: cover`, or the gradient placeholder (`.photo-placeholder`) when there is no file.
+- Gallery tiles show the photo with the caption on a light pill; the lightbox shows the large photo (`data-src`, `app.js`). The dummy gallery now has 12 pictures.
+- `php artisan site:optimize-photos` (`app/Console/Commands/OptimizePhotos.php`, PHP GD only): makes a WebP copy of every JPG/PNG (hero max 1600 px wide, others 1000 px, quality 80), never makes a photo bigger, keeps the original, skips photos whose WebP is up to date (`--force` redoes all).
+
+**How to add photos:** copy the files into `public/images/site/photos/`, run `php artisan site:optimize-photos`, reload the page.
+
+**Request flow (home hero)**
+`GET /` → `HomeController@index` → `SitePhotos::find('hero')` (checks `hero.webp`, `hero.jpg`, …) → `pages/home.blade.php` → `<x-site.photo>` prints `<img>` or the placeholder.
+
 ---
 
 ## 4. Security
@@ -458,6 +474,7 @@ Full rules: `CLAUDE.md`, Section 11.
 | `<x-site.service-card :service="$service" />` | Service card with price and "Book this" | C2a |
 | `<x-site.offer-card :offer="$offer" />` | Offer card with promo code + Copy button | C2a |
 | `<x-site.staff-card :staff="$staff" />` | Stylist card with "Book with {name}" | C2a |
+| `<x-site.photo :photo="$photo" alt="…" icon="stars" />` | Real photo or gradient placeholder | Home, about |
 | `<x-site.field-error name="email" />` | Server error message under a form field (`invalid-feedback`, `id="email-error"`) | Forms |
 | `<x-site.social-links class="…" />` | Social icons (Facebook, Instagram, TikTok, WhatsApp, …); hidden when the list is empty | SEO/polish |
 
@@ -470,6 +487,13 @@ Full rules: `CLAUDE.md`, Section 11.
 ---
 
 ## 6. Viva questions
+
+### Real photos
+1. **Why check the file in PHP and not in the view?** Views only show data. The controller asks `SitePhotos::find()` and passes `null` or the photo; the view just prints it.
+2. **Why set `width` and `height` on images?** The browser reserves the space before the picture loads, so the page does not jump (Cumulative Layout Shift).
+3. **Why `loading="lazy"` everywhere except the hero?** Pictures further down load only when the visitor scrolls near them. The hero is seen at once, so it loads first (`fetchpriority="high"`).
+4. **Why WebP?** The same photo is usually 25–35 % smaller than JPG, so phones on mobile data load the page faster.
+5. **Why does the gallery photo have `alt=""`?** The button already has a caption with the picture's title; a second name would be read twice by screen readers.
 
 ### Manage my booking
 1. **Why reference AND phone?** The reference alone could be guessed or seen on someone's screen. Together they work like a username and password.

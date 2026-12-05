@@ -146,12 +146,25 @@ function setupLightbox() {
 
     var title = modal.querySelector('.modal-title');
     var picture = modal.querySelector('.lightbox-picture');
+    var photo = modal.querySelector('.lightbox-photo');
 
     modal.addEventListener('show.bs.modal', function (event) {
         var tile = event.relatedTarget;
+        var hasPhoto = Boolean(tile.dataset.src);
 
         title.textContent = tile.dataset.title;
         picture.className = 'lightbox-picture gallery-tone-' + tile.dataset.tone;
+
+        // A real photo: show it large, with the title as its description.
+        photo.hidden = !hasPhoto;
+        picture.hidden = hasPhoto;
+
+        if (hasPhoto) {
+            photo.src = tile.dataset.src;
+            photo.alt = tile.dataset.title;
+        } else {
+            photo.removeAttribute('src');
+        }
     });
 }
 
