@@ -1,0 +1,349 @@
+/* =========================================================
+   DIS Signature Hair & Beauty Salon – customer site styles
+   Mobile-first: base styles are for phones, media queries add
+   changes for bigger screens. Design rules: CLAUDE.md section 11.
+   ========================================================= */
+
+/* ---------- 1. Local fonts (no CDN) ---------- */
+/* Variable fonts: one file holds every weight. Licence: public/fonts/OFL.txt */
+@font-face {
+    font-family: "Playfair Display";
+    src: url("../fonts/playfair-display-variable.woff2") format("woff2");
+    font-weight: 400 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Montserrat";
+    src: url("../fonts/montserrat-variable.woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* ---------- 2. Design tokens + Bootstrap overrides ---------- */
+:root {
+    /* Our colours */
+    --primary: #111013;
+    --background: #F8F4EF;
+    --rose-gold: #C99A72;
+    --signature-pink: #D93678;
+    --signature-pink-dark: #C02A66;
+    --soft-blush: #EADBD5;
+    --text-primary: #111013;
+    --text-secondary: #51433F;
+    --white: #FFFFFF;
+
+    /* Our fonts (with fallbacks) */
+    --font-heading: "Playfair Display", Georgia, serif;
+    --font-body: "Montserrat", system-ui, sans-serif;
+
+    /* Bootstrap reads these variables, so changing them here
+       changes the whole site (body, links, focus ring, borders). */
+    --bs-body-font-family: var(--font-body);
+    --bs-body-color: var(--text-primary);
+    --bs-body-bg: var(--background);
+    --bs-heading-color: var(--text-primary);
+    --bs-secondary-color: var(--text-secondary);
+    --bs-primary: #C02A66;
+    --bs-primary-rgb: 192, 42, 102;
+    --bs-link-color: var(--signature-pink-dark);
+    --bs-link-color-rgb: 192, 42, 102;
+    --bs-link-hover-color: var(--primary);
+    --bs-link-hover-color-rgb: 17, 16, 19;
+    --bs-border-color: var(--soft-blush);
+    --bs-focus-ring-color: rgba(192, 42, 102, 0.35);
+}
+
+/* ---------- 3. Base ---------- */
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6 {
+    font-family: var(--font-heading);
+    font-weight: 600;
+}
+
+/* Clear, visible focus outline for keyboard users */
+a:focus-visible,
+button:focus-visible,
+.btn:focus-visible,
+.nav-link:focus-visible,
+.navbar-brand:focus-visible {
+    outline: 3px solid var(--signature-pink-dark);
+    outline-offset: 3px;
+}
+
+/* Skip link (Bootstrap shows it only when focused) */
+.skip-link:focus {
+    position: fixed;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 2000;
+    padding: 0.5rem 1rem;
+    background-color: var(--primary);
+    color: var(--white);
+    border-radius: 50rem;
+}
+
+/* ---------- 4. Buttons (pill shape, pink) ---------- */
+.btn {
+    --bs-btn-font-family: var(--font-body);
+    --bs-btn-font-weight: 600;
+    --bs-btn-padding-x: 1.5rem;
+    --bs-btn-padding-y: 0.6rem;
+    --bs-btn-border-radius: 50rem;
+}
+
+.btn-primary {
+    --bs-btn-color: var(--white);
+    --bs-btn-bg: var(--signature-pink-dark);
+    --bs-btn-border-color: var(--signature-pink-dark);
+    --bs-btn-hover-color: var(--white);
+    --bs-btn-hover-bg: var(--primary);
+    --bs-btn-hover-border-color: var(--primary);
+    --bs-btn-active-color: var(--white);
+    --bs-btn-active-bg: var(--primary);
+    --bs-btn-active-border-color: var(--primary);
+    --bs-btn-disabled-color: var(--white);
+    --bs-btn-disabled-bg: var(--signature-pink-dark);
+    --bs-btn-disabled-border-color: var(--signature-pink-dark);
+    --bs-btn-focus-shadow-rgb: 192, 42, 102;
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--signature-pink-dark);
+    --bs-btn-border-color: var(--signature-pink-dark);
+    --bs-btn-hover-color: var(--white);
+    --bs-btn-hover-bg: var(--signature-pink-dark);
+    --bs-btn-hover-border-color: var(--signature-pink-dark);
+    --bs-btn-active-color: var(--white);
+    --bs-btn-active-bg: var(--signature-pink-dark);
+    --bs-btn-active-border-color: var(--signature-pink-dark);
+    --bs-btn-focus-shadow-rgb: 192, 42, 102;
+}
+
+/* ---------- 5. Forms ---------- */
+/* Bootstrap hard-codes a blue focus colour here, so we override it directly. */
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--signature-pink);
+    box-shadow: 0 0 0 0.25rem rgba(192, 42, 102, 0.25);
+}
+
+.form-check-input:focus {
+    border-color: var(--signature-pink);
+    box-shadow: 0 0 0 0.25rem rgba(192, 42, 102, 0.25);
+}
+
+.form-check-input:checked {
+    background-color: var(--signature-pink-dark);
+    border-color: var(--signature-pink-dark);
+}
+
+/* ---------- 6. Cards (white with soft blush border) ---------- */
+.card {
+    --bs-card-bg: var(--white);
+    --bs-card-border-color: var(--soft-blush);
+    --bs-card-border-radius: 1rem;
+    --bs-card-inner-border-radius: 1rem;
+}
+
+/* ---------- 7. Header / navbar ---------- */
+.site-header {
+    background-color: var(--white);
+    border-bottom: 1px solid var(--soft-blush);
+    transition: box-shadow 0.2s ease;
+}
+
+/* app.js adds this class when the page is scrolled */
+.site-header.is-scrolled {
+    box-shadow: 0 4px 16px rgba(17, 16, 19, 0.06);
+}
+
+.navbar {
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+}
+
+/* Logo: round badge image + two-line text */
+.site-logo {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-decoration: none;
+}
+
+.site-logo-img {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+}
+
+.site-logo-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+}
+
+.site-logo-name {
+    font-family: var(--font-heading);
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.site-logo-sub {
+    font-family: var(--font-body);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--signature-pink-dark);
+}
+
+.navbar .nav-link {
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+.navbar .nav-link:hover,
+.navbar .nav-link.active {
+    color: var(--signature-pink-dark);
+}
+
+/* Thin rose-gold line under the active link */
+.navbar .nav-link.active {
+    text-decoration: underline;
+    text-decoration-color: var(--rose-gold);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 8px;
+}
+
+.navbar-toggler {
+    border-color: var(--soft-blush);
+}
+
+/* ---------- 8. Page header (top of inner pages) ---------- */
+.page-header {
+    background-color: var(--white);
+    border-bottom: 1px solid var(--soft-blush);
+    padding: 3.5rem 0;
+    text-align: center;
+}
+
+/* Short rose-gold line under the page title */
+.page-header h1::after {
+    content: "";
+    display: block;
+    width: 4rem;
+    height: 2px;
+    margin: 1rem auto 0;
+    background-color: var(--rose-gold);
+}
+
+.page-header .lead {
+    color: var(--text-secondary);
+}
+
+/* ---------- 9. Footer (dark) ---------- */
+.site-footer {
+    background-color: var(--primary);
+    color: var(--soft-blush);
+    padding: 4rem 0 1.5rem;
+    margin-top: 4rem;
+}
+
+.site-footer a {
+    color: var(--white);
+    text-decoration: none;
+}
+
+.site-footer a:hover {
+    color: var(--white);
+    text-decoration: underline;
+    text-decoration-color: var(--rose-gold);
+}
+
+/* On the dark footer, rose-gold has enough contrast for the focus outline */
+.site-footer a:focus-visible {
+    outline-color: var(--rose-gold);
+}
+
+/* Full logo image (it already has a dark background that matches the footer) */
+.footer-logo {
+    display: block;
+    width: 220px;
+    max-width: 100%;
+    height: auto;
+    margin-bottom: 1.25rem;
+}
+
+/* Small headings on the dark background may use rose-gold */
+.footer-title {
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--rose-gold);
+    margin-bottom: 1.25rem;
+}
+
+.footer-list li {
+    margin-bottom: 0.6rem;
+}
+
+.footer-list .bi {
+    color: var(--rose-gold);
+    margin-right: 0.5rem;
+}
+
+.hours-day {
+    display: inline-block;
+    min-width: 6rem;
+    font-weight: 600;
+    color: var(--white);
+}
+
+.social-links .bi {
+    font-size: 1.4rem;
+}
+
+.footer-bottom {
+    border-top: 1px solid rgba(201, 154, 114, 0.3);
+    margin: 3rem 0 0;
+    padding-top: 1.5rem;
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+/* ---------- 10. Bigger screens ---------- */
+@media (min-width: 576px) {
+    .site-logo-name {
+        font-size: 1.6rem;
+    }
+}
+
+@media (min-width: 1200px) {
+    .navbar .nav-link {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+    }
+
+    .page-header {
+        padding: 5rem 0;
+    }
+}
+
+/* ---------- 11. Reduced motion ---------- */
+/* Turn off animations for users who ask for less motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

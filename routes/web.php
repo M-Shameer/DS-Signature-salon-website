@@ -1,7 +1,18 @@
 <?php
 
+use App\Http\Controllers\PageController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+// Customer (public) pages. Every route has a name so views can use route('name').
+Route::get('/', [PageController::class, 'home'])->name('home');
+Route::get('/services', [PageController::class, 'services'])->name('services.index');
+Route::get('/packages', [PageController::class, 'packages'])->name('packages.index');
+Route::get('/offers', [PageController::class, 'offers'])->name('offers.index');
+Route::get('/team', [PageController::class, 'team'])->name('team.index');
+Route::get('/gallery', [PageController::class, 'gallery'])->name('gallery.index');
+Route::get('/about', [PageController::class, 'about'])->name('about');
+Route::get('/faq', [PageController::class, 'faq'])->name('faq');
+Route::get('/contact', [PageController::class, 'contact'])->name('contact');
+Route::get('/book', [PageController::class, 'book'])->name('booking.create');
+Route::get('/my-booking', [PageController::class, 'myBooking'])->name('booking.manage');
+Route::get('/policies', [PageController::class, 'policies'])->name('policies');
