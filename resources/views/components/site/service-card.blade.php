@@ -4,7 +4,9 @@
 
 <article class="card service-card card-hover h-100">
     <div class="card-body d-flex flex-column">
-        <h3 class="h5 card-title">{{ $service->name }}</h3>
+        <h3 class="h5 card-title">
+            <a href="{{ route('services.show', $service->slug) }}" class="card-title-link">{{ $service->name }}</a>
+        </h3>
         <p class="card-text text-secondary small">{{ $service->summary }}</p>
 
         <div class="mt-auto">

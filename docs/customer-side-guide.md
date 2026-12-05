@@ -4,7 +4,7 @@ This guide explains the **customer (public) side** of the salon website: what ev
 
 - Written in simple English, with Roman Urdu where it helps.
 - **Updated at the end of every phase** (rule in `CLAUDE.md`, Section 2).
-- **Last updated:** Phase C2a (home page with dummy data).
+- **Last updated:** Phase C2b (services, packages, offers).
 
 ---
 
@@ -148,6 +148,25 @@ New: `HomeController.php`, `components/site/{section-title,service-card,offer-ca
 
 ---
 
+### Phase C2b – Services, packages, offers (done, dummy data)
+
+**What was built**
+- `/services`: all services grouped by category, JS category filter (works as jump links without JavaScript). Home category strip links to `/services#slug`.
+- `/services/{slug}`: description, duration, price, stylists who do it, 3 other services in the category. Unknown slug = 404.
+- `/packages`: included services, old price crossed out, "You save $X".
+- `/offers`: offer cards with Copy button, "How to use a promo code", empty state.
+
+**Files**
+New: `DummyData.php` (trait, all sample data in one place, deleted in C3), `ServiceController`, `PackageController`, `OfferController`, `components/site/{page-header,package-card}.blade.php`, `pages/service-show.blade.php`.
+Changed: `routes/web.php`, `HomeController`, `PageController`, `pages/{services,packages,offers,home}.blade.php`, `service-card.blade.php`, `style.css`, `app.js`.
+
+**Decisions**
+- Filter controls are links with `aria-current` (not `aria-pressed`, which is only valid on buttons).
+- Route constraint `[a-z0-9-]+` on the slug.
+- Savings are written in the dummy data, never calculated in the view.
+
+---
+
 ## 4. Security
 
 | Rule | Attack it stops | How / where | Status |
@@ -287,3 +306,11 @@ Full rules: `CLAUDE.md`, Section 11.
 
 7. **Why are the testimonials in `<figure>` / `<blockquote>` / `<figcaption>`?**
    Semantic HTML: it tells browsers and screen readers that this is a quotation and who said it.
+
+### Phase C2b – Services, packages, offers
+
+1. **How does the category filter work?** `app.js` reads `data-filter` on the clicked control and sets `hidden` on every `[data-category]` section that does not match.
+2. **What happens without JavaScript?** The controls are normal `#category` links, so they jump to that section (progressive enhancement).
+3. **What happens for `/services/abc`?** The controller finds no service and calls `abort(404)`. The route also only accepts `[a-z0-9-]` in the slug.
+4. **What is a trait?** A group of methods shared by several classes with `use DummyData;`, so the sample data is written once.
+5. **Why is "You save" not calculated in the view?** Views only display; the number comes from the controller now and from a model accessor later.
