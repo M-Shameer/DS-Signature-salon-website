@@ -17,6 +17,8 @@ This file tells Claude Code how to work in this project. Follow it in every sess
 - If I ask for something insecure or bad practice, **tell me and suggest the right way**.
 - Before a big change, remind me to **commit to Git** first.
 - Never put secrets in code. Never print or ask for the contents of `.env`.
+- **Every code change is simple, easy to understand and secure first.** If something feels complicated, **ask me before building it**.
+- **At the end of every phase, update `docs/customer-side-guide.md`**: folder structure, request flow, phase summary, security table, design system and viva questions.
 
 ## 3. Technology rules
 
@@ -136,6 +138,7 @@ Currency **NZD** shown like `$65.00` with "GST incl."; timezone **Pacific/Auckla
 - **Accessibility:** semantic HTML (`header`, `nav`, `main`, `footer`), labels on every input, visible focus, good colour contrast, keyboard-usable booking form.
 - **SEO:** unique `<title>` and meta description per page, Open Graph tags, `sitemap.xml` route, `robots.txt`, `HairSalon` schema.org JSON-LD in the layout.
 - **Git:** work on `feature/customer-<name>` branches from `develop`; small commits like `feat(site): add services page`; merge to `develop` via pull request.
+  - **No `Co-Authored-By` line and no mention of Claude in any commit message or PR description.** This is also set in `.claude/settings.json` (`attribution` = empty). Older commits that still have the line will be cleaned up at the end of the project.
 - **Code style:** PSR-12; run `./vendor/bin/pint` before committing.
 - **Tests (PHPUnit feature tests with `RefreshDatabase`)** in `tests/Feature/Site/`: all pages return 200; inactive services/staff are hidden; booking validation errors; double booking is refused; a tampered price from the browser is ignored; blocked customer can't book; booking lookup needs both reference and phone; rate limits work.
 

@@ -1,0 +1,289 @@
+# Customer Side Guide – DIS Signature Hair & Beauty Salon
+
+This guide explains the **customer (public) side** of the salon website: what every file does, how a request travels, what each phase built, how the site is kept secure, and likely viva questions.
+
+- Written in simple English, with Roman Urdu where it helps.
+- **Updated at the end of every phase** (rule in `CLAUDE.md`, Section 2).
+- **Last updated:** Phase C2a (home page with dummy data).
+
+---
+
+## 1. Folder structure
+
+Only customer-side files are listed. Admin-side files belong to my partner (see `CLAUDE.md`, Section 4).
+
+### Routes and controllers
+
+| Path | What it does | Why it exists |
+|---|---|---|
+| `routes/web.php` | Lists every public URL and gives each one a **name** (`home`, `services.index`, …) | Views use `route('name')`, so if a URL changes we edit only this file |
+| `app/Http/Controllers/PageController.php` | One method per page; each returns a view | Keeps controllers thin. In later phases some pages move to their own controller (`ServiceController`, …) |
+| `app/Http/Controllers/HomeController.php` | `index()` sends the home page its data: hero image, categories, featured services, offers, team, testimonials | The home page needs a lot of data. **Dummy objects until C3**, one private method per section |
+
+### Views (Blade)
+
+| Path | What it does | Why it exists |
+|---|---|---|
+| `resources/views/layouts/app.blade.php` | Master layout: `<head>` (title, meta description, CSRF meta tag, icons, fonts, CSS), skip link, navbar, `<main>`, footer, JS | Every page shares one layout, so the header/footer are written once |
+| `resources/views/components/site/navbar.blade.php` | Header: logo, menu links, pink "Book Appointment" button, mobile hamburger menu | Same navbar on every page |
+| `resources/views/components/site/nav-link.blade.php` | One menu link; adds `active` class + `aria-current="page"` on the current page | Avoids repeating the same "is this page active?" code 8 times |
+| `resources/views/components/site/logo.blade.php` | Round badge image + two-line text logo | Logo in one place; in C3 the image comes from `setting('logo')` |
+| `resources/views/components/site/footer.blade.php` | Dark footer: full logo, contact, opening hours, quick links, social links | Same footer on every page. **Contact and hours are sample data until C3** |
+| `resources/views/components/site/section-title.blade.php` | Section heading: small "eyebrow" line, `<h2>`, optional intro text; centred or left | Every section heading looks the same |
+| `resources/views/components/site/service-card.blade.php` | Service card: name, summary, duration, `$85.00 GST incl.`, "Book this" → `/book?service=slug` | Used on home, services page, later more |
+| `resources/views/components/site/offer-card.blade.php` | Offer card: discount badge, title, text, promo code + Copy button, "Valid until DD/MM/YYYY" | Used on home and offers page |
+| `resources/views/components/site/staff-card.blade.php` | Stylist card: photo or placeholder, name, role, specialties, "Book with {name}" → `/book?staff=slug` | Used on home and team page |
+| `resources/views/pages/home.blade.php` | Home page: hero, category strip, featured services, offers, about preview, team, testimonials, dark call-to-action | **Designed in C2a** |
+| `resources/views/pages/*.blade.php` (others) | Placeholder pages: services, packages, offers, team, gallery, about, faq, contact, policies | So every navbar link works from day one; real designs come in C2 |
+| `resources/views/booking/create.blade.php`, `manage.blade.php` | Placeholders for "Book Appointment" and "Manage My Booking" | Real forms come in C4 and C5 |
+
+### Public files (served directly to the browser)
+
+| Path | What it does | Why it exists |
+|---|---|---|
+| `public/css/style.css` | All our CSS: fonts, colour variables, Bootstrap overrides, navbar, footer, page header, reduced motion | One CSS file, no inline styles (CSP rule) |
+| `public/js/app.js` | Navbar shadow after scrolling; "Copy" button for promo codes (`navigator.clipboard`) | One JS file, no inline scripts (CSP rule) |
+| `public/vendor/bootstrap/` | Bootstrap 5.3.8 CSS + JS bundle (JS includes Popper) | Local copy, **no CDN** |
+| `public/vendor/bootstrap-icons/` | Bootstrap Icons 1.13.1 CSS + `fonts/` | Local copy; the CSS finds fonts by relative path, so the folder structure must stay the same |
+| `public/fonts/` | Playfair Display + Montserrat (variable `woff2`) and `OFL.txt` | Local fonts, no Google Fonts CDN. `OFL.txt` is the free font licence (it must stay with the fonts) |
+| `public/images/site/logo-badge.png` | 192×192 round badge, shown at 56px in the navbar | Small, sharp logo for the white navbar |
+| `public/images/site/logo-full-dark.webp` | Full logo with dark background, shown about 220px wide in the footer | WebP is small (37 KB) and matches the dark footer |
+| `public/favicon.ico`, `public/apple-touch-icon.png` | Browser tab icon and iPhone home-screen icon | Linked in the layout `<head>` |
+
+### Docs and editor
+
+| Path | What it does |
+|---|---|
+| `docs/customer-side-guide.md` | This guide |
+| `docs/partner-requests.md` | List of things to ask my partner for (columns, settings, accessors, CSP) |
+| `.vscode/settings.json` | Prettier formats CSS/JS on save (4 spaces, single quotes); PHP/Blade are not touched |
+
+---
+
+## 2. Request flow
+
+What happens when someone opens `https://site/about`:
+
+```
+ Browser:  GET /about
+     │
+     ▼
+ public/index.php          (Laravel starts; Apache sends every request here)
+     │
+     ▼
+ Middleware                (sessions, CSRF check on POST, CSP headers – partner's files)
+     │
+     ▼
+ routes/web.php            Route::get('/about', [PageController::class, 'about'])->name('about')
+     │
+     ▼
+ PageController@about()    return view('pages.about');
+     │                     (later phases: the controller gets data from models/services first)
+     ▼
+ pages/about.blade.php     @extends('layouts.app')
+     │                     @section('title', 'About Us')  @section('content') ... @endsection
+     ▼
+ layouts/app.blade.php     fills @yield('title') and @yield('content')
+     │
+     ├── <x-site.navbar />    ──► <x-site.logo />, <x-site.nav-link /> × 8
+     └── <x-site.footer />
+     │
+     ▼
+ HTML sent to browser  ──► browser then loads style.css, Bootstrap, fonts, images, app.js
+```
+
+**Roman Urdu mein:** Browser URL maangta hai → route batata hai ke kaun sa controller method chalega → controller view return karta hai → view layout ko "extend" karta hai, aur layout mein navbar/footer components lagte hain → poora HTML browser ko jata hai.
+
+---
+
+## 3. Phase summaries
+
+### Phase C1 – Layout (done)
+
+**What was built**
+- Local Bootstrap 5.3.8 and Bootstrap Icons 1.13.1 in `public/vendor/`.
+- 12 named GET routes and `PageController` with one method per page.
+- Master layout with navbar, footer, skip link, CSRF meta tag, title + meta description per page.
+- Placeholder views for all pages.
+- Design system (`CLAUDE.md`, Section 11): colours, local fonts, Bootstrap overrides, pill buttons, cards, dark footer.
+- Logo: round badge + text in the navbar, full logo in the footer; favicon and Apple touch icon.
+- Sticky footer: `<body class="d-flex flex-column min-vh-100">` and `<main class="flex-grow-1">`, so short pages have no empty space under the footer.
+- Image sizes: `width`/`height` attributes and CSS `aspect-ratio` on the footer logo.
+- Docs: `docs/partner-requests.md`, this guide; editor settings.
+
+**Files created or changed**
+`routes/web.php`, `PageController.php`, `layouts/app.blade.php`, `components/site/{navbar,nav-link,logo,footer}.blade.php`, `pages/*.blade.php`, `booking/{create,manage}.blade.php`, `public/css/style.css`, `public/js/app.js`, `public/vendor/**`, `public/fonts/**`, `public/images/site/**`, `public/favicon.ico`, `public/apple-touch-icon.png`, `CLAUDE.md`, `docs/*`, `.vscode/settings.json`. Deleted: `resources/views/welcome.blade.php`.
+
+**Why these choices**
+- **Local files, not CDN:** the CSP allows only our own domain; no third party sees our visitors; the site works without the CDN.
+- **Components** (`<x-site.navbar>` etc.): write once, use on every page.
+- **Named routes:** URLs can change without breaking views.
+- **Text logo next to the badge:** the badge alone is too small to read the salon name.
+- **`navbar-expand-xl`:** the long salon name + 8 links + button only fit on one line from 1200px; smaller screens get the hamburger menu.
+- **Sample contact/hours in the footer:** the real data comes from the database in C3.
+
+---
+
+### Phase C2a – Home page (done, dummy data)
+
+**What was built**
+- `HomeController@index` replaces `PageController@home`; the `home` route now points to it.
+- Home page with 8 sections: hero (gradient placeholder with the badge logo, because there is no hero photo yet), category strip (5 cards with icons), 4 featured services, 2 offers, about preview with 3 points, 3 stylists, 3 testimonials with stars, dark call-to-action box.
+- 4 reusable components: `section-title`, `service-card`, `offer-card`, `staff-card`.
+- Promo code "Copy" button in `app.js`.
+- `docs/partner-requests.md`: added `summary`, `photo_url`, `valid_until` date cast, `about_image`.
+
+**Files created or changed**
+New: `HomeController.php`, `components/site/{section-title,service-card,offer-card,staff-card}.blade.php`. Changed: `routes/web.php`, `PageController.php` (removed `home()`), `pages/home.blade.php`, `public/css/style.css`, `public/js/app.js`, `docs/partner-requests.md`, `CLAUDE.md` (`@for` allowed for star loops).
+
+**Why these choices**
+- **Dummy data as objects, not arrays:** `(object) ['name' => ...]` lets views write `$service->name`, exactly like an Eloquent model. In C3 only the controller changes; the views and components stay the same.
+- **Dummy property names match the planned C3 names** (`formatted_duration`, `discount_label`, `photo_url`, `summary`), for the same reason.
+- **`number_format()` in the component:** it is display formatting, not business logic, and it lives in one place (the card).
+- **`$heroImage = null` from the controller:** the view only checks `@if ($heroImage)`; no `file_exists()` in the view. In C3 it comes from `setting('hero_image')`.
+- **Category strip and testimonials are not components:** they are only used on the home page, so a simple `@foreach` is enough.
+- **Stars in `--signature-pink`:** rose-gold is too light on white even for icons (needs 3:1). Screen readers get the hidden text "Rated 5 out of 5".
+- **"Book this" has hidden text with the service name:** four identical "Book this" links would be confusing for screen-reader users.
+- **Call-to-action is a rounded dark box inside the container**, so the beige gap above the dark footer looks intentional.
+
+---
+
+## 4. Security
+
+| Rule | Attack it stops | How / where | Status |
+|---|---|---|---|
+| **CSRF token** | **CSRF**: another website secretly submits a form (e.g. a booking) using the visitor's browser | `<meta name="csrf-token">` in `layouts/app.blade.php`; `@csrf` in every form; `fetch()` POST sends it in the `X-CSRF-TOKEN` header. Laravel rejects POSTs without a valid token (419 error) | Meta tag **done (C1)**; forms in C4–C6 |
+| **Escaped output `{{ }}`** | **XSS**: someone saves `<script>` in a name/review and it runs in other visitors' browsers | Every view uses `{{ }}` (turns `<` into `&lt;`). `{!! !!}` is never used for user or database data | **Done (C1)**, checked in every phase |
+| **Content-Security-Policy** | **XSS**: even if a script gets into the page, the browser refuses to run it | No inline `<script>`, `onclick=""` or `style=""` anywhere; all JS/CSS in our own files. The CSP header itself is in the partner's middleware (see `partner-requests.md` #14) | Our side **done (C1)**; header: partner |
+| **Eloquent / Query Builder only** | **SQL injection**: input like `' OR 1=1 --` changes the SQL query | Eloquent uses prepared statements (bindings), so input is always treated as data, never as SQL | From C3 (no queries yet) |
+| **Form Requests + `validated()`** | Bad or extra data, **mass assignment** (sending fields we did not ask for, like `status=confirmed`) | `StoreBookingRequest`, `StoreContactRequest`; controllers use `$request->validated()`, never `$request->all()` | C4, C6 |
+| **Server-side prices** | **Price tampering**: the user edits the price in DevTools before submitting | Price is calculated only by `PricingService` on the server; any price from the browser is ignored | C4 |
+| **Slot re-check in a transaction** | **Double booking** / race condition (two people book the same slot at the same moment) | `SlotService::isSlotAvailable()` inside `DB::transaction()` with `lockForUpdate()` | C4 |
+| **Rate limiting** | **Brute force / spam / abuse** (guessing booking references, flooding the contact form) | `throttle` middleware on booking submit, slot/price JSON, booking lookup (5/min), contact form (3/min) | C4–C6 |
+| **Honeypot field** | **Spam bots** filling every field | Hidden field that humans never fill; if it has a value, the request is rejected | C4, C6 |
+| **Privacy in booking lookup** | **Data leak / enumeration** (finding out which references exist) | Lookup needs reference **and** phone; same error message for both mistakes; no emails/phones in URLs | C5 |
+| **External links** | **Tabnabbing** (the opened site controls our tab via `window.opener`) | `rel="noopener noreferrer"` on social links in `footer.blade.php` | **Done (C1)** |
+| **Error pages** | **Information leak** (stack traces, file paths, database names) | Custom 404/419/429/500 pages in site style | C7 |
+| **No secrets in code** | Leaked passwords/keys | Secrets only in `.env` (git-ignored), never in code or docs | Ongoing |
+
+---
+
+## 5. Design system
+
+Full rules: `CLAUDE.md`, Section 11.
+
+### Colours (`public/css/style.css`, `:root`)
+
+| Variable | Value | Use |
+|---|---|---|
+| `--primary` | `#111013` | Footer, dark highlight sections, button hover |
+| `--background` | `#F8F4EF` | Page background (beige) |
+| `--rose-gold` | `#C99A72` | Lines, borders, icons, small headings **on dark** only (2.5:1 on white = too low for text) |
+| `--signature-pink` | `#D93678` | Accents, icons, **large** headings only (4.3:1 on white) |
+| `--signature-pink-dark` | `#C02A66` | Buttons, links, small pink text (5.6:1 on white, passes WCAG AA) |
+| `--soft-blush` | `#EADBD5` | Card borders, header border |
+| `--text-primary` | `#111013` | Body text |
+| `--text-secondary` | `#51433F` | Secondary text |
+| `--white` | `#FFFFFF` | Cards, header |
+
+**Naming note:** our `--primary` is **black**, but Bootstrap's `.btn-primary` is made **pink** (`--signature-pink-dark`). They are different things.
+
+### Fonts
+- **Playfair Display**: headings (fallback `Georgia, serif`).
+- **Montserrat**: body text and buttons (fallback `system-ui, sans-serif`).
+- Local variable `woff2` files in `public/fonts/`, `@font-face` with `font-display: swap`, preloaded in the layout.
+
+### Bootstrap overrides
+- `:root` sets Bootstrap's own variables: `--bs-body-font-family`, `--bs-body-color`, `--bs-body-bg`, `--bs-link-color`, `--bs-primary`, `--bs-border-color`, `--bs-focus-ring-color`, …
+- `.btn`: pill shape (`--bs-btn-border-radius: 50rem`). `.btn-primary` / `.btn-outline-primary`: pink.
+- Form focus (`.form-control:focus`, `.form-select:focus`, `.form-check-input`) is overridden directly, because Bootstrap hard-codes blue there.
+
+### Components (`resources/views/components/site/`)
+
+| Component | Use | Phase |
+|---|---|---|
+| `<x-site.navbar />` | Site header | C1 |
+| `<x-site.nav-link route="…" active="…">` | One navbar link with active state | C1 |
+| `<x-site.logo />` | Badge + text logo | C1 |
+| `<x-site.footer />` | Site footer | C1 |
+| `<x-site.section-title eyebrow="…" title="…" text="…" align="left">` | Section heading | C2a |
+| `<x-site.service-card :service="$service" />` | Service card with price and "Book this" | C2a |
+| `<x-site.offer-card :offer="$offer" />` | Offer card with promo code + Copy button | C2a |
+| `<x-site.staff-card :staff="$staff" />` | Stylist card with "Book with {name}" | C2a |
+
+### Reusable CSS classes (C2a)
+`.section` (section spacing), `.section-white` (white background), `.eyebrow` (small uppercase pink-dark line), `.text-pink` (large headings only), `.card-hover` (gentle lift on hover, off with reduced motion), `.hero-placeholder` / `.about-placeholder` (gradient until real photos), `.cta-band` (dark highlight box).
+
+---
+
+## 6. Viva questions
+
+### Phase C1 – Layout
+
+1. **Why did you store Bootstrap locally instead of using a CDN?**
+   The Content-Security-Policy allows files only from our own domain. Also, no third party can track our visitors, and the site works even if the CDN is down.
+
+2. **What do `@extends`, `@section` and `@yield` do?**
+   `@yield('title')` is an empty slot in the layout. A page uses `@extends('layouts.app')` and fills the slot with `@section('title', '...')`.
+
+3. **What is a Blade component? Give an example.**
+   A reusable piece of HTML in `resources/views/components/`. `<x-site.navbar />` loads `components/site/navbar.blade.php`, so the navbar is written once and used on every page.
+
+4. **How does the navbar know which link is active?**
+   `request()->routeIs('services.*')` checks the current route name. If it matches, the link gets the `active` class and `aria-current="page"`.
+
+5. **Why use `route('home')` instead of writing `/`?**
+   If the URL changes, only `routes/web.php` changes; all views keep working.
+
+6. **What are the skip link and `aria-current` for?**
+   Accessibility. A keyboard user can jump straight to the main content; a screen reader announces which page is current.
+
+7. **Why are fonts stored locally? What is a variable font?**
+   Same reasons as Bootstrap (CSP, privacy, no CDN). A variable font holds all weights in one file, so we load 2 files instead of 6+.
+
+8. **What does `font-display: swap` do?**
+   While the font loads, text is shown in the fallback font, so text is never invisible.
+
+9. **How did you change Bootstrap's colours?**
+   Bootstrap 5.3 uses CSS variables (`--bs-link-color`, `--bs-btn-bg`, …). Our `style.css` loads after Bootstrap and changes those variables. Form focus colours are hard-coded in Bootstrap, so we override those selectors directly.
+
+10. **Why `--signature-pink-dark` for links and not `--signature-pink`?**
+    Contrast. On white, `--signature-pink` is about 4.3:1, below the WCAG AA minimum of 4.5:1 for small text. `--signature-pink-dark` is about 5.6:1.
+
+11. **Why do images have `width`/`height` attributes?**
+    The browser reserves the space before the image loads, so the page does not jump (no layout shift / CLS).
+
+12. **Why is the footer logo `loading="lazy"` but the navbar logo is not?**
+    The navbar is visible immediately, so its logo must load at once. The footer is at the bottom, so it loads only when the user scrolls near it.
+
+13. **How does the sticky footer work?**
+    `<body>` is a flex column at least as tall as the screen (`d-flex flex-column min-vh-100`); `<main>` gets `flex-grow-1`, so it takes all spare space and pushes the footer to the bottom.
+
+14. **What does the CSRF meta tag do?**
+    It puts Laravel's CSRF token in the page so JavaScript `fetch()` POST requests can send it in the `X-CSRF-TOKEN` header. Without a valid token Laravel rejects the request (419).
+
+15. **Why `rel="noopener noreferrer"` on external links?**
+    `noopener` stops the new tab from controlling our page through `window.opener` (tabnabbing); `noreferrer` does not send our URL to the other site.
+
+### Phase C2a – Home page
+
+1. **Why is the dummy data made of objects and not arrays?**
+   Views write `$service->name`, the same as with an Eloquent model. In C3 we only replace the controller code with models; the views and components do not change.
+
+2. **How does a component get its data?**
+   Through props. `<x-site.service-card :service="$service" />` passes the PHP variable (the `:` means "this is PHP, not a plain string"). Inside, `@props(['service'])` declares it.
+
+3. **How does "Book this" preselect the service?**
+   `route('booking.create', ['service' => $service->slug])` builds `/book?service=womens-cut-blow-dry`. The booking page (C4) reads that query parameter.
+
+4. **Isn't `number_format()` logic in a view?**
+   It is only display formatting (65 → `65.00`), not a business rule. The price itself always comes from the server (later `PricingService`).
+
+5. **How do the stars work, and how does a blind user know the rating?**
+   `@for ($i = 1; $i <= 5; $i++)` shows a filled star while `$i <= rating`, otherwise an empty star. The stars are `aria-hidden`, and a visually hidden text says "Rated 4 out of 5".
+
+6. **How does the Copy button work?**
+   `app.js` finds every `.js-copy-code` button, and on click calls `navigator.clipboard.writeText(code)`. The label changes to "Copied!" for 2 seconds. The label has `aria-live="polite"`, so screen readers announce it. The Clipboard API only works on https or localhost.
+
+7. **Why are the testimonials in `<figure>` / `<blockquote>` / `<figcaption>`?**
+   Semantic HTML: it tells browsers and screen readers that this is a quotation and who said it.

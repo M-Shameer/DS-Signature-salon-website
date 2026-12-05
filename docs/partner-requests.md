@@ -11,9 +11,12 @@ Needed for **Phase C3** (replacing dummy data with real data) unless noted other
 |---|---|---|---|---|
 | 1 | `Service` accessor `formatted_duration` (e.g. `45 min`, `1 hr 30 min`) | Views must not calculate; minutes → text is logic | `<x-site.service-card>`, services pages, booking | Pending |
 | 2 | `Service` has `slug`, `price` (decimal, NZD GST incl.), `duration_minutes`, `is_featured`, `category_id` | Cards, `/services/{slug}`, `/book?service=slug` | Home, services pages | Pending |
+| 2a | `Service` column `summary` (short text, max ~120 characters) | Cards show a one-line summary; cutting the long `description` in the view would be logic | `<x-site.service-card>` | Pending |
 | 3 | `Category` column `icon` (Bootstrap Icons name, e.g. `scissors`) | Home "services strip" shows one icon per category | Home | Pending |
-| 4 | `Staff` has `slug`, `role` (e.g. "Senior Stylist"), `bio`, `specialties`, `photo` | Staff card and `/book?staff=slug` | `<x-site.staff-card>`, team page | Pending |
-| 5 | `Offer` has `title`, `description`, `promo_code`, `valid_until`, and an accessor `discount_label` (e.g. `20% OFF`, `$10 OFF`) | Offer card shows the label; building it from type + value is logic | `<x-site.offer-card>`, offers page | Pending |
+| 4 | `Staff` has `slug`, `role` (e.g. "Senior Stylist"), `bio`, `specialties` (plain text, e.g. "Precision cuts, balayage"), `photo` | Staff card and `/book?staff=slug` | `<x-site.staff-card>`, team page | Pending |
+| 4a | `Staff` accessor `photo_url` (full URL of the photo, or `null` if no photo) | The view must not build storage paths; `null` shows the placeholder | `<x-site.staff-card>` | Pending |
+| 5 | `Offer` has `title`, `description`, `promo_code` (nullable), `valid_until`, and an accessor `discount_label` (e.g. `20% OFF`, `$10 OFF`) | Offer card shows the label; building it from type + value is logic | `<x-site.offer-card>`, offers page | Pending |
+| 5a | `Offer` casts `valid_until` as `date` | The card calls `$offer->valid_until->format('d/m/Y')`, which needs a Carbon date | `<x-site.offer-card>` | Pending |
 | 6 | `Testimonial` has `customer_name`, `text`, `rating` (integer 1–5) | Stars on testimonial cards | Home, about page | Pending |
 
 ## 2. Settings keys (`setting('key')`)
@@ -25,6 +28,7 @@ Please confirm these exact key names (or tell us yours) so both sides use the sa
 | 7 | `salon_name`, `tagline` | "DIS Signature Hair & Beauty Salon", "Look Good, Feel Beautiful" | Pending |
 | 8 | `logo` | Path of the logo uploaded in the admin panel (replaces the fixed `logo-badge.png`) | Pending |
 | 9 | `hero_image` | Optional home hero image; empty = CSS gradient placeholder | Pending |
+| 9a | `about_image` | Optional image for the home "About" preview and the about page; empty = gradient placeholder | Pending |
 | 10 | `phone`, `email`, `address`, `map_url` | Footer and contact page | Pending |
 | 11 | `facebook_url`, `instagram_url` | Footer social links | Pending |
 | 12 | `hero_title`, `hero_text`, `about_text` | Home and about page text | Pending |
