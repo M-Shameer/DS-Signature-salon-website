@@ -18,6 +18,9 @@ Needed for **Phase C3** (replacing dummy data with real data) unless noted other
 | 5 | `Offer` has `title`, `description`, `promo_code` (nullable), `valid_until`, and an accessor `discount_label` (e.g. `20% OFF`, `$10 OFF`) | Offer card shows the label; building it from type + value is logic | `<x-site.offer-card>`, offers page | Pending |
 | 5a | `Offer` casts `valid_until` as `date` | The card calls `$offer->valid_until->format('d/m/Y')`, which needs a Carbon date | `<x-site.offer-card>` | Pending |
 | 6 | `Testimonial` has `customer_name`, `text`, `rating` (integer 1–5) | Stars on testimonial cards | Home, about page | Pending |
+| 6a | `Category` has `slug`, a `services` relation and an order column | Category filter, `/services#slug` | Services page | Pending |
+| 6b | `Service` has a longer `description`, and a `staff` relation (`service_staff`) limited to active staff | "Stylists who do this" on the detail page; inactive service must give 404 | Service detail | Pending |
+| 6c | `Package` has `slug`, `description`, `services` relation, and accessors `original_price`, `savings` | "You save $X" must not be calculated in views | `<x-site.package-card>` | Pending |
 
 ## 2. Settings keys (`setting('key')`)
 

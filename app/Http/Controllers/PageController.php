@@ -6,24 +6,6 @@ use Illuminate\View\View;
 
 class PageController extends Controller
 {
-    // Show the services page.
-    public function services(): View
-    {
-        return view('pages.services');
-    }
-
-    // Show the packages page.
-    public function packages(): View
-    {
-        return view('pages.packages');
-    }
-
-    // Show the current offers page.
-    public function offers(): View
-    {
-        return view('pages.offers');
-    }
-
     // Show the "Our Team" page.
     public function team(): View
     {

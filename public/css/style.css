@@ -584,6 +584,103 @@ button:focus-visible,
     margin-bottom: 2rem;
 }
 
+/* ---------- 9h. Inner pages: breadcrumb, filter, packages, offers ---------- */
+.breadcrumb {
+    font-size: 0.85rem;
+    margin-bottom: 1rem;
+}
+
+.filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 3rem;
+}
+
+.filter-btn {
+    border: 1px solid var(--signature-pink-dark);
+    border-radius: 50rem;
+    background-color: var(--white);
+    color: var(--signature-pink-dark);
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 0.4rem 1.1rem;
+    text-decoration: none;
+}
+
+.filter-btn:hover,
+.filter-btn.active {
+    background-color: var(--signature-pink-dark);
+    color: var(--white);
+}
+
+.filter-btn:focus-visible {
+    outline: 3px solid var(--signature-pink-dark);
+    outline-offset: 3px;
+}
+
+/* Keeps headings clear of the sticky navbar when jumping to #category */
+.category-section {
+    scroll-margin-top: 6rem;
+}
+
+.category-section + .category-section {
+    margin-top: 3.5rem;
+}
+
+.category-heading {
+    margin-bottom: 1.5rem;
+}
+
+.category-heading .bi {
+    color: var(--signature-pink);
+    margin-right: 0.5rem;
+}
+
+.card-title-link {
+    color: var(--text-primary);
+    text-decoration: none;
+}
+
+.card-title-link:hover {
+    color: var(--signature-pink-dark);
+    text-decoration: underline;
+}
+
+.check-list li {
+    display: flex;
+    gap: 0.6rem;
+    margin-bottom: 0.5rem;
+}
+
+.check-list .bi {
+    color: var(--signature-pink);
+}
+
+.empty-state {
+    text-align: center;
+}
+
+.empty-state > .bi {
+    display: block;
+    font-size: 3rem;
+    color: var(--signature-pink);
+    margin-bottom: 1rem;
+}
+
+.step-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-bottom: 0.75rem;
+    border-radius: 50%;
+    background-color: var(--soft-blush);
+    font-weight: 700;
+}
+
 /* ---------- 10. Bigger screens ---------- */
 @media (min-width: 576px) {
     .site-logo-name {

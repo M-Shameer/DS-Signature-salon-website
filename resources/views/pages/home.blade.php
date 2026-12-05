@@ -47,7 +47,7 @@
             <div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3 justify-content-center">
                 @foreach ($categories as $category)
                     <div class="col">
-                        <a href="{{ route('services.index') }}" class="card category-card card-hover h-100">
+                        <a href="{{ route('services.index') }}#{{ $category->slug }}" class="card category-card card-hover h-100">
                             <span class="category-icon" aria-hidden="true">
                                 <i class="bi bi-{{ $category->icon }}"></i>
                             </span>
