@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Packages')
-@section('meta_description', 'Save with DS Salon packages that combine our most popular services.')
+@section('meta_description', 'Save with DIS Signature Hair & Beauty Salon packages that combine our most popular services.')
 
 @section('content')
     <section class="page-header">

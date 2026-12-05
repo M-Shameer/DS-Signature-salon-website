@@ -1,0 +1,8 @@
+{{-- Navbar logo: round badge image + two-line text logo.
+     In phase C3 the image path will come from setting('logo') (uploaded from the admin panel). --}}
+<img src="{{ asset('images/site/logo-badge.png') }}" alt="DIS Signature logo"
+     class="site-logo-img" width="56" height="56">
+<span class="site-logo-text">
+    <span class="site-logo-name">DIS Signature</span>
+    <span class="site-logo-sub">Hair &amp; Beauty Salon</span>
+</span>
