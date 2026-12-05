@@ -1,10 +1,11 @@
 <?php
 
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PageController;
 use Illuminate\Support\Facades\Route;
 
 // Customer (public) pages. Every route has a name so views can use route('name').
-Route::get('/', [PageController::class, 'home'])->name('home');
+Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/services', [PageController::class, 'services'])->name('services.index');
 Route::get('/packages', [PageController::class, 'packages'])->name('packages.index');
 Route::get('/offers', [PageController::class, 'offers'])->name('offers.index');
