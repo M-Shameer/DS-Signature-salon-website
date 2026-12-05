@@ -5,7 +5,7 @@ document.addEventListener('DOMContentLoaded', function () {
     setupMenuEscape();
     setupCopyButtons();
     setupCategoryFilter();
-    setupComingSoonForms();
+    setupConfirmForms();
     setupLightbox();
     setupScrollReveal();
 });
@@ -124,17 +124,13 @@ function setupCategoryFilter() {
     });
 }
 
-// Forms that are only designed so far (no server route yet): do not send them,
-// show the "not switched on yet" message instead.
-function setupComingSoonForms() {
-    document.querySelectorAll('.js-coming-soon').forEach(function (form) {
+// Forms that do something that cannot be undone (e.g. cancel a booking) ask first.
+// The question is in the form's data-confirm attribute.
+function setupConfirmForms() {
+    document.querySelectorAll('.js-confirm').forEach(function (form) {
         form.addEventListener('submit', function (event) {
-            event.preventDefault();
-
-            var message = form.querySelector('.js-coming-soon-message');
-
-            if (message) {
-                message.hidden = false;
+            if (!window.confirm(form.dataset.confirm)) {
+                event.preventDefault();
             }
         });
     });

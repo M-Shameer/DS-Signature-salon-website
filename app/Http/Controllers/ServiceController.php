@@ -32,7 +32,7 @@ class ServiceController extends Controller
         return view('pages.service-show', [
             'service' => $service,
             'category' => collect($this->categories())->firstWhere('slug', $service->category_slug),
-            'stylists' => collect($this->staff())->whereIn('slug', $service->staff_slugs)->values(),
+            'stylists' => collect($this->staff())->whereIn('id', $service->staff_ids)->values(),
             'related' => $services->where('category_slug', $service->category_slug)
                 ->where('slug', '!=', $service->slug)
                 ->take(3)

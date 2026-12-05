@@ -1,5 +1,6 @@
 // Booking form: one step at a time, with Next/Back and a progress bar.
-// DESIGN ONLY: nothing is sent yet (time slots, price and saving come in C4).
+// Free times and the promo code price come from the server with fetch().
+// The browser never sends a price: the server works it out again when the form is sent.
 
 document.addEventListener('DOMContentLoaded', function () {
     var form = document.getElementById('booking-form');
@@ -13,11 +14,22 @@ document.addEventListener('DOMContentLoaded', function () {
     var nextButton = form.querySelector('.js-next');
     var submitButton = form.querySelector('.js-submit');
     var progress = document.querySelector('.booking-progress');
+    var slotsBox = form.querySelector('.js-slots');
+    var slotsStatus = form.querySelector('.js-slots-status');
+    var applyButton = form.querySelector('.js-apply-code');
+    var promoInput = form.elements.promo_code;
+    var promoMessage = document.getElementById('promo-message');
+    // The time chosen before the form came back with an error (picked again if still free).
+    var oldTime = slotsBox.dataset.oldTime;
+    // Counts slot requests, so an old answer that arrives late is ignored.
+    var slotRequest = 0;
     var current = 0;
 
     // We check one step at a time ourselves, so hidden steps do not block the form.
     form.noValidate = true;
     progress.hidden = false;
+
+    // ---------- Steps ----------
 
     function showStep(index) {
         current = index;
@@ -50,6 +62,12 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         }
 
+        // The time step has no radios until the times are loaded, so check it separately.
+        if (steps[current].contains(slotsBox) && !checked('start_time')) {
+            slotsStatus.textContent = 'Please choose a time.';
+            return false;
+        }
+
         return true;
     }
 
@@ -59,9 +77,72 @@ document.addEventListener('DOMContentLoaded', function () {
         steps[index].querySelector('legend').focus();
     }
 
+    // After the server sent the form back, open the first step that has an error.
+    function firstStepWithError() {
+        for (var i = 0; i < steps.length; i++) {
+            if (steps[i].querySelector('.invalid-feedback')) {
+                return i;
+            }
+        }
+
+        return 0;
+    }
+
+    // ---------- Helpers ----------
+
+    function checked(name) {
+        return form.querySelector('input[name="' + name + '"]:checked');
+    }
+
+    function checkedData(name, key) {
+        var radio = checked(name);
+        return radio ? radio.dataset[key] : '';
+    }
+
+    // "service:3" → { type: 'service', id: '3' }
+    function chosenItem() {
+        var radio = checked('item');
+
+        if (!radio) {
+            return null;
+        }
+
+        var parts = radio.value.split(':');
+        return { type: parts[0], id: parts[1] };
+    }
+
+    // "13:30" → "1:30 pm" (New Zealand style).
+    function formatTime(time) {
+        var parts = time.split(':');
+        var hour = parseInt(parts[0], 10);
+        var suffix = hour >= 12 ? 'pm' : 'am';
+        var hour12 = hour % 12 === 0 ? 12 : hour % 12;
+
+        return hour12 + ':' + parts[1] + ' ' + suffix;
+    }
+
+    function money(amount) {
+        return '$' + Number(amount).toFixed(2);
+    }
+
+    // GET a JSON route. Rejects when the server answers with an error (422, 429, 500 …).
+    function getJson(url, params) {
+        return fetch(url + '?' + params.toString(), {
+            headers: { Accept: 'application/json' },
+        }).then(function (response) {
+            if (!response.ok) {
+                throw new Error('Request failed');
+            }
+
+            return response.json();
+        });
+    }
+
+    // ---------- Step 2: stylists ----------
+
     // Only show stylists who can do the chosen service or package.
     function updateStaffOptions() {
-        var item = form.querySelector('input[name="item"]:checked');
+        var item = checked('item');
 
         if (!item) {
             return;
@@ -70,7 +151,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var allowed = item.dataset.staff.split(' ');
         var wasReset = false;
 
-        form.querySelectorAll('input[name="staff"]').forEach(function (radio) {
+        form.querySelectorAll('input[name="staff_id"]').forEach(function (radio) {
             var canDoIt = radio.value === '' || allowed.indexOf(radio.value) !== -1;
             radio.closest('.choice').hidden = !canDoIt;
             radio.disabled = !canDoIt;
@@ -82,11 +163,144 @@ document.addEventListener('DOMContentLoaded', function () {
         });
 
         if (wasReset) {
-            form.querySelector('input[name="staff"][value=""]').checked = true;
+            form.querySelector('input[name="staff_id"][value=""]').checked = true;
         }
 
         form.querySelector('.js-staff-note').hidden = !wasReset;
     }
+
+    // ---------- Step 4: free times ----------
+
+    function loadSlots() {
+        var item = chosenItem();
+        var date = checked('booking_date');
+
+        slotsBox.replaceChildren();
+
+        if (!item || !date) {
+            slotsStatus.textContent = 'Choose a service and a date to see the free times.';
+            return;
+        }
+
+        var params = new URLSearchParams();
+        params.append('date', date.value);
+        params.append(item.type + '_id', item.id);
+
+        var staff = checked('staff_id');
+
+        if (staff && staff.value !== '') {
+            params.append('staff_id', staff.value);
+        }
+
+        slotRequest++;
+        var thisRequest = slotRequest;
+        slotsStatus.textContent = 'Loading free times…';
+        slotsBox.setAttribute('aria-busy', 'true');
+
+        getJson(slotsBox.dataset.url, params)
+            .then(function (data) {
+                if (thisRequest === slotRequest) {
+                    showSlots(data.slots);
+                }
+            })
+            .catch(function () {
+                if (thisRequest === slotRequest) {
+                    slotsStatus.textContent = 'Sorry, we could not load the times. Please try again, or phone us.';
+                }
+            })
+            .finally(function () {
+                slotsBox.removeAttribute('aria-busy');
+            });
+    }
+
+    // Build one radio per free time. createElement + textContent never run HTML (safe against XSS).
+    function showSlots(slots) {
+        if (slots.length === 0) {
+            slotsStatus.textContent = 'No times left on this day. Please choose another date.';
+            updateSummary();
+            return;
+        }
+
+        slotsStatus.textContent = slots.length + ' free times. Please choose one.';
+
+        slots.forEach(function (time) {
+            var label = document.createElement('label');
+            label.className = 'choice';
+
+            var radio = document.createElement('input');
+            radio.type = 'radio';
+            radio.className = 'form-check-input';
+            radio.name = 'start_time';
+            radio.value = time;
+            radio.required = true;
+            radio.dataset.name = formatTime(time);
+            radio.checked = time === oldTime;
+
+            var text = document.createElement('span');
+            text.textContent = formatTime(time);
+
+            label.append(radio, text);
+            slotsBox.append(label);
+        });
+
+        oldTime = '';
+        updateSummary();
+    }
+
+    // ---------- Step 5: price and promo code ----------
+
+    // Show the price of the chosen item (display only) and hide any old discount.
+    function showBasePrice() {
+        var price = checkedData('item', 'price');
+        setSummary('original', price, 'Not chosen');
+        setSummary('final', price, 'Not chosen');
+        setDiscount(0);
+    }
+
+    function setDiscount(amount) {
+        form.querySelectorAll('.js-discount-row').forEach(function (element) {
+            element.hidden = amount <= 0;
+        });
+        setSummary('discount', '−' + money(amount), '');
+    }
+
+    function applyCode() {
+        var item = chosenItem();
+        var code = promoInput.value.trim();
+
+        if (!item) {
+            promoMessage.textContent = 'Please choose a service or package first.';
+            return;
+        }
+
+        if (code === '') {
+            promoMessage.textContent = 'Please type a promo code first.';
+            return;
+        }
+
+        var params = new URLSearchParams();
+        params.append(item.type + '_id', item.id);
+        params.append('code', code);
+
+        promoMessage.textContent = 'Checking your code…';
+        applyButton.disabled = true;
+
+        getJson(applyButton.dataset.url, params)
+            .then(function (data) {
+                setSummary('original', money(data.original), '');
+                setSummary('final', money(data.final), '');
+                setDiscount(data.discount);
+                promoMessage.textContent = data.message;
+            })
+            .catch(function () {
+                promoMessage.textContent = 'Sorry, we could not check this code. Letters, numbers and hyphens only.';
+            })
+            .finally(function () {
+                applyButton.disabled = false;
+            });
+    }
+
+    // ---------- Summary ----------
 
     // Write text into the summary. textContent never runs HTML (safe against XSS).
     function setSummary(key, text, emptyText) {
@@ -95,21 +309,17 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    function checkedData(name, key) {
-        var radio = form.querySelector('input[name="' + name + '"]:checked');
-        return radio ? radio.dataset[key] : '';
-    }
-
     function updateSummary() {
         setSummary('item', checkedData('item', 'name'), 'Not chosen');
-        setSummary('price', checkedData('item', 'price'), 'Not chosen');
-        setSummary('staff', checkedData('staff', 'name'), 'Not chosen');
+        setSummary('staff', checkedData('staff_id', 'name'), 'Not chosen');
         setSummary('date', checkedData('booking_date', 'name'), 'Not chosen');
         setSummary('time', checkedData('start_time', 'name'), 'Not chosen');
         setSummary('name', form.elements.name.value, 'Not entered');
         setSummary('phone', form.elements.phone.value, 'Not entered');
         setSummary('email', form.elements.email.value, 'Not entered');
     }
+
+    // ---------- Events ----------
 
     nextButton.addEventListener('click', function () {
         if (stepIsValid()) {
@@ -121,31 +331,70 @@ document.addEventListener('DOMContentLoaded', function () {
         goTo(current - 1);
     });
 
+    applyButton.addEventListener('click', applyCode);
+
+    // Enter inside the promo code box checks the code (instead of going to the next step).
+    promoInput.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            applyCode();
+        }
+    });
+
+    // Coming back with the browser's Back button: make the button usable again.
+    window.addEventListener('pageshow', function () {
+        submitButton.disabled = false;
+    });
+
+    // A changed code is not checked yet, so go back to the normal price.
+    promoInput.addEventListener('input', function () {
+        showBasePrice();
+        promoMessage.textContent = '';
+    });
+
     form.addEventListener('change', function (event) {
-        if (event.target.name === 'item') {
+        var name = event.target.name;
+
+        if (name === 'item') {
             updateStaffOptions();
+            showBasePrice();
+            promoMessage.textContent = promoInput.value.trim() ? 'Press Apply to check your code for this choice.' : '';
+        }
+
+        // A new service, stylist or date can change which times are free.
+        if (name === 'item' || name === 'staff_id' || name === 'booking_date') {
+            loadSlots();
         }
 
         updateSummary();
     });
 
     form.addEventListener('submit', function (event) {
-        event.preventDefault();
-
         if (!stepIsValid()) {
+            event.preventDefault();
             return;
         }
 
-        // Pressing Enter on an earlier step moves forward instead of submitting.
+        // Pressing Enter on an earlier step moves forward instead of sending the form.
         if (current < steps.length - 1) {
+            event.preventDefault();
             goTo(current + 1);
             return;
         }
 
-        form.querySelector('.js-coming-soon-message').hidden = false;
+        // Stop a double click from sending the booking twice.
+        submitButton.disabled = true;
     });
 
     updateStaffOptions();
+    showBasePrice();
     updateSummary();
-    showStep(0);
+    loadSlots();
+
+    // Back from the server with errors: open the step with the first error.
+    if (document.querySelector('.js-booking-errors')) {
+        showStep(firstStepWithError());
+    } else {
+        showStep(0);
+    }
 });
