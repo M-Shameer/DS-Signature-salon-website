@@ -18,6 +18,15 @@ Needed for **Phase C3** (replacing dummy data with real data) unless noted other
 | 5 | `Offer` has `title`, `description`, `promo_code` (nullable), `valid_until`, and an accessor `discount_label` (e.g. `20% OFF`, `$10 OFF`) | Offer card shows the label; building it from type + value is logic | `<x-site.offer-card>`, offers page | Pending |
 | 5a | `Offer` casts `valid_until` as `date` | The card calls `$offer->valid_until->format('d/m/Y')`, which needs a Carbon date | `<x-site.offer-card>` | Pending |
 | 6 | `Testimonial` has `customer_name`, `text`, `rating` (integer 1–5) | Stars on testimonial cards | Home, about page | Pending |
+| 6a | `Category` has `slug`, a `services` relation and an order column | Category filter, `/services#slug` | Services page | Pending |
+| 6b | `Service` has a longer `description`, and a `staff` relation (`service_staff`) limited to active staff | "Stylists who do this" on the detail page; inactive service must give 404 | Service detail | Pending |
+| 6c | `Package` has `slug`, `description`, `services` relation, and accessors `original_price`, `savings` | "You save $X" must not be calculated in views | `<x-site.package-card>` | Pending |
+| 6d | `GalleryImage` has `title`, image URL accessor, `category_id` (or category slug), active flag and order | Gallery grid, filter, lightbox, pagination | Gallery | Pending |
+| 6e | `Faq` has `question`, `answer`, order, `active()` scope | FAQ accordion | FAQ | Pending |
+| 6f | `BusinessHour` with a ready display format per day (e.g. `9:00 am – 5:30 pm` / `Closed`) | Contact page and footer | Contact, footer | Pending |
+| 6g | `Booking` reference format (we assume like `DIS-7K4Q2M`, letters/numbers/hyphen, max 20) | Confirmation URL rule and lookup form | C4, C5 | Pending |
+| 6h | `SlotService`: which dates are bookable (closed days, closed dates, max days ahead) as a method or setting, e.g. `booking_days_ahead` | Date step disables closed days | Booking (C4) | Pending |
+| 6i | `SlotService`/`PricingService` method signatures for service OR package, any stylist, promo code | `/book/slots`, `/book/price`, `store` | C4 | Pending |
 
 ## 2. Settings keys (`setting('key')`)
 
@@ -33,6 +42,7 @@ Please confirm these exact key names (or tell us yours) so both sides use the sa
 | 11 | `facebook_url`, `instagram_url` | Footer social links | Pending |
 | 12 | `hero_title`, `hero_text`, `about_text` | Home and about page text | Pending |
 | 13 | `booking_policy`, `cancel_notice_hours`, `auto_confirm_bookings` | Booking review step and manage-booking (C4/C5) | Pending |
+| 13a | Salon owner confirms the wording of booking, cancellation and privacy policies and FAQ answers | Current text is a draft written by the developer | Policies, FAQ | Pending |
 
 ## 3. Security / config
 
@@ -40,3 +50,4 @@ Please confirm these exact key names (or tell us yours) so both sides use the sa
 |---|---|---|---|
 | 14 | Confirm the Content-Security-Policy allows: `script-src 'self'`, `style-src 'self'`, `font-src 'self'`, `img-src 'self' data:` | Bootstrap and fonts are local. Bootstrap's CSS uses small `data:` SVG images (navbar toggler, select arrow, checkbox), so `img-src` needs `data:` | Pending |
 | 15 | Team decision: remove Tailwind/Vite from `package.json` | CLAUDE.md does not allow Tailwind; the site does not use `@vite` | Pending |
+| 16 | CSP must allow the Google Map iframe (`frame-src https://www.google.com`) | Contact page map | Pending |

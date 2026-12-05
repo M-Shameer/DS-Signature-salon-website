@@ -4,7 +4,7 @@ This guide explains the **customer (public) side** of the salon website: what ev
 
 - Written in simple English, with Roman Urdu where it helps.
 - **Updated at the end of every phase** (rule in `CLAUDE.md`, Section 2).
-- **Last updated:** Phase C2a (home page with dummy data).
+- **Last updated:** Phase C2d (booking form design and manage booking). Phase C2 is complete..
 
 ---
 
@@ -42,7 +42,7 @@ Only customer-side files are listed. Admin-side files belong to my partner (see 
 | Path | What it does | Why it exists |
 |---|---|---|
 | `public/css/style.css` | All our CSS: fonts, colour variables, Bootstrap overrides, navbar, footer, page header, reduced motion | One CSS file, no inline styles (CSP rule) |
-| `public/js/app.js` | Navbar shadow after scrolling; "Copy" button for promo codes (`navigator.clipboard`) | One JS file, no inline scripts (CSP rule) |
+| `public/js/app.js` | Navbar shadow, promo code Copy button, category filter, gallery lightbox, "not switched on yet" message for design-only forms | One JS file, no inline scripts (CSP rule) |
 | `public/vendor/bootstrap/` | Bootstrap 5.3.8 CSS + JS bundle (JS includes Popper) | Local copy, **no CDN** |
 | `public/vendor/bootstrap-icons/` | Bootstrap Icons 1.13.1 CSS + `fonts/` | Local copy; the CSS finds fonts by relative path, so the folder structure must stay the same |
 | `public/fonts/` | Playfair Display + Montserrat (variable `woff2`) and `OFL.txt` | Local fonts, no Google Fonts CDN. `OFL.txt` is the free font licence (it must stay with the fonts) |
@@ -145,6 +145,64 @@ New: `HomeController.php`, `components/site/{section-title,service-card,offer-ca
 - **Stars in `--signature-pink`:** rose-gold is too light on white even for icons (needs 3:1). Screen readers get the hidden text "Rated 5 out of 5".
 - **"Book this" has hidden text with the service name:** four identical "Book this" links would be confusing for screen-reader users.
 - **Call-to-action is a rounded dark box inside the container**, so the beige gap above the dark footer looks intentional.
+
+---
+
+### Phase C2b – Services, packages, offers (done, dummy data)
+
+**What was built**
+- `/services`: all services grouped by category, JS category filter (works as jump links without JavaScript). Home category strip links to `/services#slug`.
+- `/services/{slug}`: description, duration, price, stylists who do it, 3 other services in the category. Unknown slug = 404.
+- `/packages`: included services, old price crossed out, "You save $X".
+- `/offers`: offer cards with Copy button, "How to use a promo code", empty state.
+
+**Files**
+New: `DummyData.php` (trait, all sample data in one place, deleted in C3), `ServiceController`, `PackageController`, `OfferController`, `components/site/{page-header,package-card}.blade.php`, `pages/service-show.blade.php`.
+Changed: `routes/web.php`, `HomeController`, `PageController`, `pages/{services,packages,offers,home}.blade.php`, `service-card.blade.php`, `style.css`, `app.js`.
+
+**Decisions**
+- Filter controls are links with `aria-current` (not `aria-pressed`, which is only valid on buttons).
+- Route constraint `[a-z0-9-]+` on the slug.
+- Savings are written in the dummy data, never calculated in the view.
+
+---
+
+### Phase C2c – Team, gallery, about, FAQ, contact, policies (done, dummy data)
+
+**What was built**
+- `/team` (staff cards with bio), `/gallery` (placeholder tiles, JS filter, Bootstrap modal lightbox, Esc closes), `/about` (story, 3 points, values, testimonials), `/faq` (accordion, 9 questions), `/contact` (details, hours, map placeholder, form design), `/policies` (booking, cancellation, privacy).
+- New components: `testimonial-card` (shared by Home and About), `alert`. `staff-card` got a `showBio` prop.
+
+**Files**
+Changed: `DummyData.php`, `PageController.php`, the six `pages/*.blade.php`, `home.blade.php`, `style.css`, `app.js`.
+
+**Decisions**
+- Contact form is design only: `method="post"` + `@csrf`, and JavaScript stops the submit and says it was not sent. A GET form would put the email and phone in the URL. The route, validation and rate limit come in C6.
+- Honeypot field already in the form (hidden by CSS class `.hp-field`).
+- Policy and FAQ text is a **draft**; the page says so until the salon confirms it.
+- Gallery pagination is left for C3 (needs real data; filtering with pagination must be decided then).
+
+---
+
+### Phase C2d – Booking and manage booking (done, design only)
+
+**What was built**
+- `/book`: 6 steps (service/package, stylist, date, time, details, review), Back/Next, progress bar, summary. `?service=`, `?package=`, `?staff=` preselect. Only stylists who can do the choice are shown.
+- `/book/confirmed/{reference}`: sample confirmation page (`noindex`).
+- `/my-booking`: reference + phone form.
+- Nothing is saved or sent.
+
+**Files**
+New: `BookingController.php`, `booking/confirmed.blade.php`, `public/js/booking.js`. Changed: `booking/{create,manage}.blade.php`, `routes/web.php`, `PageController.php`, `layouts/app.blade.php` (`@yield('head')`, `@yield('scripts')`), `style.css`.
+
+**Request flow**
+`GET /book?service=balayage` → route `booking.create` → `BookingController@create` (keeps only slugs that exist, builds dates in `Pacific/Auckland`) → `booking/create.blade.php` → `booking.js` shows one step at a time.
+
+**Decisions**
+- Dates are a list of the next 21 days (not a date picker), so closed days can be disabled. Booking starts from tomorrow. Sunday is closed (sample rule).
+- Without JavaScript all steps are visible on one page.
+- The confirmation page shows a fixed sample booking and does not print the reference from the URL. **C4 must show it only from the session.**
+- Radio names `item` (`service:slug` / `package:slug`) and `staff` are design names; C4 maps them to `service_id` / `package_id` / `staff_id`.
 
 ---
 
@@ -287,3 +345,27 @@ Full rules: `CLAUDE.md`, Section 11.
 
 7. **Why are the testimonials in `<figure>` / `<blockquote>` / `<figcaption>`?**
    Semantic HTML: it tells browsers and screen readers that this is a quotation and who said it.
+
+### Phase C2b – Services, packages, offers
+
+1. **How does the category filter work?** `app.js` reads `data-filter` on the clicked control and sets `hidden` on every `[data-category]` section that does not match.
+2. **What happens without JavaScript?** The controls are normal `#category` links, so they jump to that section (progressive enhancement).
+3. **What happens for `/services/abc`?** The controller finds no service and calls `abort(404)`. The route also only accepts `[a-z0-9-]` in the slug.
+4. **What is a trait?** A group of methods shared by several classes with `use DummyData;`, so the sample data is written once.
+5. **Why is "You save" not calculated in the view?** Views only display; the number comes from the controller now and from a model accessor later.
+
+### Phase C2c – Content pages
+
+1. **Why is the contact form `method="post"` already?** So that name, email and phone never appear in the URL, browser history or server logs.
+2. **What is a honeypot?** A hidden field that people cannot see. Simple spam bots fill every field, so a filled honeypot means spam.
+3. **How does the lightbox work?** One Bootstrap modal. On `show.bs.modal`, `event.relatedTarget` is the clicked tile; we copy its title and tone into the modal.
+4. **Why `textContent` and not `innerHTML`?** `textContent` never treats text as HTML, so it cannot run a script (XSS).
+5. **What does the Privacy Act 2020 require, in short?** Say what you collect and why, keep it safe, and let people see and correct their information.
+
+### Phase C2d – Booking design
+
+1. **How does the multi-step form work?** It is one `<form>` with six `<fieldset>`s. `booking.js` sets `hidden` on all but the current one.
+2. **How is each step checked?** `checkValidity()` / `reportValidity()` on the fields of that step (HTML `required`, `type="email"`, `pattern`). The server will check everything again in C4.
+3. **Someone types `?service=<script>` in the URL. What happens?** The controller only uses a slug that matches a real service; anything else is ignored and never printed.
+4. **Why can't the browser's price be trusted?** Users can change anything in DevTools. In C4 the price comes only from `PricingService` on the server.
+5. **Why use Pacific/Auckland for dates?** The salon is in New Zealand; "tomorrow" must be the salon's tomorrow, not the server's.

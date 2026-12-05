@@ -3,6 +3,9 @@
 document.addEventListener('DOMContentLoaded', function () {
     setupHeaderShadow();
     setupCopyButtons();
+    setupCategoryFilter();
+    setupComingSoonForms();
+    setupLightbox();
 });
 
 // Add a shadow to the navbar once the user scrolls down a little.
@@ -56,5 +59,83 @@ function setupCopyButtons() {
                     }, 2000);
                 });
         });
+    });
+}
+
+// Category filter (services and gallery pages).
+// Controls: .js-filter with data-filter="all" or a category slug.
+// Items to show/hide: any element with data-category="slug".
+function setupCategoryFilter() {
+    var controls = document.querySelectorAll('.js-filter');
+    var items = document.querySelectorAll('[data-category]');
+
+    if (controls.length === 0) {
+        return;
+    }
+
+    function showCategory(slug) {
+        items.forEach(function (item) {
+            item.hidden = slug !== 'all' && item.dataset.category !== slug;
+        });
+
+        controls.forEach(function (control) {
+            var isActive = control.dataset.filter === slug;
+            // Buttons use aria-pressed, links use aria-current.
+            var attribute = control.tagName === 'BUTTON' ? 'aria-pressed' : 'aria-current';
+
+            control.classList.toggle('active', isActive);
+            control.setAttribute(attribute, isActive ? 'true' : 'false');
+        });
+    }
+
+    controls.forEach(function (control) {
+        control.addEventListener('click', function (event) {
+            event.preventDefault();
+            showCategory(control.dataset.filter);
+        });
+    });
+
+    // Open the page already filtered, e.g. /services#hair-colouring
+    var wanted = window.location.hash.replace('#', '');
+
+    controls.forEach(function (control) {
+        if (control.dataset.filter === wanted) {
+            showCategory(wanted);
+        }
+    });
+}
+
+// Forms that are only designed so far (no server route yet): do not send them,
+// show the "not switched on yet" message instead.
+function setupComingSoonForms() {
+    document.querySelectorAll('.js-coming-soon').forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+            event.preventDefault();
+
+            var message = form.querySelector('.js-coming-soon-message');
+
+            if (message) {
+                message.hidden = false;
+            }
+        });
+    });
+}
+
+// Gallery lightbox: copy the clicked tile's title and tone into the Bootstrap modal.
+function setupLightbox() {
+    var modal = document.getElementById('lightbox');
+
+    if (!modal) {
+        return;
+    }
+
+    var title = modal.querySelector('.modal-title');
+    var picture = modal.querySelector('.lightbox-picture');
+
+    modal.addEventListener('show.bs.modal', function (event) {
+        var tile = event.relatedTarget;
+
+        title.textContent = tile.dataset.title;
+        picture.className = 'lightbox-picture gallery-tone-' + tile.dataset.tone;
     });
 }
