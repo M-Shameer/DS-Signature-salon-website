@@ -818,6 +818,12 @@ button:focus-visible,
     letter-spacing: 0.05em;
 }
 
+/* ---------- 9k. Error pages ---------- */
+.error-logo {
+    border-radius: 50%;
+    margin-bottom: 1.5rem;
+}
+
 /* ---------- 10. Bigger screens ---------- */
 @media (min-width: 576px) {
     .site-logo-name {

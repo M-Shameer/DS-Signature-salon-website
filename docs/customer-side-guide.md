@@ -4,7 +4,7 @@ This guide explains the **customer (public) side** of the salon website: what ev
 
 - Written in simple English, with Roman Urdu where it helps.
 - **Updated at the end of every phase** (rule in `CLAUDE.md`, Section 2).
-- **Last updated:** SEO and polish branch – central salon info.
+- **Last updated:** SEO and polish branch – error pages.
 
 ---
 
@@ -42,6 +42,8 @@ Only customer-side files are listed. Admin-side files belong to my partner (see 
 | `resources/views/pages/home.blade.php` | Home page: hero, category strip, featured services, offers, about preview, team, testimonials, dark call-to-action | **Designed in C2a** |
 | `resources/views/pages/*.blade.php` (others) | Placeholder pages: services, packages, offers, team, gallery, about, faq, contact, policies | So every navbar link works from day one; real designs come in C2 |
 | `resources/views/booking/create.blade.php`, `manage.blade.php` | Placeholders for "Book Appointment" and "Manage My Booking" | Real forms come in C4 and C5 |
+
+| `resources/views/errors/layout.blade.php` + `404`, `419`, `429`, `500`, `503` | Friendly error pages with Home and Contact links | Laravel picks the file by the error number; nothing technical is shown |
 
 ### Public files (served directly to the browser)
 
@@ -228,6 +230,20 @@ New: `BookingController.php`, `booking/confirmed.blade.php`, `public/js/booking.
 
 ---
 
+### Custom error pages (done)
+
+**What was built**
+- Pages for 404 (not found), 419 (page expired), 429 (too many tries), 500 (server error), 503 (maintenance).
+
+**Request flow**
+Something fails (unknown URL, `abort(404)`, bad CSRF token, an exception) → Laravel's exception handler → looks for `resources/views/errors/{code}.blade.php` → that page extends `errors/layout.blade.php`. No route or controller is needed.
+
+**Decisions**
+- A **separate small layout**, not `layouts.app`: the error page must work even if the session or database is the thing that broke (the footer will read the database in C3).
+- With `APP_DEBUG=true` (our computer) a 500 error still shows Laravel's debug page. **On the live server `APP_DEBUG` must be `false`.**
+
+---
+
 ## 4. Security
 
 | Rule | Attack it stops | How / where | Status |
@@ -243,7 +259,7 @@ New: `BookingController.php`, `booking/confirmed.blade.php`, `public/js/booking.
 | **Honeypot field** | **Spam bots** filling every field | Hidden field that humans never fill; if it has a value, the request is rejected | C4, C6 |
 | **Privacy in booking lookup** | **Data leak / enumeration** (finding out which references exist) | Lookup needs reference **and** phone; same error message for both mistakes; no emails/phones in URLs | C5 |
 | **External links** | **Tabnabbing** (the opened site controls our tab via `window.opener`) | `rel="noopener noreferrer"` on social links in `footer.blade.php` | **Done (C1)** |
-| **Error pages** | **Information leak** (stack traces, file paths, database names) | Custom 404/419/429/500 pages in site style | C7 |
+| **Error pages** | **Information leak** (stack traces, file paths, database names) | Custom 404/419/429/500/503 pages in `resources/views/errors/`; no exception message is printed. Live server needs `APP_DEBUG=false` | **Done** |
 | **No secrets in code** | Leaked passwords/keys | Secrets only in `.env` (git-ignored), never in code or docs | Ongoing |
 
 ---
@@ -297,6 +313,12 @@ Full rules: `CLAUDE.md`, Section 11.
 ---
 
 ## 6. Viva questions
+
+### Error pages
+1. **How does Laravel know which page to show?** By the file name in `resources/views/errors/`: a 404 error uses `404.blade.php`.
+2. **What is error 419?** The CSRF token is missing or old, usually because the page was open for too long.
+3. **What is error 429?** Too many requests: the rate limit (`throttle`) stopped them.
+4. **Why hide the technical message?** File paths, SQL and class names help an attacker.
 
 ### Central salon info
 1. **Why a config file?** Each detail is written once, so a new phone number is changed in one place.
