@@ -83,4 +83,10 @@ class StoreBookingRequest extends FormRequest
             'website.prohibited' => 'Your booking could not be sent. Please try again or phone us.',
         ];
     }
+
+    // After an error, always go back to the booking form (old() refills it).
+    protected function getRedirectUrl(): string
+    {
+        return route('booking.create');
+    }
 }
