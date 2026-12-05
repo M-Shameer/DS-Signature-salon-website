@@ -6,6 +6,7 @@ use App\Http\Controllers\OfferController;
 use App\Http\Controllers\PackageController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\ServiceController;
+use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
 
 // Customer (public) pages. Every route has a name so views can use route('name').
@@ -27,3 +28,4 @@ Route::get('/book/confirmed/{reference}', [BookingController::class, 'confirmed'
     ->name('booking.confirmed');
 Route::get('/my-booking', [BookingController::class, 'manage'])->name('booking.manage');
 Route::get('/policies', [PageController::class, 'policies'])->name('policies');
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');

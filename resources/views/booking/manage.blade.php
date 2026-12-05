@@ -2,6 +2,7 @@
 
 @section('title', 'Manage My Booking')
 @section('meta_description', 'View or cancel your '.config('salon.name').' booking with your reference and phone number.')
+@section('noindex', 'yes')
 
 @section('content')
     <x-site.page-header title="Manage My Booking" text="View or cancel your booking." />

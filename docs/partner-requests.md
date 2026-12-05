@@ -51,5 +51,6 @@ Please confirm these exact key names (or tell us yours) so both sides use the sa
 |---|---|---|---|
 | 14 | Confirm the Content-Security-Policy allows: `script-src 'self'`, `style-src 'self'`, `font-src 'self'`, `img-src 'self' data:` | Bootstrap and fonts are local. Bootstrap's CSS uses small `data:` SVG images (navbar toggler, select arrow, checkbox), so `img-src` needs `data:` | Pending |
 | 15 | Team decision: remove Tailwind/Vite from `package.json` | CLAUDE.md does not allow Tailwind; the site does not use `@vite` | Pending |
+| 18 | CSP note: the layout has one `<script type="application/ld+json">` data block (never executed). `script-src 'self'` is enough; do not add `'unsafe-inline'`. Admin side must not rewrite `public/robots.txt` without telling us (maybe add `/admin` there) | SEO data and robots rules | Pending |
 | 17 | For information: `resources/views/errors/**` (customer side) is used by the **whole** app, including admin URLs. Live server must have `APP_DEBUG=false` | Avoid two sets of error pages and leaked error details | Pending |
 | 16 | CSP must allow the Google Map iframe (`frame-src https://www.google.com`) | Contact page map | Pending |

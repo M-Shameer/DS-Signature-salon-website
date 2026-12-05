@@ -4,7 +4,7 @@ This guide explains the **customer (public) side** of the salon website: what ev
 
 - Written in simple English, with Roman Urdu where it helps.
 - **Updated at the end of every phase** (rule in `CLAUDE.md`, Section 2).
-- **Last updated:** SEO and polish branch – error pages.
+- **Last updated:** SEO and polish branch – SEO tags, sitemap, robots.
 
 ---
 
@@ -19,6 +19,10 @@ Only customer-side files are listed. Admin-side files belong to my partner (see 
 | `routes/web.php` | Lists every public URL and gives each one a **name** (`home`, `services.index`, …) | Views use `route('name')`, so if a URL changes we edit only this file |
 | `app/Http/Controllers/PageController.php` | One method per page; each returns a view | Keeps controllers thin. In later phases some pages move to their own controller (`ServiceController`, …) |
 | `app/Http/Controllers/HomeController.php` | `index()` sends the home page its data: hero image, categories, featured services, offers, team, testimonials | The home page needs a lot of data. **Dummy objects until C3**, one private method per section |
+
+| `app/Http/Controllers/SitemapController.php` | Builds `/sitemap.xml` | Tells search engines which pages exist |
+| `app/View/Components/Site/SalonSchema.php` + `components/site/salon-schema.blade.php` | schema.org `HairSalon` data in every page | Search engines can show hours and phone |
+| `public/robots.txt` | Asks search robots to skip private pages; points to the sitemap | SEO |
 
 ### Config
 
@@ -244,6 +248,28 @@ Something fails (unknown URL, `abort(404)`, bad CSRF token, an exception) → La
 
 ---
 
+### SEO (done)
+
+**What was built**
+- Every public page: canonical link, Open Graph and Twitter card tags (title, description, URL, image). `<html lang="en-NZ">` was already there.
+- `HairSalon` JSON-LD in the layout, built from `config/salon.php`.
+- `/sitemap.xml` (11 pages + every service page) and `robots.txt`.
+- `/book/confirmed/…` and `/my-booking` are `noindex` and get no canonical or share tags.
+
+**Request flow (sitemap)**
+`GET /sitemap.xml` → route `sitemap` → `SitemapController@index` (list of `route()` URLs + services) → `pages/sitemap.blade.php` → response with `Content-Type: application/xml`.
+
+**Decisions**
+- **CSP:** JSON-LD is a *data block*, not a script that runs, so `script-src 'self'` does not block it (tested in the browser with that header).
+- **Canonical** has no query string, so `/book?service=x` counts as `/book`.
+- **robots.txt and noindex:** robots.txt asks robots not to visit; noindex keeps a visited page out of results. Neither is security.
+
+**Before going live**
+- Put the real domain in the `Sitemap:` line of `public/robots.txt`, and set `APP_URL`.
+- Replace the share image with a real 1200×630 picture.
+
+---
+
 ## 4. Security
 
 | Rule | Attack it stops | How / where | Status |
@@ -313,6 +339,13 @@ Full rules: `CLAUDE.md`, Section 11.
 ---
 
 ## 6. Viva questions
+
+### SEO
+1. **What is a canonical link?** It tells search engines the main address of a page, so `?query` copies are not counted as different pages.
+2. **What are Open Graph tags?** They set the title, text and picture shown when a link is shared.
+3. **What is JSON-LD?** Structured data in JSON that describes the business (type, phone, hours) for search engines.
+4. **Why `@json` and not `{!! !!}`?** `@json` turns `<` and `>` into safe codes, so a value cannot close the `<script>` tag.
+5. **Does robots.txt protect a page?** No. It is only a polite request and anyone can read it. Real protection is on the server.
 
 ### Error pages
 1. **How does Laravel know which page to show?** By the file name in `resources/views/errors/`: a 404 error uses `404.blade.php`.
