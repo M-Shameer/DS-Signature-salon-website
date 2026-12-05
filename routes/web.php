@@ -42,5 +42,13 @@ Route::get('/book/confirmed/{reference}', [BookingController::class, 'confirmed'
     ->where('reference', '[A-Z0-9-]{4,20}')
     ->name('booking.confirmed');
 Route::get('/my-booking', [BookingController::class, 'manage'])->name('booking.manage');
+// Find and cancel need reference + phone. One shared counter: max 5 tries per minute per IP
+// (stops guessing references). POST, so the phone number never appears in the URL.
+Route::post('/my-booking', [BookingController::class, 'lookup'])
+    ->middleware('throttle:5,1,booking-lookup')
+    ->name('booking.lookup');
+Route::post('/my-booking/cancel', [BookingController::class, 'cancel'])
+    ->middleware('throttle:5,1,booking-lookup')
+    ->name('booking.cancel');
 Route::get('/policies', [PageController::class, 'policies'])->name('policies');
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');

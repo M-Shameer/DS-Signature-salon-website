@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\LookupBookingRequest;
 use App\Http\Requests\StoreBookingRequest;
 use App\Support\Site\DemoBookingStore;
 use App\Support\Site\DemoPricingService;
@@ -14,7 +15,8 @@ use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 
 /**
- * Online booking: the form, free times (JSON), price (JSON), saving, and the confirmation page.
+ * Online booking: the form, free times (JSON), price (JSON), saving, the confirmation page,
+ * and "manage my booking" (lookup + cancel with reference and phone).
  *
  * DEMO until C3: DemoSlotService / DemoPricingService have the same methods as my partner's
  * SlotService / PricingService, and bookings are kept in the session (DemoBookingStore).
@@ -23,6 +25,9 @@ use Illuminate\View\View;
 class BookingController extends Controller
 {
     use DummyData;
+
+    // The same message for a wrong reference AND a wrong phone, so nobody can find out which references exist.
+    private const NOT_FOUND = "We couldn't find a booking with those details.";
 
     public function __construct(
         private DemoSlotService $slots,
@@ -159,10 +164,90 @@ class BookingController extends Controller
         return view('booking.confirmed', ['booking' => $this->forDisplay($booking)]);
     }
 
-    // Show the "manage my booking" lookup form (submit comes in C5).
+    // Show the "manage my booking" lookup form.
     public function manage(): View
     {
         return view('booking.manage');
+    }
+
+    // Find a booking by reference + phone and show it. Every miss gets the same message.
+    public function lookup(LookupBookingRequest $request): View|RedirectResponse
+    {
+        $data = $request->validated();
+        $booking = $this->findOwnBooking($data['reference'], $data['phone']);
+
+        if ($booking === null) {
+            return redirect()->route('booking.manage')
+                ->withErrors(['reference' => self::NOT_FOUND])
+                ->onlyInput('reference');
+        }
+
+        // A POST answer (not a redirect), so the reference and phone never go into the URL.
+        return view('booking.manage', [
+            'booking' => $this->forDisplay($booking),
+            'canCancel' => $this->canCancel($booking),
+            'cancelNote' => $this->cancelNote($booking),
+            'lookup' => $data, // for the hidden fields of the cancel form
+        ]);
+    }
+
+    // Cancel a booking: reference + phone must match again, and the time rule is checked again.
+    public function cancel(LookupBookingRequest $request): RedirectResponse
+    {
+        $data = $request->validated();
+        $booking = $this->findOwnBooking($data['reference'], $data['phone']);
+
+        if ($booking === null) {
+            return redirect()->route('booking.manage')->withErrors(['reference' => self::NOT_FOUND]);
+        }
+
+        if (! $this->canCancel($booking)) {
+            return redirect()->route('booking.manage')->withErrors(['reference' => $this->cancelNote($booking)]);
+        }
+
+        // C3: $booking->update(['status' => 'cancelled']);
+        $booking['status'] = 'cancelled';
+        $this->bookings->save($booking);
+
+        return redirect()->route('booking.manage')
+            ->with('success', 'Your booking '.$booking['reference'].' has been cancelled. The time is free for someone else now.');
+    }
+
+    // The booking only if BOTH the reference and the phone match, otherwise null.
+    // C3: Booking::where('reference', $reference)->whereHas('customer', phone matches)->first().
+    private function findOwnBooking(string $reference, string $phone): ?array
+    {
+        $booking = $this->bookings->find($reference);
+
+        if ($booking === null || $booking['phone'] !== NzPhone::normalize($phone)) {
+            return null;
+        }
+
+        return $booking;
+    }
+
+    // Online cancel: only pending/confirmed bookings, and only more than 24 hours before the start (NZ time).
+    private function canCancel(array $booking): bool
+    {
+        $start = Carbon::parse($booking['booking_date'].' '.$booking['start_time'], 'Pacific/Auckland');
+        $latest = Carbon::now('Pacific/Auckland')->addHours(config('salon.cancel_notice_hours'));
+
+        return in_array($booking['status'], ['pending', 'confirmed']) && $start->gt($latest);
+    }
+
+    // Why the cancel button is not shown (null when it is shown).
+    private function cancelNote(array $booking): ?string
+    {
+        if ($this->canCancel($booking)) {
+            return null;
+        }
+
+        if (! in_array($booking['status'], ['pending', 'confirmed'])) {
+            return 'This booking is '.$booking['status'].', so it cannot be cancelled.';
+        }
+
+        return 'Your appointment is less than '.config('salon.cancel_notice_hours')
+            .' hours away, so it can no longer be cancelled online. Please phone us.';
     }
 
     // The ONE place where a booking is saved. Returns the reference, or null if the time is taken.
