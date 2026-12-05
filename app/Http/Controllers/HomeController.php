@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Site\SitePhotos;
 use Illuminate\View\View;
 
 class HomeController extends Controller
@@ -12,7 +13,10 @@ class HomeController extends Controller
     public function index(): View
     {
         return view('pages.home', [
-            'heroImage' => null, // C3: setting('hero_image'). null = gradient placeholder.
+            // Real photos if the files exist, otherwise null = gradient placeholder.
+            // C3: setting('hero_image') / setting('about_image').
+            'heroImage' => SitePhotos::find('hero'),
+            'aboutImage' => SitePhotos::find('about'),
             'categories' => $this->categories(),
             'featuredServices' => collect($this->services())->where('is_featured', true)->values(),
             'offers' => $this->currentOffers(),

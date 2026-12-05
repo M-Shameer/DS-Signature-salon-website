@@ -26,15 +26,10 @@
                 </div>
 
                 <div class="col-lg-6">
-                    @if ($heroImage)
-                        <img src="{{ $heroImage }}" alt="Inside {{ config('salon.name') }}"
-                             class="hero-image" width="640" height="720">
-                    @else
-                        {{-- Placeholder until a hero image is uploaded (C3: setting('hero_image')) --}}
-                        <div class="hero-image hero-placeholder" aria-hidden="true">
-                            <img src="{{ asset('images/site/logo-badge.png') }}" alt="" width="192" height="192">
-                        </div>
-                    @endif
+                    {{-- photos/hero.jpg if it exists, otherwise the gradient with the logo (C3: setting('hero_image')) --}}
+                    <x-site.photo :photo="$heroImage" :alt="'Inside '.config('salon.name')" :lazy="false" class="hero-image">
+                        <img src="{{ asset('images/site/logo-badge.png') }}" alt="" width="192" height="192">
+                    </x-site.photo>
                 </div>
             </div>
         </div>
@@ -104,9 +99,7 @@
         <div class="container">
             <div class="row align-items-center g-4 g-lg-5">
                 <div class="col-lg-6">
-                    <div class="about-image about-placeholder" aria-hidden="true">
-                        <i class="bi bi-stars"></i>
-                    </div>
+                    <x-site.photo :photo="$aboutImage" :alt="'Inside '.config('salon.name')" class="about-image" icon="stars" />
                 </div>
 
                 <div class="col-lg-6">
