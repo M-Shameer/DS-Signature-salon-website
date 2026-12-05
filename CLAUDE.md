@@ -25,7 +25,7 @@ This file tells Claude Code how to work in this project. Follow it in every sess
 - Bootstrap 5 and Bootstrap Icons are stored **locally** in `public/vendor/` (no CDN).
 
 ### Frontend approach: mostly HTML/CSS/Bootstrap/JS, PHP only where needed
-- Views are Blade files but must read like **plain HTML + Bootstrap**. Inside views use only simple Blade: `{{ }}`, `@foreach`, `@if`, `@csrf`, `@error`, `@extends`/`@section`/`@yield`, `@include`, components. **No queries, no calculations, no PHP logic in views.** Controllers prepare all data.
+- Views are Blade files but must read like **plain HTML + Bootstrap**. Inside views use only simple Blade: `{{ }}`, `@foreach`, `@for` (only for simple counted loops, e.g. rating stars), `@if`, `@csrf`, `@error`, `@extends`/`@section`/`@yield`, `@include`, components. **No queries, no calculations, no PHP logic in views.** Controllers prepare all data.
 - **All CSS** in `public/css/style.css` (one extra file per page only if really needed). No inline `style=""`.
 - **All JS** in `public/js/app.js` and `public/js/booking.js`. No inline `<script>` and no `onclick=""`; use `addEventListener`. (A Content-Security-Policy blocks inline scripts.)
 - JS is used for: mobile menu, smooth UI interactions, gallery filter + lightbox, service category filter, the multi-step booking form, loading time slots with `fetch()`, live price summary, client-side form checks (server validation always runs too).
@@ -49,7 +49,7 @@ This file tells Claude Code how to work in this project. Follow it in every sess
 - `database/migrations/**`, `database/seeders/**`, `database/factories/**`
 - `app/Models/**`, `app/Enums/**`, `app/Services/**` (`SlotService`, `PricingService`, `SettingService`, `ActivityLogger`), middleware, `bootstrap/app.php`
 
-If the customer side needs a new column, setting, scope or service method: **stop and tell me** what to ask my partner for. Do not add it yourself.
+If the customer side needs a new column, setting, scope or service method: **stop and tell me** what to ask my partner for. Do not add it yourself. Also add it to **`docs/partner-requests.md`** (one row per request, status "Pending").
 
 ## 5. Shared database (built by my partner)
 
