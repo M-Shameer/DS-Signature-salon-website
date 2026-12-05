@@ -275,6 +275,7 @@ button:focus-visible,
     width: 220px;
     max-width: 100%;
     height: auto;
+    aspect-ratio: 640 / 523; /* real size of the image file, so the browser reserves space before it loads */
     margin-bottom: 1.25rem;
 }
 
