@@ -318,10 +318,299 @@ button:focus-visible,
     text-align: center;
 }
 
+/* ---------- 9a. Shared sections, titles and cards ---------- */
+.section {
+    padding: 4rem 0;
+}
+
+.section-white {
+    background-color: var(--white);
+}
+
+/* Small uppercase line above a heading (small pink text = pink-dark) */
+.eyebrow {
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--signature-pink-dark);
+    margin-bottom: 0.75rem;
+}
+
+/* Bright pink: only for large headings */
+.text-pink {
+    color: var(--signature-pink);
+}
+
+.section-title {
+    margin-bottom: 2.5rem;
+}
+
+.section-title h2 {
+    font-size: 2rem;
+}
+
+.section-title-text {
+    max-width: 40rem;
+    color: var(--text-secondary);
+    margin-bottom: 0;
+}
+
+.section-title.text-center .section-title-text {
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Gentle lift on hover (turned off by the reduced-motion rule at the end) */
+.card-hover {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card-hover:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 24px rgba(17, 16, 19, 0.08);
+}
+
+/* ---------- 9b. Home: hero ---------- */
+.hero {
+    background-color: var(--white);
+    padding: 3rem 0 4rem;
+}
+
+.hero-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1.15;
+    margin-bottom: 1.25rem;
+}
+
+.hero-text {
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+    max-width: 32rem;
+    margin-bottom: 2rem;
+}
+
+.hero-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 8 / 9;
+    object-fit: cover;
+    border-radius: 2rem;
+}
+
+/* Gradient used while there is no real photo */
+.hero-placeholder,
+.about-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--soft-blush), var(--rose-gold));
+}
+
+.hero-placeholder img {
+    width: 40%;
+    height: auto;
+    border-radius: 50%;
+}
+
+/* ---------- 9c. Home: category strip ---------- */
+.category-card {
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1.5rem 1rem;
+    text-align: center;
+    text-decoration: none;
+    color: var(--text-primary);
+}
+
+.category-card:hover {
+    color: var(--signature-pink-dark);
+}
+
+.category-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    background-color: var(--soft-blush);
+    color: var(--signature-pink);
+    font-size: 1.5rem;
+}
+
+.category-name {
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+/* ---------- 9d. Service, offer and staff cards ---------- */
+.service-duration {
+    color: var(--text-secondary);
+}
+
+.service-price {
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.offer-badge {
+    align-self: flex-start;
+    background-color: var(--signature-pink-dark);
+    color: var(--white);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    padding: 0.3rem 0.9rem;
+    border-radius: 50rem;
+}
+
+.promo-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.promo-code {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    background-color: var(--background);
+    border: 1px dashed var(--rose-gold);
+    border-radius: 0.5rem;
+    padding: 0.25rem 0.75rem;
+}
+
+.staff-photo {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: 1.25rem;
+}
+
+.staff-photo-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--soft-blush);
+    color: var(--text-secondary);
+    font-size: 4rem;
+}
+
+.staff-role {
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--signature-pink-dark);
+}
+
+/* ---------- 9e. Home: about preview ---------- */
+.about-image {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 2rem;
+}
+
+.about-placeholder .bi {
+    font-size: 4rem;
+    color: var(--white);
+}
+
+.feature-list li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 600;
+    margin-bottom: 0.85rem;
+}
+
+.feature-list .bi {
+    color: var(--signature-pink);
+    font-size: 1.25rem;
+}
+
+/* ---------- 9f. Home: testimonials ---------- */
+.testimonial-card {
+    margin: 0;
+}
+
+/* Stars use pink: rose-gold is too light on white, even for icons */
+.stars {
+    color: var(--signature-pink);
+    margin-bottom: 1rem;
+}
+
+.testimonial-text {
+    font-family: var(--font-heading);
+    font-style: italic;
+    font-size: 1.1rem;
+}
+
+.testimonial-name {
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+/* ---------- 9g. Call-to-action band (dark highlight) ---------- */
+.cta-band {
+    background-color: var(--primary);
+    color: var(--soft-blush);
+    border-radius: 2rem;
+    padding: 3.5rem 1.5rem;
+}
+
+.cta-band h2 {
+    color: var(--white);
+    font-size: 2rem;
+}
+
+/* Short rose-gold line under the heading */
+.cta-band h2::after {
+    content: "";
+    display: block;
+    width: 4rem;
+    height: 2px;
+    margin: 1rem auto 0;
+    background-color: var(--rose-gold);
+}
+
+.cta-band p {
+    margin-bottom: 2rem;
+}
+
 /* ---------- 10. Bigger screens ---------- */
 @media (min-width: 576px) {
     .site-logo-name {
         font-size: 1.6rem;
+    }
+}
+
+@media (min-width: 992px) {
+    .hero {
+        padding: 5rem 0 6rem;
+    }
+
+    .hero-title {
+        font-size: 3.75rem;
+    }
+
+    .section {
+        padding: 5.5rem 0;
+    }
+
+    .section-title h2,
+    .cta-band h2 {
+        font-size: 2.5rem;
+    }
+
+    .cta-band {
+        padding: 4.5rem 2rem;
     }
 }
 
