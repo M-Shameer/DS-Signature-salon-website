@@ -4,8 +4,8 @@
  * Salon information used all over the customer site: footer, contact page, SEO data.
  * C3 mein ye values admin panel ki settings (setting()) se aayengi.
  *
- * Phone, WhatsApp and social links are the salon's real details. Email, address and map are
- * still SAMPLE data. Leave a value empty ('') and the site hides that item.
+ * Phone, WhatsApp, address, map and social links are the salon's real details. Email is still
+ * SAMPLE data. Leave a value empty ('') and the site hides that item.
  */
 
 // The WhatsApp link is used twice (contact button + social icons), so it is written once here.
@@ -19,10 +19,24 @@ return [
     'phone' => '021 064 7348',
     'phone_link' => '+64210647348',
     'email' => 'hello@example.com',
-    'address' => 'Auckland, New Zealand',
 
-    // Google Maps embed link (must start with https://www.google.com/maps/).
-    'map_url' => '',
+    // "address" is the one line people read. The parts below are for search engines (schema.org).
+    'address' => '19 Station Road, Manurewa, Auckland 2102',
+    'street_address' => '19 Station Road',
+    'suburb' => 'Manurewa',
+    'city' => 'Auckland',
+    'postcode' => '2102',
+    'country' => 'NZ',
+    'latitude' => -37.0214916,
+    'longitude' => 174.8952777,
+
+    // Google Maps link for the map on the contact page
+    // (must start with https://www.google.com/maps/ or https://www.google.com/maps?).
+    'map_url' => 'https://www.google.com/maps?q=-37.0214916,174.8952777&output=embed',
+
+    // "Get directions" link, opens Google Maps in a new tab
+    // (must start with https://maps.app.goo.gl/ or https://www.google.com/maps).
+    'directions_url' => 'https://maps.app.goo.gl/E7WDpZmc6gGiRwxz6',
 
     // "Chat on WhatsApp" button on the contact page (must start with https://wa.me/).
     'whatsapp_url' => $whatsappUrl,
@@ -65,4 +79,10 @@ return [
             'closes' => null,
         ],
     ],
+
+    // Online booking rules (C3: admin settings).
+    'booking_days_ahead' => 21,      // how many days ahead people can book (today counts as day 1)
+    'slot_minutes' => 30,            // a new start time every 30 minutes
+    'cancel_notice_hours' => 24,     // online cancel only until this many hours before the appointment
+    'auto_confirm_bookings' => false, // false = new bookings are "pending" until the salon confirms
 ];

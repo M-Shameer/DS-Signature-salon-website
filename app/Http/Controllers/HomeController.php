@@ -15,7 +15,7 @@ class HomeController extends Controller
             'heroImage' => null, // C3: setting('hero_image'). null = gradient placeholder.
             'categories' => $this->categories(),
             'featuredServices' => collect($this->services())->where('is_featured', true)->values(),
-            'offers' => $this->offers(),
+            'offers' => $this->currentOffers(),
             'team' => $this->staff(),
             'testimonials' => $this->testimonials(),
         ]);

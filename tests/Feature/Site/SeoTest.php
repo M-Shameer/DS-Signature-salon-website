@@ -21,7 +21,7 @@ class SeoTest extends TestCase
 
     public static function privatePages(): array
     {
-        return [['/my-booking'], ['/book/confirmed/DIS-7K4Q2M']];
+        return [['/my-booking']]; // the confirmation page is checked in BookingFlowTest
     }
 
     // Private pages ask search engines not to list them.
