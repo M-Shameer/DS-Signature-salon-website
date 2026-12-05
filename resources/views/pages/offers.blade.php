@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Current Offers')
-@section('meta_description', 'Current specials and promo codes at DIS Signature Hair & Beauty Salon.')
+@section('meta_description', 'Current specials and promo codes at '.config('salon.name').'.')
 
 @section('content')
     <x-site.page-header title="Current Offers" text="Copy a promo code and use it when you book online." />

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Book an Appointment')
-@section('meta_description', 'Book your DIS Signature Hair & Beauty Salon appointment online in a few easy steps.')
+@section('meta_description', 'Book your '.config('salon.name').' appointment online in a few easy steps.')
 
 @section('content')
     <x-site.page-header title="Book an Appointment" text="Six short steps. You pay at the salon." />

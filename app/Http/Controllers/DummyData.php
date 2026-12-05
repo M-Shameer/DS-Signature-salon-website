@@ -28,29 +28,25 @@ trait DummyData
     // Sample services.
     private function services(): array
     {
-        $hair = ['aroha', 'priya'];
-        $colour = ['priya'];
-        $beauty = ['sophie'];
-
-        // name, slug, category slug, duration, price, featured, staff slugs, summary
+        // name, slug, category slug, duration, price, featured, summary
         $rows = [
-            ["Women's Cut & Blow Dry", 'womens-cut-blow-dry', 'hair-styling-cutting', '1 hr', 85, true, $hair, 'Consultation, wash, precision cut and a smooth blow-dry finish.'],
-            ["Men's Cut", 'mens-cut', 'hair-styling-cutting', '30 min', 40, false, $hair, 'Classic or modern cut, finished with styling.'],
-            ["Kids' Cut", 'kids-cut', 'hair-styling-cutting', '30 min', 30, false, $hair, 'A gentle, patient cut for children under 12.'],
-            ['Full Head Colour', 'full-head-colour', 'hair-colouring', '2 hr', 160, true, $colour, 'Rich, even colour from roots to ends with a gloss finish.'],
-            ['Root Touch-Up', 'root-touch-up', 'hair-colouring', '1 hr 15 min', 95, false, $colour, 'Cover regrowth and blend it with your current colour.'],
-            ['Balayage', 'balayage', 'hair-colouring', '3 hr', 220, false, $colour, 'Hand-painted, natural-looking highlights.'],
-            ['Signature Facial', 'signature-facial', 'beauty-treatments-facials', '1 hr 15 min', 120, true, $beauty, 'Deep cleanse, exfoliation, mask and relaxing massage.'],
-            ['Express Facial', 'express-facial', 'beauty-treatments-facials', '30 min', 70, false, $beauty, 'A quick refresh when you are short on time.'],
-            ['Event Makeup', 'event-makeup', 'makeup', '45 min', 90, false, $beauty, 'A polished look for parties, balls and photos.'],
-            ['Bridal Makeup', 'bridal-makeup', 'makeup', '1 hr 30 min', 180, false, $beauty, 'Long-lasting wedding day makeup.'],
-            ['Gel Manicure', 'gel-manicure', 'nail-care', '45 min', 55, true, $beauty, 'Nail shaping, cuticle care and long-lasting gel colour.'],
-            ['Gel Pedicure', 'gel-pedicure', 'nail-care', '1 hr', 70, false, $beauty, 'Soak, shaping, heel care and gel colour for your feet.'],
+            ["Women's Cut & Blow Dry", 'womens-cut-blow-dry', 'hair-styling-cutting', '1 hr', 85, true, 'Consultation, wash, precision cut and a smooth blow-dry finish.'],
+            ["Men's Cut", 'mens-cut', 'hair-styling-cutting', '30 min', 40, false, 'Classic or modern cut, finished with styling.'],
+            ["Kids' Cut", 'kids-cut', 'hair-styling-cutting', '30 min', 30, false, 'A gentle, patient cut for children under 12.'],
+            ['Full Head Colour', 'full-head-colour', 'hair-colouring', '2 hr', 160, true, 'Rich, even colour from roots to ends with a gloss finish.'],
+            ['Root Touch-Up', 'root-touch-up', 'hair-colouring', '1 hr 15 min', 95, false, 'Cover regrowth and blend it with your current colour.'],
+            ['Balayage', 'balayage', 'hair-colouring', '3 hr', 220, false, 'Hand-painted, natural-looking highlights.'],
+            ['Signature Facial', 'signature-facial', 'beauty-treatments-facials', '1 hr 15 min', 120, true, 'Deep cleanse, exfoliation, mask and relaxing massage.'],
+            ['Express Facial', 'express-facial', 'beauty-treatments-facials', '30 min', 70, false, 'A quick refresh when you are short on time.'],
+            ['Event Makeup', 'event-makeup', 'makeup', '45 min', 90, false, 'A polished look for parties, balls and photos.'],
+            ['Bridal Makeup', 'bridal-makeup', 'makeup', '1 hr 30 min', 180, false, 'Long-lasting wedding day makeup.'],
+            ['Gel Manicure', 'gel-manicure', 'nail-care', '45 min', 55, true, 'Nail shaping, cuticle care and long-lasting gel colour.'],
+            ['Gel Pedicure', 'gel-pedicure', 'nail-care', '1 hr', 70, false, 'Soak, shaping, heel care and gel colour for your feet.'],
         ];
 
         $services = [];
 
-        foreach ($rows as [$name, $slug, $category, $duration, $price, $featured, $staff, $summary]) {
+        foreach ($rows as [$name, $slug, $category, $duration, $price, $featured, $summary]) {
             $services[] = (object) [
                 'name' => $name,
                 'slug' => $slug,
@@ -58,7 +54,7 @@ trait DummyData
                 'formatted_duration' => $duration,
                 'price' => $price,
                 'is_featured' => $featured,
-                'staff_slugs' => $staff,
+                'staff_slugs' => ['aroha'], // Aroha does every service
                 'summary' => $summary,
                 'description' => $summary.' Your stylist starts with a short chat about what you would like, and finishes with simple tips for looking after the result at home.',
             ];
@@ -67,7 +63,7 @@ trait DummyData
         return $services;
     }
 
-    // Sample stylists.
+    // Sample stylist (the salon has one for now).
     private function staff(): array
     {
         return [
@@ -75,24 +71,8 @@ trait DummyData
                 'name' => 'Aroha',
                 'slug' => 'aroha',
                 'role' => 'Senior Stylist',
-                'specialties' => 'Precision cuts, styling',
-                'bio' => 'Aroha loves a sharp cut that is easy to style at home.',
-                'photo_url' => null,
-            ],
-            (object) [
-                'name' => 'Priya',
-                'slug' => 'priya',
-                'role' => 'Colour Specialist',
-                'specialties' => 'Balayage, blonding, cuts',
-                'bio' => 'Priya creates soft, natural colour that grows out nicely.',
-                'photo_url' => null,
-            ],
-            (object) [
-                'name' => 'Sophie',
-                'slug' => 'sophie',
-                'role' => 'Beauty Therapist',
-                'specialties' => 'Facials, makeup, nails',
-                'bio' => 'Sophie makes every treatment calm and relaxing.',
+                'specialties' => 'Cuts, colour, facials, makeup, nails',
+                'bio' => 'Aroha looks after every service, from a sharp cut to a relaxing facial.',
                 'photo_url' => null,
             ],
         ];
@@ -128,7 +108,7 @@ trait DummyData
                 'slug' => 'bridal-glow',
                 'description' => 'Everything you need to glow on your big day.',
                 'service_names' => ['Bridal Makeup', 'Signature Facial', 'Gel Manicure'],
-                'staff_slugs' => ['sophie'],
+                'staff_slugs' => ['aroha'],
                 'original_price' => 355,
                 'price' => 310,
                 'savings' => 45,
@@ -138,7 +118,7 @@ trait DummyData
                 'slug' => 'colour-refresh',
                 'description' => 'New colour and a fresh cut in one visit.',
                 'service_names' => ['Full Head Colour', "Women's Cut & Blow Dry"],
-                'staff_slugs' => ['priya'],
+                'staff_slugs' => ['aroha'],
                 'original_price' => 245,
                 'price' => 220,
                 'savings' => 25,
@@ -148,7 +128,7 @@ trait DummyData
                 'slug' => 'pamper-day',
                 'description' => 'Relax from face to feet.',
                 'service_names' => ['Signature Facial', 'Gel Manicure', 'Gel Pedicure'],
-                'staff_slugs' => ['sophie'],
+                'staff_slugs' => ['aroha'],
                 'original_price' => 245,
                 'price' => 215,
                 'savings' => 30,
@@ -167,7 +147,7 @@ trait DummyData
             ],
             (object) [
                 'customer_name' => 'Hana T.',
-                'text' => 'Priya nailed the colour I wanted. Booking online was quick and easy.',
+                'text' => 'Aroha nailed the colour I wanted. Booking online was quick and easy.',
                 'rating' => 5,
             ],
             (object) [
@@ -217,15 +197,5 @@ trait DummyData
         ];
 
         return array_map(fn (array $row) => (object) ['question' => $row[0], 'answer' => $row[1]], $rows);
-    }
-
-    // Sample opening hours (same as the footer).
-    private function openingHours(): array
-    {
-        return [
-            (object) ['day' => 'Monday – Friday', 'hours' => '9:00 am – 5:30 pm'],
-            (object) ['day' => 'Saturday', 'hours' => '9:00 am – 4:00 pm'],
-            (object) ['day' => 'Sunday', 'hours' => 'Closed'],
-        ];
     }
 }

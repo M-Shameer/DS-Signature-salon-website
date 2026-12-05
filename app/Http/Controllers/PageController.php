@@ -38,7 +38,14 @@ class PageController extends Controller
     // Show the contact page.
     public function contact(): View
     {
-        return view('pages.contact', ['openingHours' => $this->openingHours()]);
+        $mapUrl = config('salon.map_url');
+
+        // Only a Google Maps link may be shown in the iframe.
+        if (! str_starts_with($mapUrl, 'https://www.google.com/maps/')) {
+            $mapUrl = '';
+        }
+
+        return view('pages.contact', ['mapUrl' => $mapUrl]);
     }
 
     // Show the booking and privacy policies page.

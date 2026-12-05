@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Services & Prices')
-@section('meta_description', 'See all hair and beauty services at DIS Signature Hair & Beauty Salon with prices in NZD (GST incl.).')
+@section('meta_description', 'See all hair and beauty services at '.config('salon.name').' with prices in NZD (GST incl.).')
 
 @section('content')
     <x-site.page-header title="Our Services" text="All prices are in New Zealand dollars and include GST." />
