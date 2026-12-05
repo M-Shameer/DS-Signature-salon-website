@@ -58,6 +58,14 @@ class BookingFlowTest extends TestCase
             ->assertDontSee('coming soon');
     }
 
+    // Step 5 has a place for the promo message and a (hidden) discount line for booking.js.
+    public function test_details_step_has_promo_message_and_discount_line(): void
+    {
+        $this->get('/book')
+            ->assertSee('id="promo-message" class="form-text" role="status" aria-live="polite"', false)
+            ->assertSee('<p class="mb-1 js-discount-row" hidden>Discount: <strong data-summary="discount"></strong></p>', false);
+    }
+
     // ---------- Free times (GET /book/slots) ----------
 
     public function test_slots_are_every_30_minutes_and_end_before_closing(): void
@@ -71,6 +79,34 @@ class BookingFlowTest extends TestCase
         // A 3-hour balayage must finish by 5:30 pm, so the last start is 2:30 pm.
         $slots = $this->getJson('/book/slots?date=2026-12-08&service_id=6')->json('slots');
         $this->assertSame('14:30', end($slots));
+    }
+
+    // A long package (Bridal Glow, 3 hr 30 min) still gets a start every 30 minutes on a free day:
+    // 9:00 am up to 2:00 pm, because 2:00 pm + 3.5 hours = 5:30 pm closing.
+    public function test_long_package_gets_many_slots(): void
+    {
+        $slots = $this->getJson('/book/slots?date=2026-12-11&package_id=1')->assertOk()->json('slots');
+
+        $this->assertSame(
+            ['09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '12:00', '12:30', '13:00', '13:30', '14:00'],
+            $slots
+        );
+    }
+
+    // One stylist: a booking in the middle of the day blocks every long slot that would overlap it.
+    // Bridal Makeup 12:30–2:00 pm leaves Bridal Glow only 9:00 am (ends 12:30) and 2:00 pm (ends 5:30).
+    public function test_long_package_around_a_midday_booking(): void
+    {
+        $this->post('/book', $this->validBooking([
+            'item' => 'service:10',
+            'booking_date' => '2026-12-11',
+            'start_time' => '12:30',
+        ]))->assertRedirect();
+
+        $this->assertSame(['09:00', '14:00'], $this->getJson('/book/slots?date=2026-12-11&package_id=1')->json('slots'));
+
+        // Another day is not affected.
+        $this->assertCount(11, $this->getJson('/book/slots?date=2026-12-10&package_id=1')->json('slots'));
     }
 
     public function test_no_slots_on_closed_day_past_day_or_too_far_ahead(): void
@@ -242,6 +278,8 @@ class BookingFlowTest extends TestCase
             ->from('/book')
             ->post('/book', $this->validBooking(['phone' => '555']))
             ->assertSee('js-booking-errors', false)
+            // booking.js removes the message by this id once the phone is changed
+            ->assertSee('id="phone-error"', false)
             ->assertSee('value="Emma Wilson"', false)
             ->assertSee('value="service:1" required', false)
             ->assertSee('data-old-time="10:00"', false)
