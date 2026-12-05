@@ -11,6 +11,6 @@ class OfferController extends Controller
     // Show the offers that are valid now.
     public function index(): View
     {
-        return view('pages.offers', ['offers' => $this->offers()]);
+        return view('pages.offers', ['offers' => $this->currentOffers()]);
     }
 }

@@ -28,6 +28,16 @@ Route::post('/contact', [ContactController::class, 'store'])
     ->middleware('throttle:3,1,contact')
     ->name('contact.store');
 Route::get('/book', [BookingController::class, 'create'])->name('booking.create');
+// Booking form: max 5 tries per minute per IP. The JSON routes (free times, price) allow 60.
+Route::post('/book', [BookingController::class, 'store'])
+    ->middleware('throttle:5,1,booking')
+    ->name('booking.store');
+Route::get('/book/slots', [BookingController::class, 'slots'])
+    ->middleware('throttle:60,1,booking-json')
+    ->name('booking.slots');
+Route::get('/book/price', [BookingController::class, 'price'])
+    ->middleware('throttle:60,1,booking-json')
+    ->name('booking.price');
 Route::get('/book/confirmed/{reference}', [BookingController::class, 'confirmed'])
     ->where('reference', '[A-Z0-9-]{4,20}')
     ->name('booking.confirmed');
