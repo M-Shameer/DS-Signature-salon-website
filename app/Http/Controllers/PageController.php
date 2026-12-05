@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Site\SalonLinks;
 use Illuminate\View\View;
 
 class PageController extends Controller
@@ -38,21 +39,12 @@ class PageController extends Controller
     // Show the contact page.
     public function contact(): View
     {
-        $mapUrl = config('salon.map_url');
-
-        // Only a Google Maps link may be shown in the iframe.
-        if (! str_starts_with($mapUrl, 'https://www.google.com/maps/')) {
-            $mapUrl = '';
-        }
-
-        $whatsappUrl = config('salon.whatsapp_url');
-
-        // Only a real WhatsApp chat link may be used for the button.
-        if (! str_starts_with($whatsappUrl, 'https://wa.me/')) {
-            $whatsappUrl = '';
-        }
-
-        return view('pages.contact', ['mapUrl' => $mapUrl, 'whatsappUrl' => $whatsappUrl]);
+        // SalonLinks gives back '' for any link that is not a real Google Maps / WhatsApp link.
+        return view('pages.contact', [
+            'mapUrl' => SalonLinks::mapUrl(),
+            'directionsUrl' => SalonLinks::directionsUrl(),
+            'whatsappUrl' => SalonLinks::whatsappUrl(),
+        ]);
     }
 
     // Show the booking and privacy policies page.

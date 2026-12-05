@@ -29,6 +29,8 @@ class SalonInfoTest extends TestCase
             'salon.phone' => '',
             'salon.email' => '',
             'salon.whatsapp_url' => '',
+            'salon.map_url' => '',
+            'salon.directions_url' => '',
             'salon.social_links' => [
                 ['name' => 'Facebook', 'icon' => 'facebook', 'url' => ''],
                 ['name' => 'Instagram', 'icon' => 'instagram', 'url' => ''],
@@ -46,6 +48,7 @@ class SalonInfoTest extends TestCase
             ->assertDontSee('bi-whatsapp', false)
             ->assertDontSee('Chat on WhatsApp')
             ->assertDontSee('social-links', false)
+            ->assertDontSee('Get directions')
             ->assertDontSee('<iframe', false);
     }
 
@@ -102,6 +105,49 @@ class SalonInfoTest extends TestCase
 
         config(['salon.map_url' => 'https://www.google.com/maps/embed?pb=1']);
         $this->get('/contact')->assertSee('<iframe', false);
+
+        config(['salon.map_url' => 'https://www.google.com/maps?q=-37.02,174.89&output=embed']);
+        $this->get('/contact')->assertSee('<iframe', false);
+    }
+
+    // The real address and the "Get directions" link are on the contact page and in the footer.
+    public function test_address_and_directions_link(): void
+    {
+        $link = 'href="https://maps.app.goo.gl/E7WDpZmc6gGiRwxz6" class="btn btn-outline-primary" target="_blank" rel="noopener noreferrer"';
+
+        $this->get('/contact')
+            ->assertSee('19 Station Road, Manurewa, Auckland 2102')
+            ->assertSee($link, false)
+            ->assertSee('Get directions');
+
+        $this->get('/')
+            ->assertSee('href="https://maps.app.goo.gl/E7WDpZmc6gGiRwxz6" target="_blank" rel="noopener noreferrer"', false);
+    }
+
+    // A directions link that is not Google Maps is never shown.
+    public function test_directions_link_only_accepts_google_maps(): void
+    {
+        config(['salon.directions_url' => 'https://evil.example.com/maps']);
+
+        $this->get('/contact')
+            ->assertDontSee('evil.example.com', false)
+            ->assertDontSee('Get directions');
+
+        config(['salon.directions_url' => 'https://www.google.com/maps/dir/?api=1']);
+        $this->get('/contact')->assertSee('Get directions');
+    }
+
+    // Search engines get the address as a PostalAddress and the map position.
+    public function test_schema_has_postal_address_and_geo(): void
+    {
+        $this->get('/')
+            ->assertSee('"@type":"PostalAddress"', false)
+            ->assertSee('"streetAddress":"19 Station Road"', false)
+            ->assertSee('"addressLocality":"Manurewa"', false)
+            ->assertSee('"postalCode":"2102"', false)
+            ->assertSee('"addressCountry":"NZ"', false)
+            ->assertSee('"@type":"GeoCoordinates"', false)
+            ->assertSee('"latitude":-37.0214916', false);
     }
 
     // The sample team has one stylist who does the services.

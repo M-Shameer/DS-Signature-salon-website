@@ -2,6 +2,7 @@
 
 namespace App\View\Components\Site;
 
+use App\Support\Site\SalonLinks;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 
@@ -39,7 +40,21 @@ class SalonSchema extends Component
             'image' => asset('images/site/logo-full-dark.webp'),
             'telephone' => config('salon.phone_link'),
             'email' => config('salon.email'),
-            'address' => config('salon.address'),
+            'address' => array_filter([
+                '@type' => 'PostalAddress',
+                'streetAddress' => config('salon.street_address'),
+                'addressLocality' => config('salon.suburb'),
+                'addressRegion' => config('salon.city'),
+                'postalCode' => config('salon.postcode'),
+                'addressCountry' => config('salon.country'),
+            ]),
+            // Map position, only when both numbers are set.
+            'geo' => config('salon.latitude') && config('salon.longitude') ? [
+                '@type' => 'GeoCoordinates',
+                'latitude' => config('salon.latitude'),
+                'longitude' => config('salon.longitude'),
+            ] : null,
+            'hasMap' => SalonLinks::directionsUrl(),
             'currenciesAccepted' => 'NZD',
             'openingHoursSpecification' => $openingHours,
             // Same list as the social icons (empty and non-https links already removed).
