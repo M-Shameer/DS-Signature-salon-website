@@ -24,6 +24,10 @@ Only customer-side files are listed. Admin-side files belong to my partner (see 
 | `app/View/Components/Site/SalonSchema.php` + `components/site/salon-schema.blade.php` | schema.org `HairSalon` data in every page | Search engines can show hours and phone |
 | `app/Http/Controllers/ContactController.php` | `store()` checks and "saves" a contact message, then redirects back | Thin controller: validation is in the Form Request |
 | `app/Http/Requests/StoreContactRequest.php` | Rules for the contact form (incl. honeypot) | Validation in one class, not in the controller |
+| `app/Http/Controllers/BookingController.php` | Booking form, `slots()` and `price()` JSON, `store()`, confirmation page | Thin: rules in `StoreBookingRequest`, logic in the (demo) services |
+| `app/Http/Requests/StoreBookingRequest.php` | Booking rules; maps `item` to `service_id` / `package_id` | Exactly one item; no price accepted |
+| `app/Support/Site/DemoSlotService.php`, `DemoPricingService.php` | Demo copies of the partner's `SlotService` / `PricingService` (same methods) | Booking works before the database; in C3 only the class name changes |
+| `app/Support/Site/DemoBookingStore.php` | Demo bookings in the session | C3: replaced by the `Booking` model |
 | `app/Support/Site/NzPhone.php` | NZ phone regex + `normalize()` | Same phone rule in every form |
 | `app/Support/Site/SalonLinks.php` | Checks the map, directions and WhatsApp links (must start with a known safe address) | One place for the "safe link" rule; used by the contact page, footer and JSON-LD |
 | `app/View/Components/Site/Footer.php` | Gives the footer the checked "Get directions" link | Keeps the check out of the view |
@@ -51,7 +55,7 @@ Only customer-side files are listed. Admin-side files belong to my partner (see 
 | `resources/views/components/site/staff-card.blade.php` | Stylist card: photo or placeholder, name, role, specialties, "Book with {name}" → `/book?staff=slug` | Used on home and team page |
 | `resources/views/pages/home.blade.php` | Home page: hero, category strip, featured services, offers, about preview, team, testimonials, dark call-to-action | **Designed in C2a** |
 | `resources/views/pages/*.blade.php` (others) | Placeholder pages: services, packages, offers, team, gallery, about, faq, contact, policies | So every navbar link works from day one; real designs come in C2 |
-| `resources/views/booking/create.blade.php`, `manage.blade.php` | Placeholders for "Book Appointment" and "Manage My Booking" | Real forms come in C4 and C5 |
+| `resources/views/booking/create.blade.php`, `confirmed.blade.php`, `manage.blade.php` | Six-step booking form (posts to `booking.store`), confirmation page, manage-my-booking lookup | Booking works with demo data until C3 |
 
 | `resources/views/errors/layout.blade.php` + `404`, `419`, `429`, `500`, `503` | Friendly error pages with Home and Contact links | Laravel picks the file by the error number; nothing technical is shown |
 
@@ -348,6 +352,25 @@ Any page → `layouts/app.blade.php` → `<x-site.footer />` → `Footer` class 
 **Request flow**
 Browser `POST /contact` → middleware (CSRF check, `throttle`) → `routes/web.php` → `StoreContactRequest` validates (fails → redirect back with errors + old input) → `ContactController@store` takes `$request->safe()->only([...])` → `saveMessage()` → redirect to `contact` with `success` → `GET /contact` shows the alert.
 
+### Booking flow with demo slots and pricing (done, C4 with demo data)
+
+**What was built**
+- `app/Support/Site/DemoSlotService.php`: `getAvailableSlots(Carbon $date, ?int $serviceId, ?int $packageId, ?int $staffId): array` and `isSlotAvailable(Carbon $date, string $startTime, …): bool`, the **same names and parameters** as my partner's `SlotService`. Rules: date from today up to `booking_days_ahead` (21), salon open that day (`config/salon.php` hours), a start every `slot_minutes` (30), the service/package must **end before closing**, no times that have **already passed today** (Pacific/Auckland), the chosen stylist must do the item, and no overlap with an active booking.
+- `app/Support/Site/DemoPricingService.php`: `calculate(?int $serviceId, ?int $packageId, ?string $offerCode): array` → `original`, `discount`, `final`, `offer_id`. Promo codes from the dummy offers: `WELCOME20` (20 %, hair), `GLOW20` ($20 off Signature Facial), `SPRING10` (**expired**, always refused). Percent is capped at 100 %, a fixed discount never goes below $0.
+- `app/Support/Site/DemoBookingStore.php`: keeps bookings in the **session** (demo). C3: the `Booking` model replaces it.
+- Routes: `GET /book/slots` (`booking.slots`) and `GET /book/price` (`booking.price`), both validated and limited to 60 per minute; `POST /book` (`booking.store`) limited to 5 per minute.
+- `app/Http/Requests/StoreBookingRequest.php`: turns the radio `item` ("service:3" / "package:2") into `service_id` **or** `package_id` (exactly one), checks ids, stylist, date (today … +20 days), time `H:i`, name, NZ phone, email, notes, promo code, "I agree" (`accepted`) and the honeypot.
+- `BookingController@store`: price **only** from `DemoPricingService`; a bad promo code sends the form back; `saveBooking()` re-checks the slot, then saves with a reference like **`DS-7K4Q2M`** (no 0/O/1/I/L). `saveBooking()` is the one place where C3 puts `DB::transaction()` + `Booking::create()`.
+- `/book/confirmed/{reference}`: shows the booking only if it was made **in this session**, otherwise 404. The sample data is gone.
+- `booking.js`: choosing an item, stylist or date loads the free times with `fetch()` ("Loading free times…", "No times left on this day", error message); the **Apply** button checks the promo code with `fetch()` and shows price, discount and total; after a server error the form opens the step with the first error and picks the old time again if it is still free; the submit button is disabled after one click.
+- Dummy data now has `id`s, `duration_minutes`, `staff_ids` and offer details (`type`, `value`, `valid_from`, `service_ids`, `package_ids`). The offers page and home show only `currentOffers()` (valid today).
+
+**Request flow (free times)**
+`booking.js` `fetch('/book/slots?date=…&service_id=…')` → `throttle:60,1,booking-json` → `BookingController@slots` → `$request->validate()` (422 JSON if wrong) → `DemoSlotService::getAvailableSlots()` → `{"slots": ["09:00", …]}` → JS builds one radio per time with `createElement` + `textContent`.
+
+**Request flow (booking)**
+`POST /book` → CSRF + `throttle:5,1,booking` → `StoreBookingRequest` (fails → back with errors + old input) → `BookingController@store` → `DemoPricingService::calculate()` → `saveBooking()` → `DemoSlotService::isSlotAvailable()` again → `DemoBookingStore::save()` → redirect to `booking.confirmed` → `confirmed()` finds the reference in the session (else 404) → `booking/confirmed.blade.php`.
+
 ---
 
 ## 4. Security
@@ -359,10 +382,10 @@ Browser `POST /contact` → middleware (CSRF check, `throttle`) → `routes/web.
 | **Content-Security-Policy** | **XSS**: even if a script gets into the page, the browser refuses to run it | No inline `<script>`, `onclick=""` or `style=""` anywhere; all JS/CSS in our own files. The CSP header itself is in the partner's middleware (see `partner-requests.md` #14) | Our side **done (C1)**; header: partner |
 | **Eloquent / Query Builder only** | **SQL injection**: input like `' OR 1=1 --` changes the SQL query | Eloquent uses prepared statements (bindings), so input is always treated as data, never as SQL | From C3 (no queries yet) |
 | **Form Requests + `validated()`** | Bad or extra data, **mass assignment** (sending fields we did not ask for, like `status=confirmed`) | `StoreBookingRequest`, `StoreContactRequest`; controllers use `$request->validated()` / `$request->safe()`, never `$request->all()` | Contact **done**; booking C4 |
-| **Server-side prices** | **Price tampering**: the user edits the price in DevTools before submitting | Price is calculated only by `PricingService` on the server; any price from the browser is ignored | C4 |
-| **Slot re-check in a transaction** | **Double booking** / race condition (two people book the same slot at the same moment) | `SlotService::isSlotAvailable()` inside `DB::transaction()` with `lockForUpdate()` | C4 |
-| **Rate limiting** | **Brute force / spam / abuse** (guessing booking references, flooding the contact form) | `throttle` middleware on booking submit, slot/price JSON, booking lookup (5/min), contact form (3/min) | C4–C6 |
-| **Honeypot field** | **Spam bots** filling every field | Hidden field that humans never fill; if it has a value, the request is rejected | C4, C6 |
+| **Server-side prices** | **Price tampering**: the user edits the price in DevTools before submitting | Price is calculated only by `DemoPricingService` (C3: `PricingService`) on the server; the form has no price field and any price sent is not in the rules, so it is ignored (tested) | **Done (demo)** |
+| **Slot re-check in a transaction** | **Double booking** / race condition (two people book the same slot at the same moment) | `saveBooking()` asks `isSlotAvailable()` again just before saving (tested). C3: inside `DB::transaction()` with `lockForUpdate()` | **Done (demo)**; transaction in C3 |
+| **Rate limiting** | **Brute force / spam / abuse** (guessing booking references, flooding the contact form) | `throttle:max,minutes,prefix` on booking submit (5/min), slot/price JSON (60/min), booking lookup (5/min), contact form (3/min). The prefix keeps each counter separate | **Done** (lookup: C5) |
+| **Honeypot field** | **Spam bots** filling every field | Hidden field `website` that humans never fill; rule `prohibited` rejects the form if it has a value | **Done** (booking + contact) |
 | **Privacy in booking lookup** | **Data leak / enumeration** (finding out which references exist) | Lookup needs reference **and** phone; same error message for both mistakes; no emails/phones in URLs | C5 |
 | **External links** | **Tabnabbing** (the opened site controls our tab via `window.opener`) | `rel="noopener noreferrer"` on social links (`social-links.blade.php`) and the WhatsApp button | **Done (C1)** |
 | **Safe link addresses** | **XSS through `href`**: a link like `javascript:alert(1)` runs code when clicked (`{{ }}` does not stop this) | `SocialLinks::visibleLinks()` keeps only `https://` links; `SalonLinks` accepts only Google Maps for the map and directions links and `https://wa.me/` for WhatsApp | **Done** |
@@ -425,6 +448,15 @@ Full rules: `CLAUDE.md`, Section 11.
 ---
 
 ## 6. Viva questions
+
+### Booking flow (demo slots and pricing)
+1. **Why does the server work out the price again?** Anything in the browser can be changed in DevTools. The form sends only *what* is booked and the promo code; `DemoPricingService` (C3: `PricingService`) calculates the money.
+2. **Why check the time slot again when saving?** Someone else may have booked it after the page loaded. In C3 this check runs inside a DB transaction with `lockForUpdate()`, so two people cannot book the same slot at the same moment.
+3. **What does `prepareForValidation()` do?** It runs before the rules. It splits `item=service:3` into `service_id=3` and `package_id=null`, so the rules can check that exactly one is given.
+4. **Why `Demo…Service` classes with the same method names?** The controller already calls `getAvailableSlots()`, `isSlotAvailable()` and `calculate()`. When my partner's services are ready, only the class names change.
+5. **How do you stop a late `fetch()` answer from showing the wrong times?** Each request gets a number (`slotRequest`); an answer is used only if it belongs to the newest request.
+6. **Why is the confirmation page 404 for other references?** It shows only bookings from the visitor's own session, so nobody can see another person's booking by guessing a reference.
+7. **Why letters like `DS-7K4Q2M` without 0, O, 1, I, L?** They are easy to read out on the phone and hard to mix up.
 
 ### Contact form
 1. **What is Post/Redirect/Get?** After a POST we redirect to a GET page. If the visitor presses refresh, the browser reloads the GET page and does not send the form again.

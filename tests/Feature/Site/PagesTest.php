@@ -11,7 +11,7 @@ class PagesTest extends TestCase
     {
         $urls = [
             '/', '/services', '/services/balayage', '/packages', '/offers', '/team', '/gallery', '/about',
-            '/faq', '/contact', '/policies', '/book', '/book/confirmed/DIS-7K4Q2M', '/my-booking',
+            '/faq', '/contact', '/policies', '/book', '/my-booking',
         ];
 
         return array_combine($urls, array_map(fn (string $url) => [$url], $urls));

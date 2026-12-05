@@ -79,4 +79,10 @@ return [
             'closes' => null,
         ],
     ],
+
+    // Online booking rules (C3: admin settings).
+    'booking_days_ahead' => 21,      // how many days ahead people can book (today counts as day 1)
+    'slot_minutes' => 30,            // a new start time every 30 minutes
+    'cancel_notice_hours' => 24,     // online cancel only until this many hours before the appointment
+    'auto_confirm_bookings' => false, // false = new bookings are "pending" until the salon confirms
 ];
