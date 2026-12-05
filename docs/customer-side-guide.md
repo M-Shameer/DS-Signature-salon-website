@@ -4,7 +4,7 @@ This guide explains the **customer (public) side** of the salon website: what ev
 
 - Written in simple English, with Roman Urdu where it helps.
 - **Updated at the end of every phase** (rule in `CLAUDE.md`, Section 2).
-- **Last updated:** SEO and polish branch – SEO tags, sitemap, robots.
+- **Last updated:** SEO and polish branch – accessibility check.
 
 ---
 
@@ -270,6 +270,26 @@ Something fails (unknown URL, `abort(404)`, bad CSRF token, an exception) → La
 
 ---
 
+### Accessibility check (done)
+
+**How it was checked:** every page at 375, 768 and 1024 px in Chrome, with a small script that checks: one `<h1>`, no skipped heading levels, `alt` on every image, a label on every input, no duplicate ids, text contrast (WCAG AA: 4.5:1, large text 3:1). Then the keyboard only (Tab, Enter, Space, Esc) on the navbar, gallery and booking form.
+
+**What was fixed**
+
+| Problem found | Fix | File |
+|---|---|---|
+| Offers and Team pages jumped from `<h1>` to `<h3>` (card titles) | Added a hidden `<h2>` ("Offers you can use now", "Our stylists") | `pages/offers`, `pages/team` |
+| Navbar logo image said "DIS Signature logo" and then the text said it again | Image `alt=""` (the text next to it already names the link) | `components/site/logo` |
+| Input borders were too light (soft blush, about 1.3:1), so empty fields were hard to see | New `--field-border: #8C7A74` (more than 3:1 on white) | `style.css` |
+| Bootstrap removes the outline from the menu button, accordion, close button and form fields | Our 3px pink outline is added to those classes with `:focus-visible` | `style.css` |
+| Mobile menu could not be closed with the keyboard | Esc closes it and puts focus back on the menu button | `app.js` |
+| `<figcaption>` was inside a `<div>`, not directly in `<figure>` (invalid HTML) | The `<figure>` itself is the card body now | `components/site/testimonial-card` |
+| Two "Copy" buttons sounded the same to a screen reader | Hidden text "code WELCOME20" added to each | `components/site/offer-card` |
+
+**Checked and already fine:** one `<h1>` on every page, all images have `alt`, all inputs have labels, skip link works, gallery tiles are buttons (Enter opens the lightbox, focus stays inside, Esc closes it and focus returns to the tile), booking steps move focus to the new step's heading, colour contrast passes everywhere.
+
+---
+
 ## 4. Security
 
 | Rule | Attack it stops | How / where | Status |
@@ -339,6 +359,13 @@ Full rules: `CLAUDE.md`, Section 11.
 ---
 
 ## 6. Viva questions
+
+### Accessibility
+1. **Why only one `<h1>`?** It is the page's main title; screen reader users jump between headings to understand the page.
+2. **Why not skip from h1 to h3?** Headings are like a table of contents; a gap makes it look like a part is missing.
+3. **When is `alt=""` correct?** When the image only decorates, or the same words are already next to it. Then screen readers skip it.
+4. **What is `:focus-visible`?** It shows the outline when the keyboard is used, but not after a mouse click.
+5. **What contrast is needed?** WCAG AA: 4.5:1 for normal text, 3:1 for large text and for borders of inputs.
 
 ### SEO
 1. **What is a canonical link?** It tells search engines the main address of a page, so `?query` copies are not counted as different pages.
