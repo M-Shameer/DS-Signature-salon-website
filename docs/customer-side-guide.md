@@ -4,7 +4,7 @@ This guide explains the **customer (public) side** of the salon website: what ev
 
 - Written in simple English, with Roman Urdu where it helps.
 - **Updated at the end of every phase** (rule in `CLAUDE.md`, Section 2).
-- **Last updated:** Phase C1 (layout + design system).
+- **Last updated:** Phase C2a (home page with dummy data).
 
 ---
 
@@ -17,7 +17,8 @@ Only customer-side files are listed. Admin-side files belong to my partner (see 
 | Path | What it does | Why it exists |
 |---|---|---|
 | `routes/web.php` | Lists every public URL and gives each one a **name** (`home`, `services.index`, …) | Views use `route('name')`, so if a URL changes we edit only this file |
-| `app/Http/Controllers/PageController.php` | One method per page; each returns a view | Keeps controllers thin. In later phases some pages move to their own controller (`HomeController`, `ServiceController`, …) |
+| `app/Http/Controllers/PageController.php` | One method per page; each returns a view | Keeps controllers thin. In later phases some pages move to their own controller (`ServiceController`, …) |
+| `app/Http/Controllers/HomeController.php` | `index()` sends the home page its data: hero image, categories, featured services, offers, team, testimonials | The home page needs a lot of data. **Dummy objects until C3**, one private method per section |
 
 ### Views (Blade)
 
@@ -28,7 +29,12 @@ Only customer-side files are listed. Admin-side files belong to my partner (see 
 | `resources/views/components/site/nav-link.blade.php` | One menu link; adds `active` class + `aria-current="page"` on the current page | Avoids repeating the same "is this page active?" code 8 times |
 | `resources/views/components/site/logo.blade.php` | Round badge image + two-line text logo | Logo in one place; in C3 the image comes from `setting('logo')` |
 | `resources/views/components/site/footer.blade.php` | Dark footer: full logo, contact, opening hours, quick links, social links | Same footer on every page. **Contact and hours are sample data until C3** |
-| `resources/views/pages/*.blade.php` | Placeholder pages: home, services, packages, offers, team, gallery, about, faq, contact, policies | So every navbar link works from day one; real designs come in C2 |
+| `resources/views/components/site/section-title.blade.php` | Section heading: small "eyebrow" line, `<h2>`, optional intro text; centred or left | Every section heading looks the same |
+| `resources/views/components/site/service-card.blade.php` | Service card: name, summary, duration, `$85.00 GST incl.`, "Book this" → `/book?service=slug` | Used on home, services page, later more |
+| `resources/views/components/site/offer-card.blade.php` | Offer card: discount badge, title, text, promo code + Copy button, "Valid until DD/MM/YYYY" | Used on home and offers page |
+| `resources/views/components/site/staff-card.blade.php` | Stylist card: photo or placeholder, name, role, specialties, "Book with {name}" → `/book?staff=slug` | Used on home and team page |
+| `resources/views/pages/home.blade.php` | Home page: hero, category strip, featured services, offers, about preview, team, testimonials, dark call-to-action | **Designed in C2a** |
+| `resources/views/pages/*.blade.php` (others) | Placeholder pages: services, packages, offers, team, gallery, about, faq, contact, policies | So every navbar link works from day one; real designs come in C2 |
 | `resources/views/booking/create.blade.php`, `manage.blade.php` | Placeholders for "Book Appointment" and "Manage My Booking" | Real forms come in C4 and C5 |
 
 ### Public files (served directly to the browser)
@@ -36,7 +42,7 @@ Only customer-side files are listed. Admin-side files belong to my partner (see 
 | Path | What it does | Why it exists |
 |---|---|---|
 | `public/css/style.css` | All our CSS: fonts, colour variables, Bootstrap overrides, navbar, footer, page header, reduced motion | One CSS file, no inline styles (CSP rule) |
-| `public/js/app.js` | Adds a shadow to the navbar after scrolling | One JS file, no inline scripts (CSP rule) |
+| `public/js/app.js` | Navbar shadow after scrolling; "Copy" button for promo codes (`navigator.clipboard`) | One JS file, no inline scripts (CSP rule) |
 | `public/vendor/bootstrap/` | Bootstrap 5.3.8 CSS + JS bundle (JS includes Popper) | Local copy, **no CDN** |
 | `public/vendor/bootstrap-icons/` | Bootstrap Icons 1.13.1 CSS + `fonts/` | Local copy; the CSS finds fonts by relative path, so the folder structure must stay the same |
 | `public/fonts/` | Playfair Display + Montserrat (variable `woff2`) and `OFL.txt` | Local fonts, no Google Fonts CDN. `OFL.txt` is the free font licence (it must stay with the fonts) |
@@ -118,6 +124,30 @@ What happens when someone opens `https://site/about`:
 
 ---
 
+### Phase C2a – Home page (done, dummy data)
+
+**What was built**
+- `HomeController@index` replaces `PageController@home`; the `home` route now points to it.
+- Home page with 8 sections: hero (gradient placeholder with the badge logo, because there is no hero photo yet), category strip (5 cards with icons), 4 featured services, 2 offers, about preview with 3 points, 3 stylists, 3 testimonials with stars, dark call-to-action box.
+- 4 reusable components: `section-title`, `service-card`, `offer-card`, `staff-card`.
+- Promo code "Copy" button in `app.js`.
+- `docs/partner-requests.md`: added `summary`, `photo_url`, `valid_until` date cast, `about_image`.
+
+**Files created or changed**
+New: `HomeController.php`, `components/site/{section-title,service-card,offer-card,staff-card}.blade.php`. Changed: `routes/web.php`, `PageController.php` (removed `home()`), `pages/home.blade.php`, `public/css/style.css`, `public/js/app.js`, `docs/partner-requests.md`, `CLAUDE.md` (`@for` allowed for star loops).
+
+**Why these choices**
+- **Dummy data as objects, not arrays:** `(object) ['name' => ...]` lets views write `$service->name`, exactly like an Eloquent model. In C3 only the controller changes; the views and components stay the same.
+- **Dummy property names match the planned C3 names** (`formatted_duration`, `discount_label`, `photo_url`, `summary`), for the same reason.
+- **`number_format()` in the component:** it is display formatting, not business logic, and it lives in one place (the card).
+- **`$heroImage = null` from the controller:** the view only checks `@if ($heroImage)`; no `file_exists()` in the view. In C3 it comes from `setting('hero_image')`.
+- **Category strip and testimonials are not components:** they are only used on the home page, so a simple `@foreach` is enough.
+- **Stars in `--signature-pink`:** rose-gold is too light on white even for icons (needs 3:1). Screen readers get the hidden text "Rated 5 out of 5".
+- **"Book this" has hidden text with the service name:** four identical "Book this" links would be confusing for screen-reader users.
+- **Call-to-action is a rounded dark box inside the container**, so the beige gap above the dark footer looks intentional.
+
+---
+
 ## 4. Security
 
 | Rule | Attack it stops | How / where | Status |
@@ -176,7 +206,13 @@ Full rules: `CLAUDE.md`, Section 11.
 | `<x-site.nav-link route="…" active="…">` | One navbar link with active state | C1 |
 | `<x-site.logo />` | Badge + text logo | C1 |
 | `<x-site.footer />` | Site footer | C1 |
-| `<x-site.section-title>`, `<x-site.service-card>`, `<x-site.offer-card>`, `<x-site.staff-card>` | Home page and other pages | C2 (planned) |
+| `<x-site.section-title eyebrow="…" title="…" text="…" align="left">` | Section heading | C2a |
+| `<x-site.service-card :service="$service" />` | Service card with price and "Book this" | C2a |
+| `<x-site.offer-card :offer="$offer" />` | Offer card with promo code + Copy button | C2a |
+| `<x-site.staff-card :staff="$staff" />` | Stylist card with "Book with {name}" | C2a |
+
+### Reusable CSS classes (C2a)
+`.section` (section spacing), `.section-white` (white background), `.eyebrow` (small uppercase pink-dark line), `.text-pink` (large headings only), `.card-hover` (gentle lift on hover, off with reduced motion), `.hero-placeholder` / `.about-placeholder` (gradient until real photos), `.cta-band` (dark highlight box).
 
 ---
 
@@ -228,3 +264,26 @@ Full rules: `CLAUDE.md`, Section 11.
 
 15. **Why `rel="noopener noreferrer"` on external links?**
     `noopener` stops the new tab from controlling our page through `window.opener` (tabnabbing); `noreferrer` does not send our URL to the other site.
+
+### Phase C2a – Home page
+
+1. **Why is the dummy data made of objects and not arrays?**
+   Views write `$service->name`, the same as with an Eloquent model. In C3 we only replace the controller code with models; the views and components do not change.
+
+2. **How does a component get its data?**
+   Through props. `<x-site.service-card :service="$service" />` passes the PHP variable (the `:` means "this is PHP, not a plain string"). Inside, `@props(['service'])` declares it.
+
+3. **How does "Book this" preselect the service?**
+   `route('booking.create', ['service' => $service->slug])` builds `/book?service=womens-cut-blow-dry`. The booking page (C4) reads that query parameter.
+
+4. **Isn't `number_format()` logic in a view?**
+   It is only display formatting (65 → `65.00`), not a business rule. The price itself always comes from the server (later `PricingService`).
+
+5. **How do the stars work, and how does a blind user know the rating?**
+   `@for ($i = 1; $i <= 5; $i++)` shows a filled star while `$i <= rating`, otherwise an empty star. The stars are `aria-hidden`, and a visually hidden text says "Rated 4 out of 5".
+
+6. **How does the Copy button work?**
+   `app.js` finds every `.js-copy-code` button, and on click calls `navigator.clipboard.writeText(code)`. The label changes to "Copied!" for 2 seconds. The label has `aria-live="polite"`, so screen readers announce it. The Clipboard API only works on https or localhost.
+
+7. **Why are the testimonials in `<figure>` / `<blockquote>` / `<figcaption>`?**
+   Semantic HTML: it tells browsers and screen readers that this is a quotation and who said it.
