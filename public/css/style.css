@@ -791,6 +791,13 @@ textarea:focus-visible,
     font-weight: 600;
 }
 
+/* booking.js moves focus to the step heading (tabindex="-1") so screen readers start there.
+   The heading is not a control, so it needs no outline. Buttons and inputs keep their
+   focus outline from the "keyboard users" rule at the top of this file. */
+.booking-step legend[tabindex="-1"]:focus {
+    outline: none;
+}
+
 .choice {
     display: flex;
     align-items: center;
