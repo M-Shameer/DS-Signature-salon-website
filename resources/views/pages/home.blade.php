@@ -3,33 +3,58 @@
 @section('title', 'Hair & Beauty Salon in New Zealand')
 @section('meta_description', config('salon.name').' in New Zealand. '.config('salon.tagline').'. Book your appointment online.')
 
+{{-- The hero's "Feel Beautiful" uses the script font, so start loading it at once --}}
+@section('preload')
+    <link rel="preload" href="{{ asset('fonts/great-vibes.woff2') }}" as="font" type="font/woff2" crossorigin>
+@endsection
+
 @section('content')
 
     {{-- 1. Hero --}}
     <section class="hero">
         <div class="container">
-            <div class="row align-items-center g-4 g-lg-5">
+            <div class="row align-items-center g-5">
                 <div class="col-lg-6">
-                    <p class="eyebrow">Premium Hair &amp; Beauty Salon</p>
-                    <h1 class="hero-title">Look Good, <span class="text-pink">Feel Beautiful</span></h1>
+                    <p class="eyebrow">Premium Hair &amp; Beauty Salon · Manurewa, Auckland</p>
+                    <h1 class="hero-title">
+                        Look Good,
+                        <span class="hero-script">Feel Beautiful</span>
+                    </h1>
                     <p class="hero-text">
                         Expert care, premium products and a calm, welcoming space.
                         Book your next appointment online in under a minute.
                     </p>
                     <div class="d-flex flex-wrap gap-3">
-                        <a href="{{ route('booking.create') }}" class="btn btn-primary btn-lg">
-                            <i class="bi bi-calendar-heart" aria-hidden="true"></i>
+                        <a href="{{ route('booking.create') }}" class="btn btn-primary btn-lg btn-arrow">
                             Book Appointment
+                            <i class="bi bi-arrow-right" aria-hidden="true"></i>
                         </a>
-                        <a href="{{ route('services.index') }}" class="btn btn-outline-primary btn-lg">Our Services</a>
+                        <a href="{{ route('services.index') }}" class="btn btn-outline-primary btn-lg btn-arrow">
+                            Our Services
+                            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                        </a>
                     </div>
+
+                    {{-- Trust line: five stars are decoration, the hidden text says it for screen readers --}}
+                    <p class="trust-line">
+                        <span class="stars mb-0" aria-hidden="true">
+                            @for ($i = 1; $i <= 5; $i++)
+                                <i class="bi bi-star-fill"></i>
+                            @endfor
+                        </span>
+                        <span>Loved by our clients<span class="visually-hidden">, rated 5 out of 5</span></span>
+                    </p>
                 </div>
 
                 <div class="col-lg-6">
-                    {{-- photos/hero.jpg if it exists, otherwise the gradient with the logo (C3: setting('hero_image')) --}}
-                    <x-site.photo :photo="$heroImage" :alt="'Inside '.config('salon.name')" :lazy="false" class="hero-image">
-                        <img src="{{ asset('images/site/logo-badge.png') }}" alt="" width="192" height="192">
-                    </x-site.photo>
+                    {{-- Arch-shaped photo with a thin rose-gold frame behind it.
+                         photos/hero.jpg if it exists, otherwise the gradient with the logo (C3: setting('hero_image')) --}}
+                    <div class="hero-frame">
+                        <x-site.photo :photo="$heroImage" :alt="'Inside '.config('salon.name')" :lazy="false" class="hero-image">
+                            <img src="{{ asset('images/site/logo-badge.png') }}" alt="" width="192" height="192">
+                        </x-site.photo>
+                        <i class="bi bi-stars hero-sparkle" aria-hidden="true"></i>
+                    </div>
                 </div>
             </div>
         </div>
@@ -57,6 +82,8 @@
     {{-- 3. Featured services --}}
     <section class="section pt-0">
         <div class="container">
+            <x-site.divider class="mb-5" />
+
             <x-site.section-title eyebrow="Most popular" title="Featured Services"
                 text="Our clients' favourite treatments. All prices in NZD, GST included." />
 
@@ -69,7 +96,9 @@
             </div>
 
             <p class="text-center mt-4 mb-0">
-                <a href="{{ route('services.index') }}" class="btn btn-primary">View all services</a>
+                <a href="{{ route('services.index') }}" class="btn btn-primary btn-arrow">
+                    View all services <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </a>
             </p>
         </div>
     </section>
@@ -97,6 +126,8 @@
     {{-- 5. About preview --}}
     <section class="section">
         <div class="container">
+            <x-site.divider class="mb-5" />
+
             <div class="row align-items-center g-4 g-lg-5">
                 <div class="col-lg-6">
                     <x-site.photo :photo="$aboutImage" :alt="'Inside '.config('salon.name')" class="about-image" icon="stars" />
@@ -121,7 +152,9 @@
                         </li>
                     </ul>
 
-                    <a href="{{ route('about') }}" class="btn btn-outline-primary">More about us</a>
+                    <a href="{{ route('about') }}" class="btn btn-outline-primary btn-arrow">
+                        More about us <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    </a>
                 </div>
             </div>
         </div>
@@ -147,8 +180,8 @@
         </div>
     </section>
 
-    {{-- 7. Testimonials --}}
-    <section class="section">
+    {{-- 7. Testimonials: the one dark luxury section (rose-gold and pink accents on black) --}}
+    <section class="section section-dark">
         <div class="container">
             <x-site.section-title eyebrow="Testimonials" title="What Our Clients Say" />
 
@@ -162,15 +195,15 @@
         </div>
     </section>
 
-    {{-- 8. Call to action (dark band) --}}
-    <section class="section pt-0">
+    {{-- 8. Call to action (soft blush band, so it does not sit dark-on-dark next to the testimonials) --}}
+    <section class="section">
         <div class="container">
-            <div class="cta-band text-center">
+            <div class="cta-band cta-band-light text-center">
                 <h2>Ready for your new look?</h2>
                 <p>Choose your service and a time that suits you.</p>
-                <a href="{{ route('booking.create') }}" class="btn btn-primary btn-lg">
-                    <i class="bi bi-calendar-heart" aria-hidden="true"></i>
+                <a href="{{ route('booking.create') }}" class="btn btn-primary btn-lg btn-arrow">
                     Book Appointment
+                    <i class="bi bi-arrow-right" aria-hidden="true"></i>
                 </a>
             </div>
         </div>

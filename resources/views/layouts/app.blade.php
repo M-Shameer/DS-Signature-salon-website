@@ -37,6 +37,8 @@
     {{-- Start downloading our two local fonts early so text does not "jump" later. --}}
     <link rel="preload" href="{{ asset('fonts/montserrat-variable.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="{{ asset('fonts/playfair-display-variable.woff2') }}" as="font" type="font/woff2" crossorigin>
+    {{-- Extra files one page needs early (e.g. the script font on the home page) --}}
+    @yield('preload')
 
     {{-- Bootstrap and Bootstrap Icons are stored locally in public/vendor (no CDN). --}}
     <link rel="stylesheet" href="{{ asset('vendor/bootstrap/css/bootstrap.min.css') }}">
