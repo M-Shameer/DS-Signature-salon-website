@@ -39,7 +39,7 @@ This file tells Claude Code how to work in this project. Follow it in every sess
 - `app/Http/Requests/` for public forms (e.g. `StoreBookingRequest`, `StoreContactRequest`)
 - `resources/views/layouts/app.blade.php`
 - `resources/views/pages/**`, `resources/views/booking/**`, `resources/views/components/site/**`
-- `public/css/style.css`, `public/js/app.js`, `public/js/booking.js`, `public/images/site/**`
+- `public/css/style.css`, `public/js/app.js`, `public/js/booking.js`, `public/images/site/**`, `public/fonts/**`
 - `tests/Feature/Site/**`
 
 **My partner's files (admin side) – NEVER edit these:**
@@ -153,3 +153,35 @@ Currency **NZD** shown like `$65.00` with "GST incl."; timezone **Pacific/Auckla
 - **C7 – SEO, accessibility, performance, error pages.**
 - **C8 – Tests + security checklist** (table: item, how handled, file, status).
 - **C9 – UI polish:** animations, final design, mobile testing.
+
+## 11. Design system
+
+- **Salon name (dummy data):** "DIS Signature Hair & Beauty Salon", tagline **"Look Good, Feel Beautiful"**.
+- **Colours** are CSS variables in `public/css/style.css` (`:root`):
+  ```css
+  --primary: #111013;
+  --background: #F8F4EF;
+  --rose-gold: #C99A72;
+  --signature-pink: #D93678;
+  --signature-pink-dark: #C02A66;
+  --soft-blush: #EADBD5;
+  --text-primary: #111013;
+  --text-secondary: #51433F;
+  --white: #FFFFFF;
+  ```
+- **Contrast rules:**
+  - Buttons, links and small pink text use `--signature-pink-dark`.
+  - `--signature-pink` only for accents, icons and large headings.
+  - `--rose-gold` only for lines, icons, borders, and small headings on a dark background. Never for text on a light background.
+  - Body text is always `--text-primary` or `--text-secondary`.
+- **Fonts:** "Playfair Display" for headings, "Montserrat" for body text and buttons. Stored locally in `public/fonts/` (woff2 + `@font-face`), no CDN. Fallbacks: `Georgia, serif` and `system-ui, sans-serif`.
+- **Look:** elegant, clean, luxury salon. Light background (`--background`), white cards with soft blush borders, rounded pill-shaped buttons, generous spacing. Dark (`--primary`) only for the footer and one or two highlight sections.
+- **Semester version stays simple:** Bootstrap 5 components + CSS variables, no heavy animation. The client-version polish (hero image, subtle animations, dark sections) happens in Phase C9, through CSS changes only.
+- **Override Bootstrap's colours** with our variables (buttons, links, focus ring, form focus) so the whole site looks consistent.
+- **Logo files** (in `public/images/site/`):
+  - `logo-badge.png` (192×192 round badge): navbar, shown at 56px next to a two-line text logo in Playfair Display ("DIS Signature" on top, small "Hair & Beauty Salon" below). Component: `<x-site.logo>`.
+  - `logo-full-dark.webp` (640×523, dark background): footer, about 220px wide, with `width`/`height` attributes and `loading="lazy"`.
+  - `public/favicon.ico` and `public/apple-touch-icon.png` are linked in the layout `<head>`.
+  - **Phase C3:** the logo image path will come from `setting('logo')`, because the logo will be uploaded from the admin panel.
+- Design reference images live in `docs/`, never in `public/` (anything in `public/` is downloadable by everyone).
+- **Navbar:** `navbar-expand-xl` (hamburger below 1200px) because of the long salon name. Links: Home, About, Services, Packages, Offers, Team, Gallery, Contact, plus a pink "Book Appointment" button.
