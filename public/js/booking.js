@@ -23,6 +23,8 @@ document.addEventListener('DOMContentLoaded', function () {
     var oldTime = slotsBox.dataset.oldTime;
     // Counts slot requests, so an old answer that arrives late is ignored.
     var slotRequest = 0;
+    // true only when "Apply" accepted the code that is in the box right now.
+    var codeAccepted = false;
     var current = 0;
 
     // We check one step at a time ourselves, so hidden steps do not block the form.
@@ -65,6 +67,13 @@ document.addEventListener('DOMContentLoaded', function () {
         // The time step has no radios until the times are loaded, so check it separately.
         if (steps[current].contains(slotsBox) && !checked('start_time')) {
             slotsStatus.textContent = 'Please choose a time.';
+            return false;
+        }
+
+        // Step 5: a promo code must be accepted by "Apply", or the box must be empty.
+        if (steps[current].contains(promoInput) && promoInput.value.trim() !== '' && !codeAccepted) {
+            showPromoError('Your promo code is not applied. Press Apply, change the code, or clear the box to continue.');
+            promoInput.focus();
             return false;
         }
 
@@ -264,17 +273,33 @@ document.addEventListener('DOMContentLoaded', function () {
         setSummary('discount', '−' + money(amount), '');
     }
 
+    // A normal message under the promo box (green text not needed: the words say it).
+    function showPromoMessage(text) {
+        promoInput.classList.remove('is-invalid');
+        promoInput.removeAttribute('aria-invalid');
+        promoMessage.classList.remove('text-danger');
+        promoMessage.textContent = text;
+    }
+
+    // A problem with the code: red box border and red text (Bootstrap's is-invalid).
+    function showPromoError(text) {
+        promoInput.classList.add('is-invalid');
+        promoInput.setAttribute('aria-invalid', 'true');
+        promoMessage.classList.add('text-danger');
+        promoMessage.textContent = text;
+    }
+
     function applyCode() {
         var item = chosenItem();
         var code = promoInput.value.trim();
 
         if (!item) {
-            promoMessage.textContent = 'Please choose a service or package first.';
+            showPromoError('Please choose a service or package first.');
             return;
         }
 
         if (code === '') {
-            promoMessage.textContent = 'Please type a promo code first.';
+            showPromoMessage('Please type a promo code first.');
             return;
         }
 
@@ -282,22 +307,36 @@ document.addEventListener('DOMContentLoaded', function () {
         params.append(item.type + '_id', item.id);
         params.append('code', code);
 
-        promoMessage.textContent = 'Checking your code…';
+        showPromoMessage('Checking your code…');
         applyButton.disabled = true;
 
         getJson(applyButton.dataset.url, params)
             .then(function (data) {
+                codeAccepted = data.code_applied;
                 setSummary('original', money(data.original), '');
                 setSummary('final', money(data.final), '');
                 setDiscount(data.discount);
-                promoMessage.textContent = data.message;
+
+                if (codeAccepted) {
+                    showPromoMessage(data.message + ' You save ' + money(data.discount) + '.');
+                } else {
+                    showPromoError(data.message + ' Change the code or clear the box to continue.');
+                }
             })
             .catch(function () {
-                promoMessage.textContent = 'Sorry, we could not check this code. Letters, numbers and hyphens only.';
+                codeAccepted = false;
+                showPromoError('Sorry, we could not check this code. Use letters, numbers and hyphens only.');
             })
             .finally(function () {
                 applyButton.disabled = false;
             });
+    }
+
+    // The code in the box is new or changed, so it is not accepted yet.
+    function resetCode(text) {
+        codeAccepted = false;
+        showBasePrice();
+        showPromoMessage(text);
     }
 
     // ---------- Summary ----------
@@ -348,8 +387,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // A changed code is not checked yet, so go back to the normal price.
     promoInput.addEventListener('input', function () {
-        showBasePrice();
-        promoMessage.textContent = '';
+        resetCode(promoInput.value.trim() ? 'Press Apply to check your code.' : '');
     });
 
     form.addEventListener('change', function (event) {
@@ -357,8 +395,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (name === 'item') {
             updateStaffOptions();
-            showBasePrice();
-            promoMessage.textContent = promoInput.value.trim() ? 'Press Apply to check your code for this choice.' : '';
+            resetCode(promoInput.value.trim() ? 'Press Apply to check your code for this choice.' : '');
         }
 
         // A new service, stylist or date can change which times are free.
@@ -390,6 +427,11 @@ document.addEventListener('DOMContentLoaded', function () {
     showBasePrice();
     updateSummary();
     loadSlots();
+
+    // Back from the server with a promo code in the box: check it again, so the price is right.
+    if (promoInput.value.trim() !== '' && chosenItem()) {
+        applyCode();
+    }
 
     // Back from the server with errors: open the step with the first error.
     if (document.querySelector('.js-booking-errors')) {

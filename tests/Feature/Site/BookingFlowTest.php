@@ -58,6 +58,14 @@ class BookingFlowTest extends TestCase
             ->assertDontSee('coming soon');
     }
 
+    // Step 5 has a place for the promo message and a (hidden) discount line for booking.js.
+    public function test_details_step_has_promo_message_and_discount_line(): void
+    {
+        $this->get('/book')
+            ->assertSee('id="promo-message" class="form-text" role="status" aria-live="polite"', false)
+            ->assertSee('<p class="mb-1 js-discount-row" hidden>Discount: <strong data-summary="discount"></strong></p>', false);
+    }
+
     // ---------- Free times (GET /book/slots) ----------
 
     public function test_slots_are_every_30_minutes_and_end_before_closing(): void
