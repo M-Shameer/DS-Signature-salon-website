@@ -1,2 +1,6 @@
 User-agent: *
-Disallow:
+Disallow: /my-booking
+Disallow: /book/confirmed
+
+# Change to the real domain when the site goes live.
+Sitemap: https://www.example.co.nz/sitemap.xml

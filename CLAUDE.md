@@ -37,12 +37,13 @@ This file tells Claude Code how to work in this project. Follow it in every sess
 
 **My files (customer side) – I may create and edit these:**
 - `routes/web.php`
-- `app/Http/Controllers/` (top level only, e.g. `HomeController`, `ServiceController`, `BookingController`, `ContactController`, `PageController`)
+- `app/Http/Controllers/` (top level only, e.g. `HomeController`, `ServiceController`, `BookingController`, `ContactController`, `PageController`, `SitemapController`)
 - `app/Http/Requests/` for public forms (e.g. `StoreBookingRequest`, `StoreContactRequest`)
 - `resources/views/layouts/app.blade.php`
 - `resources/views/pages/**`, `resources/views/booking/**`, `resources/views/components/site/**`, `resources/views/errors/**`
 - `public/css/style.css`, `public/js/app.js`, `public/js/booking.js`, `public/images/site/**`, `public/fonts/**`
 - `tests/Feature/Site/**`
+- `app/View/Components/Site/**` (classes for site components), `public/robots.txt`
 - `config/salon.php` (salon name, contact details and opening hours until C3)
 
 **My partner's files (admin side) – NEVER edit these:**

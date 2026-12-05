@@ -8,6 +8,29 @@
     <title>@yield('title') | {{ config('salon.name') }}</title>
     <meta name="description" content="@yield('meta_description', config('salon.name').' in New Zealand. '.config('salon.tagline').'. Book your appointment online.')">
 
+    @hasSection('noindex')
+        {{-- Private pages: search engines must not list them --}}
+        <meta name="robots" content="noindex, nofollow">
+    @else
+        {{-- The one "real" address of this page (without ?query) --}}
+        <link rel="canonical" href="{{ url()->current() }}">
+
+        {{-- Preview shown when the page is shared (Facebook, WhatsApp, X) --}}
+        <meta property="og:type" content="website">
+        <meta property="og:locale" content="en_NZ">
+        <meta property="og:site_name" content="{{ config('salon.name') }}">
+        <meta property="og:title" content="@yield('title') | {{ config('salon.name') }}">
+        <meta property="og:description" content="@yield('meta_description')">
+        <meta property="og:url" content="{{ url()->current() }}">
+        <meta property="og:image" content="{{ asset('images/site/logo-full-dark.webp') }}">
+        <meta property="og:image:alt" content="{{ config('salon.name') }} logo">
+        <meta name="twitter:card" content="summary">
+        <meta name="twitter:title" content="@yield('title') | {{ config('salon.name') }}">
+        <meta name="twitter:description" content="@yield('meta_description')">
+        <meta name="twitter:url" content="{{ url()->current() }}">
+        <meta name="twitter:image" content="{{ asset('images/site/logo-full-dark.webp') }}">
+    @endif
+
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
 
@@ -20,8 +43,7 @@
     <link rel="stylesheet" href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.min.css') }}">
     {{-- Our own styles load last so they can override Bootstrap. --}}
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
-    {{-- Extra <head> tags for one page, e.g. noindex --}}
-    @yield('head')
+    <x-site.salon-schema />
 </head>
 <body class="d-flex flex-column min-vh-100">
     <a href="#main" class="visually-hidden-focusable skip-link">Skip to main content</a>
