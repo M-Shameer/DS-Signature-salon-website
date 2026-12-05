@@ -14,6 +14,8 @@ document.addEventListener('DOMContentLoaded', function () {
     var nextButton = form.querySelector('.js-next');
     var submitButton = form.querySelector('.js-submit');
     var progress = document.querySelector('.booking-progress');
+    // The red "Please check your booking" box (only there after the server sent the form back).
+    var errorBox = document.querySelector('.js-booking-errors');
     var slotsBox = form.querySelector('.js-slots');
     var slotsStatus = form.querySelector('.js-slots-status');
     var applyButton = form.querySelector('.js-apply-code');
@@ -51,6 +53,43 @@ document.addEventListener('DOMContentLoaded', function () {
         var bar = progress.querySelector('.progress-bar');
         bar.style.width = ((index + 1) / steps.length) * 100 + '%';
         progress.querySelector('.progress').setAttribute('aria-valuenow', index + 1);
+
+        updateErrorBox();
+    }
+
+    // ---------- Errors sent back by the server ----------
+
+    function stepHasServerError(index) {
+        return steps[index].querySelector('.invalid-feedback') !== null;
+    }
+
+    // Show the red box only on a step that still has a server error.
+    function updateErrorBox() {
+        if (errorBox) {
+            errorBox.hidden = !stepHasServerError(current);
+        }
+    }
+
+    // The visitor changed a field, so its old server error no longer applies: remove it.
+    function clearServerError(field) {
+        var names = [field.name];
+
+        // The service/package radios also carry the errors for service_id and package_id.
+        if (field.name === 'item') {
+            names.push('service_id', 'package_id');
+        }
+
+        names.forEach(function (name) {
+            var message = document.getElementById(name + '-error');
+
+            if (message) {
+                message.remove();
+            }
+        });
+
+        field.classList.remove('is-invalid');
+        field.removeAttribute('aria-invalid');
+        updateErrorBox();
     }
 
     // Show the browser's own error bubble for the first wrong field in the step.
@@ -390,8 +429,15 @@ document.addEventListener('DOMContentLoaded', function () {
         resetCode(promoInput.value.trim() ? 'Press Apply to check your code.' : '');
     });
 
+    // Typing in a text field: its old server error disappears.
+    form.addEventListener('input', function (event) {
+        clearServerError(event.target);
+    });
+
     form.addEventListener('change', function (event) {
         var name = event.target.name;
+
+        clearServerError(event.target);
 
         if (name === 'item') {
             updateStaffOptions();
