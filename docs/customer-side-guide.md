@@ -386,6 +386,13 @@ Browser `POST /contact` → middleware (CSRF check, `throttle`) → `routes/web.
 **Request flow (cancel)**
 `POST /my-booking/cancel` → CSRF + `throttle:5,1,booking-lookup` → `LookupBookingRequest` → `BookingController@cancel` → `findOwnBooking()` (reference + phone) → `canCancel()` → `DemoBookingStore::save()` with status `cancelled` (C3: `$booking->update()`) → redirect to `booking.manage` with a success message.
 
+### Booking fixes after browser testing (done, branch `feature/customer-booking-fixes`)
+
+- **Slots with long services:** checked; `DemoSlotService` gives Bridal Glow (3 hr 30 min) every 30 minutes from 9:00 am to 2:00 pm on a free day. Fewer times only appear when another booking that day overlaps (one stylist). New tests cover both cases.
+- **Promo code:** `booking.js` keeps `codeAccepted`. On step 5, **Next** works only when the promo box is empty or "Apply" accepted the code; otherwise the box turns red with a clear message. An accepted code shows a **Discount** line on step 5 and in the review. The server check is unchanged.
+- **Error box:** the red "Please check your booking" box is shown only on a step that still has a server error; changing a field removes its error (`clearServerError()`), and the box hides when the step has none left.
+- **Focus outline:** step headings (`legend`, focused by JS) have no outline; buttons and inputs keep the pink keyboard outline.
+
 ---
 
 ## 4. Security
