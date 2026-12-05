@@ -72,11 +72,13 @@ class BookingController extends Controller
         return view('booking.manage');
     }
 
-    // The next 21 days in New Zealand time; Sundays are closed (sample rule).
+    // The next 21 days in New Zealand time; closed days come from config/salon.php.
     private function bookingDates(): array
     {
         $dates = [];
         $today = Carbon::today('Pacific/Auckland');
+        // Names of the days with no opening time, e.g. ['Sunday'].
+        $closedDays = collect(config('salon.opening_hours'))->whereNull('opens')->pluck('days')->flatten()->all();
 
         for ($i = 1; $i <= 21; $i++) {
             $date = $today->copy()->addDays($i);
@@ -85,7 +87,7 @@ class BookingController extends Controller
                 'value' => $date->format('Y-m-d'),
                 'day' => $date->format('D'),
                 'label' => $date->format('d/m/Y'),
-                'closed' => $date->isSunday(),
+                'closed' => in_array($date->format('l'), $closedDays),
             ];
         }
 

@@ -38,7 +38,21 @@ class PageController extends Controller
     // Show the contact page.
     public function contact(): View
     {
-        return view('pages.contact', ['openingHours' => $this->openingHours()]);
+        $mapUrl = config('salon.map_url');
+
+        // Only a Google Maps link may be shown in the iframe.
+        if (! str_starts_with($mapUrl, 'https://www.google.com/maps/')) {
+            $mapUrl = '';
+        }
+
+        $whatsappUrl = config('salon.whatsapp_url');
+
+        // Only a real WhatsApp chat link may be used for the button.
+        if (! str_starts_with($whatsappUrl, 'https://wa.me/')) {
+            $whatsappUrl = '';
+        }
+
+        return view('pages.contact', ['mapUrl' => $mapUrl, 'whatsappUrl' => $whatsappUrl]);
     }
 
     // Show the booking and privacy policies page.

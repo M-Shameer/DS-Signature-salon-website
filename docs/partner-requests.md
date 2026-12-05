@@ -42,6 +42,8 @@ Please confirm these exact key names (or tell us yours) so both sides use the sa
 | 11 | `facebook_url`, `instagram_url` | Footer social links | Pending |
 | 12 | `hero_title`, `hero_text`, `about_text` | Home and about page text | Pending |
 | 13 | `booking_policy`, `cancel_notice_hours`, `auto_confirm_bookings` | Booking review step and manage-booking (C4/C5) | Pending |
+| 13b | Settings keys for `address`, `phone`, `phone_link` (or a rule to make the `tel:` link) and `instagram_url`; opening hours from `business_hours` (day name, open time, close time) | `config/salon.php` holds these as sample values until C3 | Footer, contact, SEO data, booking dates | Pending |
+| 13c | **Everything must be customisable from the admin panel:** salon name, tagline, logo, phone, WhatsApp, email, address, map URL, opening hours, and a **list of social links** (admin can add / edit / delete / reorder; each row has `name`, `icon` (Bootstrap Icons name, e.g. `tiktok`), `url`, `active`). Every value in `config/salon.php` must exist as an admin setting; in C3 the customer side will use `setting()` instead of `config()`. Please validate social URLs as `https://` and the WhatsApp link as `https://wa.me/…` when saving | `config/salon.php` now holds the real phone, WhatsApp, Instagram and TikTok links (Facebook empty) and `social_links` as a list; replaces #11 | Footer, contact page, SEO data (`sameAs`) | Pending |
 | 13a | Salon owner confirms the wording of booking, cancellation and privacy policies and FAQ answers | Current text is a draft written by the developer | Policies, FAQ | Pending |
 
 ## 3. Security / config
@@ -50,4 +52,6 @@ Please confirm these exact key names (or tell us yours) so both sides use the sa
 |---|---|---|---|
 | 14 | Confirm the Content-Security-Policy allows: `script-src 'self'`, `style-src 'self'`, `font-src 'self'`, `img-src 'self' data:` | Bootstrap and fonts are local. Bootstrap's CSS uses small `data:` SVG images (navbar toggler, select arrow, checkbox), so `img-src` needs `data:` | Pending |
 | 15 | Team decision: remove Tailwind/Vite from `package.json` | CLAUDE.md does not allow Tailwind; the site does not use `@vite` | Pending |
+| 18 | CSP note: the layout has one `<script type="application/ld+json">` data block (never executed). `script-src 'self'` is enough; do not add `'unsafe-inline'`. Admin side must not rewrite `public/robots.txt` without telling us (maybe add `/admin` there) | SEO data and robots rules | Pending |
+| 17 | For information: `resources/views/errors/**` (customer side) is used by the **whole** app, including admin URLs. Live server must have `APP_DEBUG=false` | Avoid two sets of error pages and leaked error details | Pending |
 | 16 | CSP must allow the Google Map iframe (`frame-src https://www.google.com`) | Contact page map | Pending |
