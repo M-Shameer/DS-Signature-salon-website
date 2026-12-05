@@ -27,6 +27,7 @@ Only customer-side files are listed. Admin-side files belong to my partner (see 
 | `app/Http/Controllers/BookingController.php` | Booking form, `slots()` and `price()` JSON, `store()`, confirmation page | Thin: rules in `StoreBookingRequest`, logic in the (demo) services |
 | `app/Http/Requests/StoreBookingRequest.php` | Booking rules; maps `item` to `service_id` / `package_id` | Exactly one item; no price accepted |
 | `app/Support/Site/DemoSlotService.php`, `DemoPricingService.php` | Demo copies of the partner's `SlotService` / `PricingService` (same methods) | Booking works before the database; in C3 only the class name changes |
+| `app/Http/Requests/LookupBookingRequest.php` | Reference + phone rules for lookup and cancel | Same rules for both forms |
 | `app/Support/Site/DemoBookingStore.php` | Demo bookings in the session | C3: replaced by the `Booking` model |
 | `app/Support/Site/NzPhone.php` | NZ phone regex + `normalize()` | Same phone rule in every form |
 | `app/Support/Site/SalonLinks.php` | Checks the map, directions and WhatsApp links (must start with a known safe address) | One place for the "safe link" rule; used by the contact page, footer and JSON-LD |
@@ -64,7 +65,7 @@ Only customer-side files are listed. Admin-side files belong to my partner (see 
 | Path | What it does | Why it exists |
 |---|---|---|
 | `public/css/style.css` | All our CSS: fonts, colour variables, Bootstrap overrides, navbar, footer, page header, reduced motion | One CSS file, no inline styles (CSP rule) |
-| `public/js/app.js` | Navbar shadow, Esc closes the mobile menu, promo code Copy button, category filter, gallery lightbox, "not switched on yet" message for design-only forms, scroll fade-in | One JS file, no inline scripts (CSP rule) |
+| `public/js/app.js` | Navbar shadow, Esc closes the mobile menu, promo code Copy button, category filter, gallery lightbox, "are you sure?" before cancelling a booking (`.js-confirm`), scroll fade-in | One JS file, no inline scripts (CSP rule) |
 | `public/vendor/bootstrap/` | Bootstrap 5.3.8 CSS + JS bundle (JS includes Popper) | Local copy, **no CDN** |
 | `public/vendor/bootstrap-icons/` | Bootstrap Icons 1.13.1 CSS + `fonts/` | Local copy; the CSS finds fonts by relative path, so the folder structure must stay the same |
 | `public/fonts/` | Playfair Display + Montserrat (variable `woff2`) and `OFL.txt` | Local fonts, no Google Fonts CDN. `OFL.txt` is the free font licence (it must stay with the fonts) |
@@ -371,6 +372,20 @@ Browser `POST /contact` → middleware (CSRF check, `throttle`) → `routes/web.
 **Request flow (booking)**
 `POST /book` → CSRF + `throttle:5,1,booking` → `StoreBookingRequest` (fails → back with errors + old input) → `BookingController@store` → `DemoPricingService::calculate()` → `saveBooking()` → `DemoSlotService::isSlotAvailable()` again → `DemoBookingStore::save()` → redirect to `booking.confirmed` → `confirmed()` finds the reference in the session (else 404) → `booking/confirmed.blade.php`.
 
+### Manage my booking: lookup and cancel (done, C5 with demo data)
+
+**What was built**
+- `POST /my-booking` (`booking.lookup`) and `POST /my-booking/cancel` (`booking.cancel`), sharing one counter: **5 tries per minute per IP** (`throttle:5,1,booking-lookup`).
+- `app/Http/Requests/LookupBookingRequest.php`: reference (capitals, letters/numbers/hyphen, max 20; `ds-7k4q2m` is turned into `DS-7K4Q2M`) and NZ phone.
+- `BookingController::findOwnBooking()` returns the booking only if **both** the reference and the phone match (`NzPhone::normalize()`, so `+64 21 …` = `021 …`). Wrong reference and wrong phone get the **same** message: "We couldn't find a booking with those details."
+- Found: the page shows the booking (POST answer, so nothing goes into the URL). The cancel form sends reference + phone again as hidden fields, with `@csrf`; `app.js` asks "Cancel booking …? This cannot be undone." (`.js-confirm`).
+- Cancel rules (`canCancel()`): status `pending` or `confirmed`, and the appointment starts **more than `cancel_notice_hours` (24) hours** from now in Pacific/Auckland time. Checked when showing the button **and again** on the server when cancelling. Otherwise the page explains why (`cancelNote()`).
+- Cancelling sets the status to `cancelled`, so the time is free again for others.
+- The last "coming soon" code (`setupComingSoonForms` in `app.js`) is gone.
+
+**Request flow (cancel)**
+`POST /my-booking/cancel` → CSRF + `throttle:5,1,booking-lookup` → `LookupBookingRequest` → `BookingController@cancel` → `findOwnBooking()` (reference + phone) → `canCancel()` → `DemoBookingStore::save()` with status `cancelled` (C3: `$booking->update()`) → redirect to `booking.manage` with a success message.
+
 ---
 
 ## 4. Security
@@ -384,9 +399,9 @@ Browser `POST /contact` → middleware (CSRF check, `throttle`) → `routes/web.
 | **Form Requests + `validated()`** | Bad or extra data, **mass assignment** (sending fields we did not ask for, like `status=confirmed`) | `StoreBookingRequest`, `StoreContactRequest`; controllers use `$request->validated()` / `$request->safe()`, never `$request->all()` | Contact **done**; booking C4 |
 | **Server-side prices** | **Price tampering**: the user edits the price in DevTools before submitting | Price is calculated only by `DemoPricingService` (C3: `PricingService`) on the server; the form has no price field and any price sent is not in the rules, so it is ignored (tested) | **Done (demo)** |
 | **Slot re-check in a transaction** | **Double booking** / race condition (two people book the same slot at the same moment) | `saveBooking()` asks `isSlotAvailable()` again just before saving (tested). C3: inside `DB::transaction()` with `lockForUpdate()` | **Done (demo)**; transaction in C3 |
-| **Rate limiting** | **Brute force / spam / abuse** (guessing booking references, flooding the contact form) | `throttle:max,minutes,prefix` on booking submit (5/min), slot/price JSON (60/min), booking lookup (5/min), contact form (3/min). The prefix keeps each counter separate | **Done** (lookup: C5) |
+| **Rate limiting** | **Brute force / spam / abuse** (guessing booking references, flooding the contact form) | `throttle:max,minutes,prefix` on booking submit (5/min), slot/price JSON (60/min), booking lookup (5/min), contact form (3/min). The prefix keeps each counter separate | **Done** |
 | **Honeypot field** | **Spam bots** filling every field | Hidden field `website` that humans never fill; rule `prohibited` rejects the form if it has a value | **Done** (booking + contact) |
-| **Privacy in booking lookup** | **Data leak / enumeration** (finding out which references exist) | Lookup needs reference **and** phone; same error message for both mistakes; no emails/phones in URLs | C5 |
+| **Privacy in booking lookup** | **Data leak / enumeration** (finding out which references exist) | Lookup and cancel need reference **and** phone (`findOwnBooking()`); same error message for both mistakes; POST only, so no phone in URLs; the confirmation page shows only bookings from the same session | **Done (demo)** |
 | **External links** | **Tabnabbing** (the opened site controls our tab via `window.opener`) | `rel="noopener noreferrer"` on social links (`social-links.blade.php`) and the WhatsApp button | **Done (C1)** |
 | **Safe link addresses** | **XSS through `href`**: a link like `javascript:alert(1)` runs code when clicked (`{{ }}` does not stop this) | `SocialLinks::visibleLinks()` keeps only `https://` links; `SalonLinks` accepts only Google Maps for the map and directions links and `https://wa.me/` for WhatsApp | **Done** |
 | **Error pages** | **Information leak** (stack traces, file paths, database names) | Custom 404/419/429/500/503 pages in `resources/views/errors/`; no exception message is printed. Live server needs `APP_DEBUG=false` | **Done** |
@@ -448,6 +463,14 @@ Full rules: `CLAUDE.md`, Section 11.
 ---
 
 ## 6. Viva questions
+
+### Manage my booking
+1. **Why reference AND phone?** The reference alone could be guessed or seen on someone's screen. Together they work like a username and password.
+2. **Why the same error for a wrong reference and a wrong phone?** Different messages would tell an attacker which references exist (enumeration).
+3. **How is guessing stopped?** `throttle:5,1,booking-lookup`: 5 tries per minute per IP for lookup and cancel together, then error 429.
+4. **Why is cancel a POST form and not a link?** GET requests must never change data. A link could be opened by a crawler, a preview, or another site; a POST needs the CSRF token.
+5. **Why check the 24-hour rule on the server if the button is already hidden?** Anyone can send the POST request without the button (e.g. with DevTools). The server always has the last word.
+6. **Why Pacific/Auckland time?** The salon is in New Zealand; the server (and `config/app.php`) may run in UTC, so "24 hours before" must be measured in the salon's time zone.
 
 ### Booking flow (demo slots and pricing)
 1. **Why does the server work out the price again?** Anything in the browser can be changed in DevTools. The form sends only *what* is booked and the promo code; `DemoPricingService` (C3: `PricingService`) calculates the money.
