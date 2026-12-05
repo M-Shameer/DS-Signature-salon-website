@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OfferController;
 use App\Http\Controllers\PackageController;
@@ -22,6 +23,10 @@ Route::get('/gallery', [PageController::class, 'gallery'])->name('gallery.index'
 Route::get('/about', [PageController::class, 'about'])->name('about');
 Route::get('/faq', [PageController::class, 'faq'])->name('faq');
 Route::get('/contact', [PageController::class, 'contact'])->name('contact');
+// Contact form: max 3 messages per minute per IP address (stops flooding).
+Route::post('/contact', [ContactController::class, 'store'])
+    ->middleware('throttle:3,1,contact')
+    ->name('contact.store');
 Route::get('/book', [BookingController::class, 'create'])->name('booking.create');
 Route::get('/book/confirmed/{reference}', [BookingController::class, 'confirmed'])
     ->where('reference', '[A-Z0-9-]{4,20}')
