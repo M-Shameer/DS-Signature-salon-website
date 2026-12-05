@@ -34,6 +34,8 @@
     --text-primary: #111013;
     --text-secondary: #51433F;
     --white: #FFFFFF;
+    /* Input borders: at least 3:1 against white, so the field can be seen */
+    --field-border: #8C7A74;
 
     /* Our fonts (with fallbacks) */
     --font-heading: "Playfair Display", Georgia, serif;
@@ -66,9 +68,19 @@ h1, h2, h3, h4, h5, h6,
 /* Clear, visible focus outline for keyboard users */
 a:focus-visible,
 button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
 .btn:focus-visible,
 .nav-link:focus-visible,
-.navbar-brand:focus-visible {
+.navbar-brand:focus-visible,
+/* Bootstrap removes the outline from these classes, so we name them too */
+.navbar-toggler:focus-visible,
+.accordion-button:focus-visible,
+.btn-close:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible,
+.form-check-input:focus-visible {
     outline: 3px solid var(--signature-pink-dark);
     outline-offset: 3px;
 }
@@ -123,6 +135,12 @@ button:focus-visible,
 }
 
 /* ---------- 5. Forms ---------- */
+.form-control,
+.form-select,
+.form-check-input {
+    border-color: var(--field-border);
+}
+
 /* Bootstrap hard-codes a blue focus colour here, so we override it directly. */
 .form-control:focus,
 .form-select:focus {

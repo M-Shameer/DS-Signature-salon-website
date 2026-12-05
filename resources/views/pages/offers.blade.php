@@ -8,6 +8,7 @@
 
     <div class="container section">
         @if (count($offers) > 0)
+            <h2 class="visually-hidden">Offers you can use now</h2>
             <div class="row row-cols-1 row-cols-md-2 g-4">
                 @foreach ($offers as $offer)
                     <div class="col">

@@ -17,6 +17,7 @@
                     <button type="button" class="btn btn-sm btn-outline-primary js-copy-code" data-code="{{ $offer->promo_code }}">
                         <i class="bi bi-copy" aria-hidden="true"></i>
                         <span class="js-copy-label" aria-live="polite">Copy</span>
+                        <span class="visually-hidden">code {{ $offer->promo_code }}</span>
                     </button>
                 </div>
             @endif

@@ -2,6 +2,7 @@
 
 document.addEventListener('DOMContentLoaded', function () {
     setupHeaderShadow();
+    setupMenuEscape();
     setupCopyButtons();
     setupCategoryFilter();
     setupComingSoonForms();
@@ -26,6 +27,23 @@ function setupHeaderShadow() {
 
     updateHeaderShadow();
     window.addEventListener('scroll', updateHeaderShadow, { passive: true });
+}
+
+// Keyboard users can close the open mobile menu with the Escape key.
+function setupMenuEscape() {
+    var menu = document.getElementById('mainMenu');
+    var toggler = document.querySelector('.navbar-toggler');
+
+    if (!menu || !toggler) {
+        return;
+    }
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && menu.classList.contains('show')) {
+            bootstrap.Collapse.getOrCreateInstance(menu).hide();
+            toggler.focus();
+        }
+    });
 }
 
 // "Copy" buttons on offer cards: copy the promo code to the clipboard.
