@@ -42,6 +42,7 @@ Please confirm these exact key names (or tell us yours) so both sides use the sa
 | 11 | `facebook_url`, `instagram_url` | Footer social links | Pending |
 | 12 | `hero_title`, `hero_text`, `about_text` | Home and about page text | Pending |
 | 13 | `booking_policy`, `cancel_notice_hours`, `auto_confirm_bookings` | Booking review step and manage-booking (C4/C5) | Pending |
+| 13b | Settings keys for `address`, `phone`, `phone_link` (or a rule to make the `tel:` link) and `instagram_url`; opening hours from `business_hours` (day name, open time, close time) | `config/salon.php` holds these as sample values until C3 | Footer, contact, SEO data, booking dates | Pending |
 | 13a | Salon owner confirms the wording of booking, cancellation and privacy policies and FAQ answers | Current text is a draft written by the developer | Policies, FAQ | Pending |
 
 ## 3. Security / config

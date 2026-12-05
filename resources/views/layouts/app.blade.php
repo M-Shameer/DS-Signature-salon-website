@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>@yield('title') | DIS Signature Hair &amp; Beauty Salon</title>
-    <meta name="description" content="@yield('meta_description', 'DIS Signature Hair & Beauty Salon in New Zealand. Look Good, Feel Beautiful. Book your appointment online.')">
+    <title>@yield('title') | {{ config('salon.name') }}</title>
+    <meta name="description" content="@yield('meta_description', config('salon.name').' in New Zealand. '.config('salon.tagline').'. Book your appointment online.')">
 
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">

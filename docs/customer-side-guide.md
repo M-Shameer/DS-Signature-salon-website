@@ -4,7 +4,7 @@ This guide explains the **customer (public) side** of the salon website: what ev
 
 - Written in simple English, with Roman Urdu where it helps.
 - **Updated at the end of every phase** (rule in `CLAUDE.md`, Section 2).
-- **Last updated:** Phase C2d (booking form design and manage booking). Phase C2 is complete..
+- **Last updated:** SEO and polish branch – central salon info.
 
 ---
 
@@ -20,6 +20,12 @@ Only customer-side files are listed. Admin-side files belong to my partner (see 
 | `app/Http/Controllers/PageController.php` | One method per page; each returns a view | Keeps controllers thin. In later phases some pages move to their own controller (`ServiceController`, …) |
 | `app/Http/Controllers/HomeController.php` | `index()` sends the home page its data: hero image, categories, featured services, offers, team, testimonials | The home page needs a lot of data. **Dummy objects until C3**, one private method per section |
 
+### Config
+
+| Path | What it does | Why it exists |
+|---|---|---|
+| `config/salon.php` | Salon name, tagline, phone, email, address, map link, social links, opening hours (all **sample** values) | One place to change them. Read with `config('salon.phone')`. In C3 these come from `setting()` |
+
 ### Views (Blade)
 
 | Path | What it does | Why it exists |
@@ -28,7 +34,7 @@ Only customer-side files are listed. Admin-side files belong to my partner (see 
 | `resources/views/components/site/navbar.blade.php` | Header: logo, menu links, pink "Book Appointment" button, mobile hamburger menu | Same navbar on every page |
 | `resources/views/components/site/nav-link.blade.php` | One menu link; adds `active` class + `aria-current="page"` on the current page | Avoids repeating the same "is this page active?" code 8 times |
 | `resources/views/components/site/logo.blade.php` | Round badge image + two-line text logo | Logo in one place; in C3 the image comes from `setting('logo')` |
-| `resources/views/components/site/footer.blade.php` | Dark footer: full logo, contact, opening hours, quick links, social links | Same footer on every page. **Contact and hours are sample data until C3** |
+| `resources/views/components/site/footer.blade.php` | Dark footer: full logo, contact, opening hours, quick links, social links | Same footer on every page. Details come from `config/salon.php`; an empty value hides its line or icon |
 | `resources/views/components/site/section-title.blade.php` | Section heading: small "eyebrow" line, `<h2>`, optional intro text; centred or left | Every section heading looks the same |
 | `resources/views/components/site/service-card.blade.php` | Service card: name, summary, duration, `$85.00 GST incl.`, "Book this" → `/book?service=slug` | Used on home, services page, later more |
 | `resources/views/components/site/offer-card.blade.php` | Offer card: discount badge, title, text, promo code + Copy button, "Valid until DD/MM/YYYY" | Used on home and offers page |
@@ -206,6 +212,22 @@ New: `BookingController.php`, `booking/confirmed.blade.php`, `public/js/booking.
 
 ---
 
+### Central salon info (done)
+
+**What was built**
+- `config/salon.php` holds all salon details. Footer, contact page, About page, page titles, meta descriptions and the booking closed days read from it.
+- An empty value is not shown at all (for example no Facebook or Instagram link at the moment, and no map).
+- The sample team now has **one stylist**, Aroha (Senior Stylist), who does every service and package.
+
+**Request flow (contact page)**
+`GET /contact` → route `contact` → `PageController@contact` (allows the map link only if it starts with `https://www.google.com/maps/`) → `pages/contact.blade.php` reads `config('salon.…')`.
+
+**Decisions**
+- Social links are empty until the salon gives real addresses (a link to facebook.com's home page is worse than no link).
+- Closed days in the booking date list come from the opening hours, so they are written once.
+
+---
+
 ## 4. Security
 
 | Rule | Attack it stops | How / where | Status |
@@ -275,6 +297,12 @@ Full rules: `CLAUDE.md`, Section 11.
 ---
 
 ## 6. Viva questions
+
+### Central salon info
+1. **Why a config file?** Each detail is written once, so a new phone number is changed in one place.
+2. **How do you read it?** `config('salon.phone')`: file name, dot, key.
+3. **Where will it come from later?** From the `settings` table through `setting()`, so the salon can edit it in the admin panel.
+4. **Why check the map link in the controller?** Only a Google Maps address may be loaded inside our page.
 
 ### Phase C1 – Layout
 

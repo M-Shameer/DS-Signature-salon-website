@@ -1,10 +1,10 @@
 @extends('layouts.app')
 
 @section('title', 'About Us')
-@section('meta_description', 'Learn about DIS Signature Hair & Beauty Salon and what our clients say about us.')
+@section('meta_description', 'Learn about '.config('salon.name').' and what our clients say about us.')
 
 @section('content')
-    <x-site.page-header title="About Us" text="Look Good, Feel Beautiful." />
+    <x-site.page-header title="About Us" :text="config('salon.tagline').'.'" />
 
     <section class="section">
         <div class="container">

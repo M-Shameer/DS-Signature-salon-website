@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Hair & Beauty Salon in New Zealand')
-@section('meta_description', 'DIS Signature Hair & Beauty Salon in New Zealand. Look Good, Feel Beautiful. Book your appointment online.')
+@section('meta_description', config('salon.name').' in New Zealand. '.config('salon.tagline').'. Book your appointment online.')
 
 @section('content')
 
@@ -13,7 +13,7 @@
                     <p class="eyebrow">Premium Hair &amp; Beauty Salon</p>
                     <h1 class="hero-title">Look Good, <span class="text-pink">Feel Beautiful</span></h1>
                     <p class="hero-text">
-                        Expert stylists, premium products and a calm, welcoming space.
+                        Expert care, premium products and a calm, welcoming space.
                         Book your next appointment online in under a minute.
                     </p>
                     <div class="d-flex flex-wrap gap-3">
@@ -27,7 +27,7 @@
 
                 <div class="col-lg-6">
                     @if ($heroImage)
-                        <img src="{{ $heroImage }}" alt="Inside DIS Signature Hair &amp; Beauty Salon"
+                        <img src="{{ $heroImage }}" alt="Inside {{ config('salon.name') }}"
                              class="hero-image" width="640" height="720">
                     @else
                         {{-- Placeholder until a hero image is uploaded (C3: setting('hero_image')) --}}
@@ -137,10 +137,10 @@
     {{-- 6. Team preview --}}
     <section class="section section-white">
         <div class="container">
-            <x-site.section-title eyebrow="Our team" title="Meet Our Stylists"
+            <x-site.section-title eyebrow="Our team" title="Meet Our Team"
                 text="Friendly, experienced and always learning the latest techniques." />
 
-            <div class="row row-cols-1 row-cols-md-3 g-4">
+            <div class="row row-cols-1 row-cols-md-3 g-4 justify-content-center">
                 @foreach ($team as $staff)
                     <div class="col">
                         <x-site.staff-card :staff="$staff" />
@@ -149,7 +149,7 @@
             </div>
 
             <p class="text-center mt-4 mb-0">
-                <a href="{{ route('team.index') }}">Meet the whole team</a>
+                <a href="{{ route('team.index') }}">More about our team</a>
             </p>
         </div>
     </section>
@@ -174,7 +174,7 @@
         <div class="container">
             <div class="cta-band text-center">
                 <h2>Ready for your new look?</h2>
-                <p>Choose your service, pick a stylist and a time that suits you.</p>
+                <p>Choose your service and a time that suits you.</p>
                 <a href="{{ route('booking.create') }}" class="btn btn-primary btn-lg">
                     <i class="bi bi-calendar-heart" aria-hidden="true"></i>
                     Book Appointment
