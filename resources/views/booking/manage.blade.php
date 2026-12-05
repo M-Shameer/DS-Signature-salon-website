@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Manage My Booking')
-@section('meta_description', 'View or cancel your DS Salon booking with your reference and phone number.')
+@section('meta_description', 'View or cancel your DIS Signature Hair & Beauty Salon booking with your reference and phone number.')
 
 @section('content')
     <section class="page-header">

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Gallery')
-@section('meta_description', 'Photos of hair and beauty work by the DS Salon team.')
+@section('meta_description', 'Photos of hair and beauty work by the DIS Signature Hair & Beauty Salon team.')
 
 @section('content')
     <section class="page-header">

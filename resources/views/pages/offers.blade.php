@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Current Offers')
-@section('meta_description', 'Current specials and promo codes at DS Salon.')
+@section('meta_description', 'Current specials and promo codes at DIS Signature Hair & Beauty Salon.')
 
 @section('content')
     <section class="page-header">
