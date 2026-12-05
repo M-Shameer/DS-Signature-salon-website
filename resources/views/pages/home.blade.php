@@ -162,25 +162,7 @@
             <div class="row row-cols-1 row-cols-md-3 g-4">
                 @foreach ($testimonials as $review)
                     <div class="col">
-                        <figure class="card testimonial-card h-100">
-                            <div class="card-body">
-                                <div class="stars" aria-hidden="true">
-                                    @for ($i = 1; $i <= 5; $i++)
-                                        @if ($i <= $review->rating)
-                                            <i class="bi bi-star-fill"></i>
-                                        @else
-                                            <i class="bi bi-star"></i>
-                                        @endif
-                                    @endfor
-                                </div>
-                                <p class="visually-hidden">Rated {{ $review->rating }} out of 5</p>
-
-                                <blockquote class="testimonial-text">
-                                    <p>{{ $review->text }}</p>
-                                </blockquote>
-                                <figcaption class="testimonial-name">{{ $review->customer_name }}</figcaption>
-                            </div>
-                        </figure>
+                        <x-site.testimonial-card :review="$review" />
                     </div>
                 @endforeach
             </div>

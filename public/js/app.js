@@ -4,6 +4,8 @@ document.addEventListener('DOMContentLoaded', function () {
     setupHeaderShadow();
     setupCopyButtons();
     setupCategoryFilter();
+    setupComingSoonForms();
+    setupLightbox();
 });
 
 // Add a shadow to the navbar once the user scrolls down a little.
@@ -100,5 +102,40 @@ function setupCategoryFilter() {
         if (control.dataset.filter === wanted) {
             showCategory(wanted);
         }
+    });
+}
+
+// Forms that are only designed so far (no server route yet): do not send them,
+// show the "not switched on yet" message instead.
+function setupComingSoonForms() {
+    document.querySelectorAll('.js-coming-soon').forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+            event.preventDefault();
+
+            var message = form.querySelector('.js-coming-soon-message');
+
+            if (message) {
+                message.hidden = false;
+            }
+        });
+    });
+}
+
+// Gallery lightbox: copy the clicked tile's title and tone into the Bootstrap modal.
+function setupLightbox() {
+    var modal = document.getElementById('lightbox');
+
+    if (!modal) {
+        return;
+    }
+
+    var title = modal.querySelector('.modal-title');
+    var picture = modal.querySelector('.lightbox-picture');
+
+    modal.addEventListener('show.bs.modal', function (event) {
+        var tile = event.relatedTarget;
+
+        title.textContent = tile.dataset.title;
+        picture.className = 'lightbox-picture gallery-tone-' + tile.dataset.tone;
     });
 }
