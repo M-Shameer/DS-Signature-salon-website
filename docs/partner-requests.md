@@ -1,0 +1,38 @@
+# Partner requests (customer side → admin side)
+
+Things the customer side needs from the shared files (models, migrations, settings, services, middleware).
+The customer side never changes these files itself. Status: **Pending** → **Agreed** → **Done** (with commit/PR).
+
+Needed for **Phase C3** (replacing dummy data with real data) unless noted otherwise.
+
+## 1. Models and columns
+
+| # | Request | Why the customer side needs it | Used in | Status |
+|---|---|---|---|---|
+| 1 | `Service` accessor `formatted_duration` (e.g. `45 min`, `1 hr 30 min`) | Views must not calculate; minutes → text is logic | `<x-site.service-card>`, services pages, booking | Pending |
+| 2 | `Service` has `slug`, `price` (decimal, NZD GST incl.), `duration_minutes`, `is_featured`, `category_id` | Cards, `/services/{slug}`, `/book?service=slug` | Home, services pages | Pending |
+| 3 | `Category` column `icon` (Bootstrap Icons name, e.g. `scissors`) | Home "services strip" shows one icon per category | Home | Pending |
+| 4 | `Staff` has `slug`, `role` (e.g. "Senior Stylist"), `bio`, `specialties`, `photo` | Staff card and `/book?staff=slug` | `<x-site.staff-card>`, team page | Pending |
+| 5 | `Offer` has `title`, `description`, `promo_code`, `valid_until`, and an accessor `discount_label` (e.g. `20% OFF`, `$10 OFF`) | Offer card shows the label; building it from type + value is logic | `<x-site.offer-card>`, offers page | Pending |
+| 6 | `Testimonial` has `customer_name`, `text`, `rating` (integer 1–5) | Stars on testimonial cards | Home, about page | Pending |
+
+## 2. Settings keys (`setting('key')`)
+
+Please confirm these exact key names (or tell us yours) so both sides use the same ones:
+
+| # | Key | Example / note | Status |
+|---|---|---|---|
+| 7 | `salon_name`, `tagline` | "DIS Signature Hair & Beauty Salon", "Look Good, Feel Beautiful" | Pending |
+| 8 | `logo` | Path of the logo uploaded in the admin panel (replaces the fixed `logo-badge.png`) | Pending |
+| 9 | `hero_image` | Optional home hero image; empty = CSS gradient placeholder | Pending |
+| 10 | `phone`, `email`, `address`, `map_url` | Footer and contact page | Pending |
+| 11 | `facebook_url`, `instagram_url` | Footer social links | Pending |
+| 12 | `hero_title`, `hero_text`, `about_text` | Home and about page text | Pending |
+| 13 | `booking_policy`, `cancel_notice_hours`, `auto_confirm_bookings` | Booking review step and manage-booking (C4/C5) | Pending |
+
+## 3. Security / config
+
+| # | Request | Why | Status |
+|---|---|---|---|
+| 14 | Confirm the Content-Security-Policy allows: `script-src 'self'`, `style-src 'self'`, `font-src 'self'`, `img-src 'self' data:` | Bootstrap and fonts are local. Bootstrap's CSS uses small `data:` SVG images (navbar toggler, select arrow, checkbox), so `img-src` needs `data:` | Pending |
+| 15 | Team decision: remove Tailwind/Vite from `package.json` | CLAUDE.md does not allow Tailwind; the site does not use `@vite` | Pending |
