@@ -4,7 +4,7 @@ This guide explains the **customer (public) side** of the salon website: what ev
 
 - Written in simple English, with Roman Urdu where it helps.
 - **Updated at the end of every phase** (rule in `CLAUDE.md`, Section 2).
-- **Last updated:** SEO and polish branch (`feature/customer-seo-polish`) complete: salon config, error pages, SEO, accessibility, fade-in and mobile fixes.
+- **Last updated:** forms branch (`feature/customer-forms`): address and map, working contact form, booking flow with demo slots and pricing, booking lookup and cancel.
 
 ---
 
@@ -22,6 +22,8 @@ Only customer-side files are listed. Admin-side files belong to my partner (see 
 
 | `app/Http/Controllers/SitemapController.php` | Builds `/sitemap.xml` | Tells search engines which pages exist |
 | `app/View/Components/Site/SalonSchema.php` + `components/site/salon-schema.blade.php` | schema.org `HairSalon` data in every page | Search engines can show hours and phone |
+| `app/Support/Site/SalonLinks.php` | Checks the map, directions and WhatsApp links (must start with a known safe address) | One place for the "safe link" rule; used by the contact page, footer and JSON-LD |
+| `app/View/Components/Site/Footer.php` | Gives the footer the checked "Get directions" link | Keeps the check out of the view |
 | `app/View/Components/Site/SocialLinks.php` + `components/site/social-links.blade.php` | Social icons from the `social_links` list (footer + contact page); skips empty and non-`https://` links | One list, one loop: the admin can add or remove links later without changing views |
 | `public/robots.txt` | Asks search robots to skip private pages; points to the sitemap | SEO |
 
@@ -29,7 +31,7 @@ Only customer-side files are listed. Admin-side files belong to my partner (see 
 
 | Path | What it does | Why it exists |
 |---|---|---|
-| `config/salon.php` | Salon name, tagline, phone, WhatsApp link, email, address, map link, `social_links` list (name, icon, url), opening hours. Phone, WhatsApp, Instagram and TikTok are **real**; email, address and map are **sample** | One place to change them. Read with `config('salon.phone')`. In C3 these come from `setting()` |
+| `config/salon.php` | Salon name, tagline, phone, WhatsApp link, email, address (one line + separate parts), latitude/longitude, map link, directions link, `social_links` list (name, icon, url), opening hours. Everything is **real** except the email (sample) | One place to change them. Read with `config('salon.phone')`. In C3 these come from `setting()` |
 
 ### Views (Blade)
 
@@ -319,6 +321,17 @@ Something fails (unknown URL, `abort(404)`, bad CSRF token, an exception) → La
 **Request flow (footer icons)**
 Any page → `layouts/app.blade.php` → `<x-site.footer />` → `<x-site.social-links />` → `SocialLinks` class reads `config('salon.social_links')`, keeps only `https://` links → `social-links.blade.php` loops over them.
 
+### Address, map and directions (done, branch `feature/customer-forms`)
+
+**What was built**
+- `config/salon.php`: real address `19 Station Road, Manurewa, Auckland 2102`, plus separate parts (`street_address`, `suburb`, `city`, `postcode`, `country`), `latitude`/`longitude`, `map_url` (Google Maps embed) and a new `directions_url` (short Google Maps link).
+- `app/Support/Site/SalonLinks.php`: one class that checks every outside link before use: map (`https://www.google.com/maps/` or `…/maps?`), directions (`https://maps.app.goo.gl/` or Google Maps), WhatsApp (`https://wa.me/`). A bad link becomes `''` and is hidden.
+- Contact page: map iframe + **"Get directions"** button (new tab). Footer: "Get directions" link under the address (`app/View/Components/Site/Footer.php` passes the checked link).
+- JSON-LD: `address` is now a `PostalAddress`, plus `geo` (`GeoCoordinates`) and `hasMap`.
+
+**Request flow (footer directions link)**
+Any page → `layouts/app.blade.php` → `<x-site.footer />` → `Footer` class → `SalonLinks::directionsUrl()` reads `config('salon.directions_url')` and checks the start → `footer.blade.php` shows the link only if it is not empty.
+
 ---
 
 ## 4. Security
@@ -336,7 +349,7 @@ Any page → `layouts/app.blade.php` → `<x-site.footer />` → `<x-site.social
 | **Honeypot field** | **Spam bots** filling every field | Hidden field that humans never fill; if it has a value, the request is rejected | C4, C6 |
 | **Privacy in booking lookup** | **Data leak / enumeration** (finding out which references exist) | Lookup needs reference **and** phone; same error message for both mistakes; no emails/phones in URLs | C5 |
 | **External links** | **Tabnabbing** (the opened site controls our tab via `window.opener`) | `rel="noopener noreferrer"` on social links (`social-links.blade.php`) and the WhatsApp button | **Done (C1)** |
-| **Safe link addresses** | **XSS through `href`**: a link like `javascript:alert(1)` runs code when clicked (`{{ }}` does not stop this) | `SocialLinks::visibleLinks()` keeps only `https://` links; `PageController@contact` accepts only `https://wa.me/` for the WhatsApp button | **Done** |
+| **Safe link addresses** | **XSS through `href`**: a link like `javascript:alert(1)` runs code when clicked (`{{ }}` does not stop this) | `SocialLinks::visibleLinks()` keeps only `https://` links; `SalonLinks` accepts only Google Maps for the map and directions links and `https://wa.me/` for WhatsApp | **Done** |
 | **Error pages** | **Information leak** (stack traces, file paths, database names) | Custom 404/419/429/500/503 pages in `resources/views/errors/`; no exception message is printed. Live server needs `APP_DEBUG=false` | **Done** |
 | **No secrets in code** | Leaked passwords/keys | Secrets only in `.env` (git-ignored), never in code or docs | Ongoing |
 
@@ -432,6 +445,8 @@ Full rules: `CLAUDE.md`, Section 11.
 6. **Why only `https://` links?** `{{ }}` escapes HTML, but a `javascript:` address inside `href` would still run code when clicked. Checking the start of the link stops that.
 7. **Where is the empty-link check done?** In the `SocialLinks` component class, not in the view, so the view stays plain HTML with one `@foreach`.
 8. **Why `rel="noopener noreferrer"`?** The new tab cannot control our tab through `window.opener`, and our URL is not sent to the other site.
+9. **Why does the address have separate parts?** People read one line, but search engines want a `PostalAddress` (street, suburb, postcode, country) to show the salon on maps.
+10. **Why is the directions link checked too?** It goes into an `href`; only `https://maps.app.goo.gl/` or Google Maps may be used, so a bad value can never become a `javascript:` link.
 
 ### Phase C1 – Layout
 

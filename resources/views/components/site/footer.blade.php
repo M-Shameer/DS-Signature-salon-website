@@ -1,4 +1,5 @@
-{{-- Salon details come from config/salon.php (C3: admin settings). An empty value is not shown. --}}
+{{-- Salon details come from config/salon.php (C3: admin settings). An empty value is not shown.
+     $directionsUrl comes from app/View/Components/Site/Footer.php (already checked). --}}
 <footer class="site-footer">
     <div class="container">
         <div class="row g-4">
@@ -16,6 +17,12 @@
                         <li>
                             <i class="bi bi-geo-alt" aria-hidden="true"></i>
                             {{ config('salon.address') }}
+                        </li>
+                    @endif
+                    @if ($directionsUrl)
+                        <li>
+                            <i class="bi bi-signpost-split" aria-hidden="true"></i>
+                            <a href="{{ $directionsUrl }}" target="_blank" rel="noopener noreferrer">Get directions<span class="visually-hidden"> (opens in a new tab)</span></a>
                         </li>
                     @endif
                     @if (config('salon.phone'))

@@ -23,13 +23,22 @@
                     @endif
                 </ul>
 
-                {{-- The controller sends the URL only if it is a wa.me link --}}
-                @if ($whatsappUrl)
-                    <a href="{{ $whatsappUrl }}" class="btn btn-primary" target="_blank" rel="noopener noreferrer"
-                       aria-label="Chat with us on WhatsApp (opens in a new tab)">
-                        <i class="bi bi-whatsapp" aria-hidden="true"></i> Chat on WhatsApp
-                    </a>
-                @endif
+                <div class="d-flex flex-wrap gap-2">
+                    {{-- The controller sends the URL only if it is a wa.me link --}}
+                    @if ($whatsappUrl)
+                        <a href="{{ $whatsappUrl }}" class="btn btn-primary" target="_blank" rel="noopener noreferrer"
+                           aria-label="Chat with us on WhatsApp (opens in a new tab)">
+                            <i class="bi bi-whatsapp" aria-hidden="true"></i> Chat on WhatsApp
+                        </a>
+                    @endif
+                    {{-- The controller sends the URL only if it is a Google Maps link --}}
+                    @if ($directionsUrl)
+                        <a href="{{ $directionsUrl }}" class="btn btn-outline-primary" target="_blank" rel="noopener noreferrer"
+                           aria-label="Get directions in Google Maps (opens in a new tab)">
+                            <i class="bi bi-signpost-split" aria-hidden="true"></i> Get directions
+                        </a>
+                    @endif
+                </div>
 
                 <x-site.social-links class="mt-3" />
 
