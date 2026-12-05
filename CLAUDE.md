@@ -17,6 +17,8 @@ This file tells Claude Code how to work in this project. Follow it in every sess
 - If I ask for something insecure or bad practice, **tell me and suggest the right way**.
 - Before a big change, remind me to **commit to Git** first.
 - Never put secrets in code. Never print or ask for the contents of `.env`.
+- **Every code change is simple, easy to understand and secure first.** If something feels complicated, **ask me before building it**.
+- **At the end of every phase, update `docs/customer-side-guide.md`**: folder structure, request flow, phase summary, security table, design system and viva questions.
 
 ## 3. Technology rules
 
