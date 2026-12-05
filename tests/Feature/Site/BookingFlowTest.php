@@ -278,6 +278,8 @@ class BookingFlowTest extends TestCase
             ->from('/book')
             ->post('/book', $this->validBooking(['phone' => '555']))
             ->assertSee('js-booking-errors', false)
+            // booking.js removes the message by this id once the phone is changed
+            ->assertSee('id="phone-error"', false)
             ->assertSee('value="Emma Wilson"', false)
             ->assertSee('value="service:1" required', false)
             ->assertSee('data-old-time="10:00"', false)
