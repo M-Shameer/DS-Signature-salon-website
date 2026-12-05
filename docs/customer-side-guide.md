@@ -22,6 +22,9 @@ Only customer-side files are listed. Admin-side files belong to my partner (see 
 
 | `app/Http/Controllers/SitemapController.php` | Builds `/sitemap.xml` | Tells search engines which pages exist |
 | `app/View/Components/Site/SalonSchema.php` + `components/site/salon-schema.blade.php` | schema.org `HairSalon` data in every page | Search engines can show hours and phone |
+| `app/Http/Controllers/ContactController.php` | `store()` checks and "saves" a contact message, then redirects back | Thin controller: validation is in the Form Request |
+| `app/Http/Requests/StoreContactRequest.php` | Rules for the contact form (incl. honeypot) | Validation in one class, not in the controller |
+| `app/Support/Site/NzPhone.php` | NZ phone regex + `normalize()` | Same phone rule in every form |
 | `app/Support/Site/SalonLinks.php` | Checks the map, directions and WhatsApp links (must start with a known safe address) | One place for the "safe link" rule; used by the contact page, footer and JSON-LD |
 | `app/View/Components/Site/Footer.php` | Gives the footer the checked "Get directions" link | Keeps the check out of the view |
 | `app/View/Components/Site/SocialLinks.php` + `components/site/social-links.blade.php` | Social icons from the `social_links` list (footer + contact page); skips empty and non-`https://` links | One list, one loop: the admin can add or remove links later without changing views |
@@ -332,6 +335,19 @@ Any page → `layouts/app.blade.php` → `<x-site.footer />` → `<x-site.social
 **Request flow (footer directions link)**
 Any page → `layouts/app.blade.php` → `<x-site.footer />` → `Footer` class → `SalonLinks::directionsUrl()` reads `config('salon.directions_url')` and checks the start → `footer.blade.php` shows the link only if it is not empty.
 
+### Contact form (done)
+
+**What was built**
+- `POST /contact` (route name `contact.store`) → `ContactController@store`, limited to **3 messages per minute per IP** (`throttle:3,1,contact`; the 4th gets our 429 page).
+- `app/Http/Requests/StoreContactRequest.php`: name (max 100), email (`email:rfc`, max 150), phone (optional, NZ format), subject (max 150), message (10–2000), and the honeypot `website` must be empty (`prohibited`).
+- Success: **Post/Redirect/Get** back to `/contact#contact-form` with a green "Thank you" alert; the fields are empty again. Error: Laravel sends the visitor back with the errors under each field (`<x-site.field-error>`) and their typed input (`old()`).
+- `app/Support/Site/NzPhone.php`: the NZ phone rule (`REGEX`) and `normalize()`, written once for the contact, booking and manage-booking forms.
+- Saving: `ContactController::saveMessage()` is the **one place** where C3 adds `ContactMessage::create($data)`. For now nothing is stored and nothing personal is written to the log.
+- The "coming soon" alert and `js-coming-soon` class were removed from the contact form.
+
+**Request flow**
+Browser `POST /contact` → middleware (CSRF check, `throttle`) → `routes/web.php` → `StoreContactRequest` validates (fails → redirect back with errors + old input) → `ContactController@store` takes `$request->safe()->only([...])` → `saveMessage()` → redirect to `contact` with `success` → `GET /contact` shows the alert.
+
 ---
 
 ## 4. Security
@@ -342,7 +358,7 @@ Any page → `layouts/app.blade.php` → `<x-site.footer />` → `Footer` class 
 | **Escaped output `{{ }}`** | **XSS**: someone saves `<script>` in a name/review and it runs in other visitors' browsers | Every view uses `{{ }}` (turns `<` into `&lt;`). `{!! !!}` is never used for user or database data | **Done (C1)**, checked in every phase |
 | **Content-Security-Policy** | **XSS**: even if a script gets into the page, the browser refuses to run it | No inline `<script>`, `onclick=""` or `style=""` anywhere; all JS/CSS in our own files. The CSP header itself is in the partner's middleware (see `partner-requests.md` #14) | Our side **done (C1)**; header: partner |
 | **Eloquent / Query Builder only** | **SQL injection**: input like `' OR 1=1 --` changes the SQL query | Eloquent uses prepared statements (bindings), so input is always treated as data, never as SQL | From C3 (no queries yet) |
-| **Form Requests + `validated()`** | Bad or extra data, **mass assignment** (sending fields we did not ask for, like `status=confirmed`) | `StoreBookingRequest`, `StoreContactRequest`; controllers use `$request->validated()`, never `$request->all()` | C4, C6 |
+| **Form Requests + `validated()`** | Bad or extra data, **mass assignment** (sending fields we did not ask for, like `status=confirmed`) | `StoreBookingRequest`, `StoreContactRequest`; controllers use `$request->validated()` / `$request->safe()`, never `$request->all()` | Contact **done**; booking C4 |
 | **Server-side prices** | **Price tampering**: the user edits the price in DevTools before submitting | Price is calculated only by `PricingService` on the server; any price from the browser is ignored | C4 |
 | **Slot re-check in a transaction** | **Double booking** / race condition (two people book the same slot at the same moment) | `SlotService::isSlotAvailable()` inside `DB::transaction()` with `lockForUpdate()` | C4 |
 | **Rate limiting** | **Brute force / spam / abuse** (guessing booking references, flooding the contact form) | `throttle` middleware on booking submit, slot/price JSON, booking lookup (5/min), contact form (3/min) | C4–C6 |
@@ -397,6 +413,7 @@ Full rules: `CLAUDE.md`, Section 11.
 | `<x-site.service-card :service="$service" />` | Service card with price and "Book this" | C2a |
 | `<x-site.offer-card :offer="$offer" />` | Offer card with promo code + Copy button | C2a |
 | `<x-site.staff-card :staff="$staff" />` | Stylist card with "Book with {name}" | C2a |
+| `<x-site.field-error name="email" />` | Server error message under a form field (`invalid-feedback`, `id="email-error"`) | Forms |
 | `<x-site.social-links class="…" />` | Social icons (Facebook, Instagram, TikTok, WhatsApp, …); hidden when the list is empty | SEO/polish |
 
 ### Reusable CSS classes (C2a)
@@ -408,6 +425,13 @@ Full rules: `CLAUDE.md`, Section 11.
 ---
 
 ## 6. Viva questions
+
+### Contact form
+1. **What is Post/Redirect/Get?** After a POST we redirect to a GET page. If the visitor presses refresh, the browser reloads the GET page and does not send the form again.
+2. **Why `$request->safe()->only([...])` and not `$request->all()`?** Only fields that passed the rules are used, and only the ones we name, so an attacker cannot slip in extra fields.
+3. **How does the honeypot work?** A field hidden off screen; people never fill it, bots fill everything. The rule `prohibited` refuses the form if it has a value.
+4. **How is the form protected from flooding?** `throttle:3,1,contact`: 3 tries per minute per IP. The 4th gets error 429. The word `contact` keeps this counter separate from the booking counters.
+5. **Why not write the message to the log for now?** The log is a plain file; personal details (names, emails, phones) must not end up there (NZ Privacy Act 2020).
 
 ### Animations and mobile
 1. **What is IntersectionObserver?** A browser API that tells JS when an element enters the screen, without checking on every scroll event.
