@@ -6,26 +6,7 @@
                 <img src="{{ asset('images/site/logo-full-dark.webp') }}"
                      alt="{{ config('salon.name') }} – {{ config('salon.tagline') }}"
                      class="footer-logo" width="220" height="180" loading="lazy">
-                @if (config('salon.facebook_url') || config('salon.instagram_url'))
-                    <ul class="list-inline social-links mb-0">
-                        @if (config('salon.facebook_url'))
-                            <li class="list-inline-item">
-                                <a href="{{ config('salon.facebook_url') }}" target="_blank" rel="noopener noreferrer"
-                                   aria-label="{{ config('salon.name') }} on Facebook (opens in a new tab)">
-                                    <i class="bi bi-facebook" aria-hidden="true"></i>
-                                </a>
-                            </li>
-                        @endif
-                        @if (config('salon.instagram_url'))
-                            <li class="list-inline-item">
-                                <a href="{{ config('salon.instagram_url') }}" target="_blank" rel="noopener noreferrer"
-                                   aria-label="{{ config('salon.name') }} on Instagram (opens in a new tab)">
-                                    <i class="bi bi-instagram" aria-hidden="true"></i>
-                                </a>
-                            </li>
-                        @endif
-                    </ul>
-                @endif
+                <x-site.social-links />
             </div>
 
             <div class="col-12 col-md-6 col-xl-3">

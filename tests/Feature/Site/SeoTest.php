@@ -37,7 +37,10 @@ class SeoTest extends TestCase
     // The salon data is valid JSON with the details from config.
     public function test_salon_schema_is_valid_json(): void
     {
-        config(['salon.name' => 'Test </script> Salon']);
+        config([
+            'salon.name' => 'Test </script> Salon',
+            'salon.social_links' => [],
+        ]);
 
         $html = $this->get('/')->getContent();
 
@@ -49,7 +52,23 @@ class SeoTest extends TestCase
         $this->assertSame('Test </script> Salon', $schema['name']);
         $this->assertSame(config('salon.phone_link'), $schema['telephone']);
         $this->assertCount(2, $schema['openingHoursSpecification']); // Sunday is closed
-        $this->assertArrayNotHasKey('sameAs', $schema); // no social links yet
+        $this->assertArrayNotHasKey('sameAs', $schema); // no social links set
+    }
+
+    // sameAs lists the social links that have a url, and skips empty ones.
+    public function test_salon_schema_lists_social_links(): void
+    {
+        config(['salon.social_links' => [
+            ['name' => 'Facebook', 'icon' => 'facebook', 'url' => ''],
+            ['name' => 'TikTok', 'icon' => 'tiktok', 'url' => 'https://www.tiktok.com/@example'],
+            ['name' => 'WhatsApp', 'icon' => 'whatsapp', 'url' => 'https://wa.me/6421000000'],
+        ]]);
+
+        $html = $this->get('/')->getContent();
+        preg_match('#<script type="application/ld\+json">(.*?)</script>#s', $html, $match);
+        $schema = json_decode($match[1], true);
+
+        $this->assertSame(['https://www.tiktok.com/@example', 'https://wa.me/6421000000'], $schema['sameAs']);
     }
 
     // The sitemap lists public and service pages, not private ones.

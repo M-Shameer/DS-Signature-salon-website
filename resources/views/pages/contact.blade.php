@@ -23,6 +23,16 @@
                     @endif
                 </ul>
 
+                {{-- The controller sends the URL only if it is a wa.me link --}}
+                @if ($whatsappUrl)
+                    <a href="{{ $whatsappUrl }}" class="btn btn-primary" target="_blank" rel="noopener noreferrer"
+                       aria-label="Chat with us on WhatsApp (opens in a new tab)">
+                        <i class="bi bi-whatsapp" aria-hidden="true"></i> Chat on WhatsApp
+                    </a>
+                @endif
+
+                <x-site.social-links class="mt-3" />
+
                 <h2 class="h4 mt-4">Opening hours</h2>
                 <table class="table">
                     <caption class="visually-hidden">Opening hours</caption>
