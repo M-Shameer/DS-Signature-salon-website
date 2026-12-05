@@ -45,7 +45,14 @@ class PageController extends Controller
             $mapUrl = '';
         }
 
-        return view('pages.contact', ['mapUrl' => $mapUrl]);
+        $whatsappUrl = config('salon.whatsapp_url');
+
+        // Only a real WhatsApp chat link may be used for the button.
+        if (! str_starts_with($whatsappUrl, 'https://wa.me/')) {
+            $whatsappUrl = '';
+        }
+
+        return view('pages.contact', ['mapUrl' => $mapUrl, 'whatsappUrl' => $whatsappUrl]);
     }
 
     // Show the booking and privacy policies page.

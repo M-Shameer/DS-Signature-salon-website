@@ -22,13 +22,14 @@ Only customer-side files are listed. Admin-side files belong to my partner (see 
 
 | `app/Http/Controllers/SitemapController.php` | Builds `/sitemap.xml` | Tells search engines which pages exist |
 | `app/View/Components/Site/SalonSchema.php` + `components/site/salon-schema.blade.php` | schema.org `HairSalon` data in every page | Search engines can show hours and phone |
+| `app/View/Components/Site/SocialLinks.php` + `components/site/social-links.blade.php` | Social icons from the `social_links` list (footer + contact page); skips empty and non-`https://` links | One list, one loop: the admin can add or remove links later without changing views |
 | `public/robots.txt` | Asks search robots to skip private pages; points to the sitemap | SEO |
 
 ### Config
 
 | Path | What it does | Why it exists |
 |---|---|---|
-| `config/salon.php` | Salon name, tagline, phone, email, address, map link, social links, opening hours (all **sample** values) | One place to change them. Read with `config('salon.phone')`. In C3 these come from `setting()` |
+| `config/salon.php` | Salon name, tagline, phone, WhatsApp link, email, address, map link, `social_links` list (name, icon, url), opening hours. Phone, WhatsApp, Instagram and TikTok are **real**; email, address and map are **sample** | One place to change them. Read with `config('salon.phone')`. In C3 these come from `setting()` |
 
 ### Views (Blade)
 
@@ -229,7 +230,7 @@ New: `BookingController.php`, `booking/confirmed.blade.php`, `public/js/booking.
 `GET /contact` → route `contact` → `PageController@contact` (allows the map link only if it starts with `https://www.google.com/maps/`) → `pages/contact.blade.php` reads `config('salon.…')`.
 
 **Decisions**
-- Social links are empty until the salon gives real addresses (a link to facebook.com's home page is worse than no link).
+- Social links are empty until the salon gives real addresses (a link to facebook.com's home page is worse than no link). Real links were added later, see "Real contact and social links".
 - Closed days in the booking date list come from the opening hours, so they are written once.
 
 ---
@@ -307,6 +308,17 @@ Something fails (unknown URL, `abort(404)`, bad CSRF token, an exception) → La
 | On phones (375 px) most pages could scroll sideways by 8–24 px | `.section { padding: 4rem 0 }` on `<div class="container section">` removed the container's side padding, so the row's negative margins stuck out | `.section` now sets only top and bottom padding |
 | Home, About, Contact, Service detail still stuck out by 12 px | `g-5` gutter (3rem) is wider than the container padding | `g-4 g-lg-5`: smaller gap on phones, same look on desktop |
 
+### Real contact and social links (done)
+
+**What was built**
+- `config/salon.php`: the salon's real phone (`021 064 7348`), WhatsApp (`https://wa.me/64210647348`), Instagram and TikTok links (tracking `?utm…` parts removed). Facebook stays empty; email, address and map are still sample/empty.
+- Social links are now one list, `social_links` (`name`, `icon`, `url`). `<x-site.social-links />` shows them with one `@foreach` in the footer and on the contact page; JSON-LD `sameAs` uses the same list.
+- Contact page: a "Chat on WhatsApp" button in the site's own pink button style (only when `whatsapp_url` is a `https://wa.me/` link).
+- Partner request #13c: everything in `config/salon.php` must become an admin setting (social links as an add/edit/delete/reorder list).
+
+**Request flow (footer icons)**
+Any page → `layouts/app.blade.php` → `<x-site.footer />` → `<x-site.social-links />` → `SocialLinks` class reads `config('salon.social_links')`, keeps only `https://` links → `social-links.blade.php` loops over them.
+
 ---
 
 ## 4. Security
@@ -323,7 +335,8 @@ Something fails (unknown URL, `abort(404)`, bad CSRF token, an exception) → La
 | **Rate limiting** | **Brute force / spam / abuse** (guessing booking references, flooding the contact form) | `throttle` middleware on booking submit, slot/price JSON, booking lookup (5/min), contact form (3/min) | C4–C6 |
 | **Honeypot field** | **Spam bots** filling every field | Hidden field that humans never fill; if it has a value, the request is rejected | C4, C6 |
 | **Privacy in booking lookup** | **Data leak / enumeration** (finding out which references exist) | Lookup needs reference **and** phone; same error message for both mistakes; no emails/phones in URLs | C5 |
-| **External links** | **Tabnabbing** (the opened site controls our tab via `window.opener`) | `rel="noopener noreferrer"` on social links in `footer.blade.php` | **Done (C1)** |
+| **External links** | **Tabnabbing** (the opened site controls our tab via `window.opener`) | `rel="noopener noreferrer"` on social links (`social-links.blade.php`) and the WhatsApp button | **Done (C1)** |
+| **Safe link addresses** | **XSS through `href`**: a link like `javascript:alert(1)` runs code when clicked (`{{ }}` does not stop this) | `SocialLinks::visibleLinks()` keeps only `https://` links; `PageController@contact` accepts only `https://wa.me/` for the WhatsApp button | **Done** |
 | **Error pages** | **Information leak** (stack traces, file paths, database names) | Custom 404/419/429/500/503 pages in `resources/views/errors/`; no exception message is printed. Live server needs `APP_DEBUG=false` | **Done** |
 | **No secrets in code** | Leaked passwords/keys | Secrets only in `.env` (git-ignored), never in code or docs | Ongoing |
 
@@ -371,6 +384,7 @@ Full rules: `CLAUDE.md`, Section 11.
 | `<x-site.service-card :service="$service" />` | Service card with price and "Book this" | C2a |
 | `<x-site.offer-card :offer="$offer" />` | Offer card with promo code + Copy button | C2a |
 | `<x-site.staff-card :staff="$staff" />` | Stylist card with "Book with {name}" | C2a |
+| `<x-site.social-links class="…" />` | Social icons (Facebook, Instagram, TikTok, WhatsApp, …); hidden when the list is empty | SEO/polish |
 
 ### Reusable CSS classes (C2a)
 `.section` (section spacing), `.section-white` (white background), `.eyebrow` (small uppercase pink-dark line), `.text-pink` (large headings only), `.card-hover` (gentle lift on hover, off with reduced motion), `.hero-placeholder` / `.about-placeholder` (gradient until real photos), `.cta-band` (dark highlight box).
@@ -414,6 +428,10 @@ Full rules: `CLAUDE.md`, Section 11.
 2. **How do you read it?** `config('salon.phone')`: file name, dot, key.
 3. **Where will it come from later?** From the `settings` table through `setting()`, so the salon can edit it in the admin panel.
 4. **Why check the map link in the controller?** Only a Google Maps address may be loaded inside our page.
+5. **Why are social links a list and not separate keys?** The footer loops over the list, so the admin can add a new network (e.g. YouTube) without anyone changing a view.
+6. **Why only `https://` links?** `{{ }}` escapes HTML, but a `javascript:` address inside `href` would still run code when clicked. Checking the start of the link stops that.
+7. **Where is the empty-link check done?** In the `SocialLinks` component class, not in the view, so the view stays plain HTML with one `@foreach`.
+8. **Why `rel="noopener noreferrer"`?** The new tab cannot control our tab through `window.opener`, and our URL is not sent to the other site.
 
 ### Phase C1 – Layout
 

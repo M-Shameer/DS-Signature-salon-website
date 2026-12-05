@@ -42,7 +42,8 @@ class SalonSchema extends Component
             'address' => config('salon.address'),
             'currenciesAccepted' => 'NZD',
             'openingHoursSpecification' => $openingHours,
-            'sameAs' => array_values(array_filter([config('salon.facebook_url'), config('salon.instagram_url')])),
+            // Same list as the social icons (empty and non-https links already removed).
+            'sameAs' => array_column(SocialLinks::visibleLinks(), 'url'),
         ]);
     }
 

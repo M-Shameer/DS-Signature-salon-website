@@ -43,6 +43,7 @@ Please confirm these exact key names (or tell us yours) so both sides use the sa
 | 12 | `hero_title`, `hero_text`, `about_text` | Home and about page text | Pending |
 | 13 | `booking_policy`, `cancel_notice_hours`, `auto_confirm_bookings` | Booking review step and manage-booking (C4/C5) | Pending |
 | 13b | Settings keys for `address`, `phone`, `phone_link` (or a rule to make the `tel:` link) and `instagram_url`; opening hours from `business_hours` (day name, open time, close time) | `config/salon.php` holds these as sample values until C3 | Footer, contact, SEO data, booking dates | Pending |
+| 13c | **Everything must be customisable from the admin panel:** salon name, tagline, logo, phone, WhatsApp, email, address, map URL, opening hours, and a **list of social links** (admin can add / edit / delete / reorder; each row has `name`, `icon` (Bootstrap Icons name, e.g. `tiktok`), `url`, `active`). Every value in `config/salon.php` must exist as an admin setting; in C3 the customer side will use `setting()` instead of `config()`. Please validate social URLs as `https://` and the WhatsApp link as `https://wa.me/…` when saving | `config/salon.php` now holds the real phone, WhatsApp, Instagram and TikTok links (Facebook empty) and `social_links` as a list; replaces #11 | Footer, contact page, SEO data (`sameAs`) | Pending |
 | 13a | Salon owner confirms the wording of booking, cancellation and privacy policies and FAQ answers | Current text is a draft written by the developer | Policies, FAQ | Pending |
 
 ## 3. Security / config

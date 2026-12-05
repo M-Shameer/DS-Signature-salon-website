@@ -4,23 +4,38 @@
  * Salon information used all over the customer site: footer, contact page, SEO data.
  * C3 mein ye values admin panel ki settings (setting()) se aayengi.
  *
- * All values are SAMPLE data. Leave a value empty ('') and the site hides that item.
+ * Phone, WhatsApp and social links are the salon's real details. Email, address and map are
+ * still SAMPLE data. Leave a value empty ('') and the site hides that item.
  */
+
+// The WhatsApp link is used twice (contact button + social icons), so it is written once here.
+$whatsappUrl = 'https://wa.me/64210647348';
+
 return [
     'name' => 'DIS Signature Hair & Beauty Salon',
     'tagline' => 'Look Good, Feel Beautiful',
 
     // "phone" is what people read; "phone_link" is what the phone dials (no spaces).
-    'phone' => '021 123 4567',
-    'phone_link' => '+64211234567',
+    'phone' => '021 064 7348',
+    'phone_link' => '+64210647348',
     'email' => 'hello@example.com',
     'address' => 'Auckland, New Zealand',
 
     // Google Maps embed link (must start with https://www.google.com/maps/).
     'map_url' => '',
 
-    'instagram_url' => '',
-    'facebook_url' => '',
+    // "Chat on WhatsApp" button on the contact page (must start with https://wa.me/).
+    'whatsapp_url' => $whatsappUrl,
+
+    // Social links, shown in this order in the footer, on the contact page and in the SEO data.
+    // "icon" is a Bootstrap Icons name (bi-<icon>). A row with an empty url is skipped, so the
+    // admin can add, remove or empty any row. Only https:// links are shown.
+    'social_links' => [
+        ['name' => 'Facebook', 'icon' => 'facebook', 'url' => ''],
+        ['name' => 'Instagram', 'icon' => 'instagram', 'url' => 'https://www.instagram.com/dssignaturehair'],
+        ['name' => 'TikTok', 'icon' => 'tiktok', 'url' => 'https://www.tiktok.com/@d.s.signature.salo'],
+        ['name' => 'WhatsApp', 'icon' => 'whatsapp', 'url' => $whatsappUrl],
+    ],
 
     // "days", "opens" and "closes" are for the booking dates and search engines.
     // A closed day has opens and closes set to null.
