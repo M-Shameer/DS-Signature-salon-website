@@ -1173,6 +1173,61 @@ textarea:focus-visible,
     color: var(--text-primary);
 }
 
+/* ---------- 9j-3. Sticky mobile booking bar (phones only, d-md-none in the HTML) ---------- */
+.mobile-book-bar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1030;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    /* Extra room above the iPhone home bar */
+    padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+    background-color: var(--white);
+    border-top: 1px solid var(--soft-blush);
+    box-shadow: 0 -6px 20px rgba(17, 16, 19, 0.08);
+}
+
+/* Same height as the bar, at the very end of the page, so the footer is never hidden */
+.mobile-book-bar-spacer {
+    height: calc(4.5rem + env(safe-area-inset-bottom));
+    background-color: var(--primary);
+}
+
+/* Round icon buttons: 48 px, big enough for a thumb */
+.mobile-bar-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border: 1px solid var(--rose-gold);
+    border-radius: 50%;
+    color: var(--signature-pink-dark);
+    font-size: 1.2rem;
+    text-decoration: none;
+}
+
+.mobile-bar-icon:hover {
+    background-color: var(--soft-blush);
+    color: var(--signature-pink-dark);
+}
+
+.mobile-bar-icon:focus-visible {
+    outline: 3px solid var(--signature-pink-dark);
+    outline-offset: 2px;
+}
+
+.mobile-bar-book {
+    flex-grow: 1;
+    min-height: 3rem;
+    font-weight: 600;
+}
+
 /* ---------- 9k. Scroll fade-in ---------- */
 /* app.js adds "reveal" only to sections that start below the screen, and only when
    JavaScript runs and the user has not asked for less motion. Without JS nothing is hidden. */
@@ -1237,6 +1292,12 @@ textarea:focus-visible,
 
 /* Printing: always show everything */
 @media print {
+    /* No sticky bar on paper */
+    .mobile-book-bar,
+    .mobile-book-bar-spacer {
+        display: none !important;
+    }
+
     .reveal {
         opacity: 1;
         transform: none;
