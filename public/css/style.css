@@ -681,6 +681,94 @@ button:focus-visible,
     font-weight: 700;
 }
 
+/* ---------- 9i. Gallery, FAQ, contact, policies ---------- */
+.narrow {
+    max-width: 50rem;
+}
+
+.gallery-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    padding: 1rem;
+    border: 0;
+    border-radius: 1rem;
+    color: var(--text-primary);
+}
+
+.gallery-tile .bi {
+    font-size: 2rem;
+}
+
+.gallery-tile:focus-visible {
+    outline: 3px solid var(--signature-pink-dark);
+    outline-offset: 3px;
+}
+
+.gallery-caption {
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+/* Placeholder gradients (used by tiles and the lightbox) */
+.gallery-tone-1 {
+    background: linear-gradient(135deg, var(--soft-blush), var(--rose-gold));
+}
+
+.gallery-tone-2 {
+    background: linear-gradient(135deg, var(--background), var(--soft-blush));
+}
+
+.gallery-tone-3 {
+    background: linear-gradient(135deg, var(--rose-gold), var(--soft-blush));
+}
+
+.gallery-tone-4 {
+    background: linear-gradient(135deg, var(--soft-blush), var(--white), var(--rose-gold));
+}
+
+.lightbox-picture {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 4 / 3;
+    border-radius: 0.5rem;
+    font-size: 4rem;
+}
+
+.accordion {
+    --bs-accordion-active-bg: var(--soft-blush);
+    --bs-accordion-active-color: var(--text-primary);
+    --bs-accordion-btn-focus-box-shadow: 0 0 0 0.25rem rgba(192, 42, 102, 0.35);
+}
+
+.map-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    aspect-ratio: 16 / 9;
+    border: 2px dashed var(--rose-gold);
+    border-radius: 1rem;
+    background-color: var(--white);
+    color: var(--text-secondary);
+}
+
+.map-placeholder .bi {
+    font-size: 2.5rem;
+}
+
+/* Honeypot: moved off screen so people never see it, but simple bots still fill it */
+.hp-field {
+    position: absolute;
+    left: -10000px;
+}
+
 /* ---------- 10. Bigger screens ---------- */
 @media (min-width: 576px) {
     .site-logo-name {

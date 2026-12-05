@@ -177,4 +177,55 @@ trait DummyData
             ],
         ];
     }
+
+    // Sample gallery images. "tone" picks a CSS gradient until real photos exist.
+    private function galleryImages(): array
+    {
+        $rows = [
+            ['Layered cut and blow-dry', 'hair-styling-cutting', 1],
+            ['Soft waves', 'hair-styling-cutting', 2],
+            ['Caramel balayage', 'hair-colouring', 3],
+            ['Rich brunette colour', 'hair-colouring', 4],
+            ['Facial treatment room', 'beauty-treatments-facials', 2],
+            ['Glowing skin facial', 'beauty-treatments-facials', 1],
+            ['Bridal makeup', 'makeup', 4],
+            ['Evening makeup look', 'makeup', 3],
+            ['Blush gel nails', 'nail-care', 1],
+            ['Classic red manicure', 'nail-care', 2],
+        ];
+
+        return array_map(fn (array $row) => (object) [
+            'title' => $row[0],
+            'category_slug' => $row[1],
+            'tone' => $row[2],
+        ], $rows);
+    }
+
+    // Sample FAQs.
+    private function faqs(): array
+    {
+        $rows = [
+            ['How do I book an appointment?', 'Press "Book Appointment", choose a service or package, a stylist, a date and a time, then enter your details.'],
+            ['Can I choose my stylist?', 'Yes. You can pick a stylist who does your service, or choose "Any stylist".'],
+            ['How do I cancel my booking?', 'Go to "Manage My Booking" and enter your booking reference and phone number. Please give at least 24 hours notice.'],
+            ['What if I am running late?', 'Please phone us. We will try to fit you in, but we may need to shorten or move your appointment.'],
+            ['How do I pay?', 'You pay at the salon after your appointment. No payment is taken online.'],
+            ['Are your prices GST inclusive?', 'Yes. All prices are in New Zealand dollars and include GST.'],
+            ['Is there parking nearby?', 'There is street parking close to the salon. Please allow a few extra minutes at busy times.'],
+            ['Can I bring my children?', 'Yes. We offer a kids\' cut. For other treatments, please arrange care for young children so everyone stays safe.'],
+            ['Do you do bridal and event makeup?', 'Yes. Please book early, especially during wedding season.'],
+        ];
+
+        return array_map(fn (array $row) => (object) ['question' => $row[0], 'answer' => $row[1]], $rows);
+    }
+
+    // Sample opening hours (same as the footer).
+    private function openingHours(): array
+    {
+        return [
+            (object) ['day' => 'Monday – Friday', 'hours' => '9:00 am – 5:30 pm'],
+            (object) ['day' => 'Saturday', 'hours' => '9:00 am – 4:00 pm'],
+            (object) ['day' => 'Sunday', 'hours' => 'Closed'],
+        ];
+    }
 }

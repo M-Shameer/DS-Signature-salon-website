@@ -4,7 +4,7 @@ This guide explains the **customer (public) side** of the salon website: what ev
 
 - Written in simple English, with Roman Urdu where it helps.
 - **Updated at the end of every phase** (rule in `CLAUDE.md`, Section 2).
-- **Last updated:** Phase C2b (services, packages, offers).
+- **Last updated:** Phase C2c (team, gallery, about, FAQ, contact, policies).
 
 ---
 
@@ -167,6 +167,23 @@ Changed: `routes/web.php`, `HomeController`, `PageController`, `pages/{services,
 
 ---
 
+### Phase C2c – Team, gallery, about, FAQ, contact, policies (done, dummy data)
+
+**What was built**
+- `/team` (staff cards with bio), `/gallery` (placeholder tiles, JS filter, Bootstrap modal lightbox, Esc closes), `/about` (story, 3 points, values, testimonials), `/faq` (accordion, 9 questions), `/contact` (details, hours, map placeholder, form design), `/policies` (booking, cancellation, privacy).
+- New components: `testimonial-card` (shared by Home and About), `alert`. `staff-card` got a `showBio` prop.
+
+**Files**
+Changed: `DummyData.php`, `PageController.php`, the six `pages/*.blade.php`, `home.blade.php`, `style.css`, `app.js`.
+
+**Decisions**
+- Contact form is design only: `method="post"` + `@csrf`, and JavaScript stops the submit and says it was not sent. A GET form would put the email and phone in the URL. The route, validation and rate limit come in C6.
+- Honeypot field already in the form (hidden by CSS class `.hp-field`).
+- Policy and FAQ text is a **draft**; the page says so until the salon confirms it.
+- Gallery pagination is left for C3 (needs real data; filtering with pagination must be decided then).
+
+---
+
 ## 4. Security
 
 | Rule | Attack it stops | How / where | Status |
@@ -314,3 +331,11 @@ Full rules: `CLAUDE.md`, Section 11.
 3. **What happens for `/services/abc`?** The controller finds no service and calls `abort(404)`. The route also only accepts `[a-z0-9-]` in the slug.
 4. **What is a trait?** A group of methods shared by several classes with `use DummyData;`, so the sample data is written once.
 5. **Why is "You save" not calculated in the view?** Views only display; the number comes from the controller now and from a model accessor later.
+
+### Phase C2c – Content pages
+
+1. **Why is the contact form `method="post"` already?** So that name, email and phone never appear in the URL, browser history or server logs.
+2. **What is a honeypot?** A hidden field that people cannot see. Simple spam bots fill every field, so a filled honeypot means spam.
+3. **How does the lightbox work?** One Bootstrap modal. On `show.bs.modal`, `event.relatedTarget` is the clicked tile; we copy its title and tone into the modal.
+4. **Why `textContent` and not `innerHTML`?** `textContent` never treats text as HTML, so it cannot run a script (XSS).
+5. **What does the Privacy Act 2020 require, in short?** Say what you collect and why, keep it safe, and let people see and correct their information.
