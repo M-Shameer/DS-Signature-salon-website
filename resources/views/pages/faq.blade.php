@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'FAQ')
-@section('meta_description', 'Answers to common questions about bookings, services and payments at DIS Signature Hair & Beauty Salon.')
+@section('meta_description', 'Answers to common questions about bookings, services and payments at '.config('salon.name').'.')
 
 @section('content')
     <x-site.page-header title="Frequently Asked Questions" />

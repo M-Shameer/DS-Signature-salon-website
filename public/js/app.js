@@ -2,10 +2,12 @@
 
 document.addEventListener('DOMContentLoaded', function () {
     setupHeaderShadow();
+    setupMenuEscape();
     setupCopyButtons();
     setupCategoryFilter();
     setupComingSoonForms();
     setupLightbox();
+    setupScrollReveal();
 });
 
 // Add a shadow to the navbar once the user scrolls down a little.
@@ -26,6 +28,23 @@ function setupHeaderShadow() {
 
     updateHeaderShadow();
     window.addEventListener('scroll', updateHeaderShadow, { passive: true });
+}
+
+// Keyboard users can close the open mobile menu with the Escape key.
+function setupMenuEscape() {
+    var menu = document.getElementById('mainMenu');
+    var toggler = document.querySelector('.navbar-toggler');
+
+    if (!menu || !toggler) {
+        return;
+    }
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && menu.classList.contains('show')) {
+            bootstrap.Collapse.getOrCreateInstance(menu).hide();
+            toggler.focus();
+        }
+    });
 }
 
 // "Copy" buttons on offer cards: copy the promo code to the clipboard.
@@ -137,5 +156,38 @@ function setupLightbox() {
 
         title.textContent = tile.dataset.title;
         picture.className = 'lightbox-picture gallery-tone-' + tile.dataset.tone;
+    });
+}
+
+// Gentle fade-in for sections as they scroll onto the screen.
+// Off when the user asks for less motion. Without JavaScript every section is simply visible.
+function setupScrollReveal() {
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (reduceMotion || !('IntersectionObserver' in window)) {
+        return;
+    }
+
+    var observer = new IntersectionObserver(
+        function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    // Each section fades in only once.
+                    observer.unobserve(entry.target);
+                }
+            });
+        },
+        { rootMargin: '0px 0px -10% 0px' }
+    );
+
+    document.querySelectorAll('main .section').forEach(function (section) {
+        // Sections already on the screen stay as they are (no flash when the page opens).
+        if (section.getBoundingClientRect().top < window.innerHeight) {
+            return;
+        }
+
+        section.classList.add('reveal');
+        observer.observe(section);
     });
 }

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Booking & Privacy Policies')
-@section('meta_description', 'DIS Signature Hair & Beauty Salon booking, cancellation and privacy policies.')
+@section('meta_description', config('salon.name').' booking, cancellation and privacy policies.')
 
 @section('content')
     <x-site.page-header title="Booking &amp; Privacy Policies" />

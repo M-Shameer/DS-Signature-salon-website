@@ -1,11 +1,9 @@
 @extends('layouts.app')
 
 @section('title', 'Booking Received')
-@section('meta_description', 'Your DIS Signature Hair & Beauty Salon booking summary.')
+@section('meta_description', 'Your '.config('salon.name').' booking summary.')
 
-@section('head')
-    <meta name="robots" content="noindex, nofollow">
-@endsection
+@section('noindex', 'yes')
 
 @section('content')
     <x-site.page-header title="Booking Received" text="Thank you. Please keep your reference number." />

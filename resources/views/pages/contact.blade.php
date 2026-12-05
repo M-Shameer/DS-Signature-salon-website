@@ -1,40 +1,56 @@
 @extends('layouts.app')
 
 @section('title', 'Contact Us')
-@section('meta_description', 'Contact DIS Signature Hair & Beauty Salon: address, phone, email, opening hours and map.')
+@section('meta_description', 'Contact '.config('salon.name').': address, phone, email and opening hours.')
 
 @section('content')
     <x-site.page-header title="Contact Us" text="We would love to hear from you." />
 
     <div class="container section">
-        <div class="row g-5">
+        <div class="row g-4 g-lg-5">
             <div class="col-lg-5">
-                {{-- SAMPLE details until C3 (setting() and business_hours) --}}
+                {{-- Details come from config/salon.php (C3: admin settings). An empty value is not shown. --}}
                 <h2 class="h3">Visit or call</h2>
                 <ul class="list-unstyled check-list">
-                    <li><i class="bi bi-geo-alt" aria-hidden="true"></i> Auckland, New Zealand</li>
-                    <li><i class="bi bi-telephone" aria-hidden="true"></i> <a href="tel:+64211234567">021 123 4567</a></li>
-                    <li><i class="bi bi-envelope" aria-hidden="true"></i> <a href="mailto:hello@example.com">hello@example.com</a></li>
+                    @if (config('salon.address'))
+                        <li><i class="bi bi-geo-alt" aria-hidden="true"></i> {{ config('salon.address') }}</li>
+                    @endif
+                    @if (config('salon.phone'))
+                        <li><i class="bi bi-telephone" aria-hidden="true"></i> <a href="tel:{{ config('salon.phone_link') }}">{{ config('salon.phone') }}</a></li>
+                    @endif
+                    @if (config('salon.email'))
+                        <li><i class="bi bi-envelope" aria-hidden="true"></i> <a href="mailto:{{ config('salon.email') }}">{{ config('salon.email') }}</a></li>
+                    @endif
                 </ul>
+
+                {{-- The controller sends the URL only if it is a wa.me link --}}
+                @if ($whatsappUrl)
+                    <a href="{{ $whatsappUrl }}" class="btn btn-primary" target="_blank" rel="noopener noreferrer"
+                       aria-label="Chat with us on WhatsApp (opens in a new tab)">
+                        <i class="bi bi-whatsapp" aria-hidden="true"></i> Chat on WhatsApp
+                    </a>
+                @endif
+
+                <x-site.social-links class="mt-3" />
 
                 <h2 class="h4 mt-4">Opening hours</h2>
                 <table class="table">
                     <caption class="visually-hidden">Opening hours</caption>
                     <tbody>
-                        @foreach ($openingHours as $row)
+                        @foreach (config('salon.opening_hours') as $row)
                             <tr>
-                                <th scope="row">{{ $row->day }}</th>
-                                <td>{{ $row->hours }}</td>
+                                <th scope="row">{{ $row['label'] }}</th>
+                                <td>{{ $row['hours'] }}</td>
                             </tr>
                         @endforeach
                     </tbody>
                 </table>
 
-                {{-- C3/C6: Google Map iframe using the validated URL from settings --}}
-                <div class="map-placeholder">
-                    <i class="bi bi-map" aria-hidden="true"></i>
-                    <span>Map coming soon</span>
-                </div>
+                {{-- The controller sends the URL only if it is a Google Maps link --}}
+                @if ($mapUrl)
+                    <iframe src="{{ $mapUrl }}" class="map-frame" title="Map showing where to find us"
+                            loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                @endif
             </div>
 
             <div class="col-lg-7">

@@ -1,13 +1,14 @@
 @extends('layouts.app')
 
 @section('title', 'Current Offers')
-@section('meta_description', 'Current specials and promo codes at DIS Signature Hair & Beauty Salon.')
+@section('meta_description', 'Current specials and promo codes at '.config('salon.name').'.')
 
 @section('content')
     <x-site.page-header title="Current Offers" text="Copy a promo code and use it when you book online." />
 
     <div class="container section">
         @if (count($offers) > 0)
+            <h2 class="visually-hidden">Offers you can use now</h2>
             <div class="row row-cols-1 row-cols-md-2 g-4">
                 @foreach ($offers as $offer)
                     <div class="col">
