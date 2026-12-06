@@ -81,6 +81,16 @@ class SitePhotosTest extends TestCase
         $this->assertStringEndsWith('about.webp', SitePhotos::find('about')->url);
     }
 
+    // Fresh Git clone: only the WebP is there (the .jpg is in .gitignore), the photo still shows.
+    public function test_webp_alone_is_enough(): void
+    {
+        imagewebp(imagecreatetruecolor(1000, 750), $this->folder.'/about.webp');
+
+        $this->get('/')
+            ->assertSee('src="'.asset('images/site/photos-test/about.webp').'"', false)
+            ->assertDontSee('class="photo-placeholder about-image"', false);
+    }
+
     // A file that is not a picture is ignored (placeholder instead of a broken image).
     public function test_broken_file_is_ignored(): void
     {
