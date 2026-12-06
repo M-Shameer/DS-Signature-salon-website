@@ -274,12 +274,22 @@ textarea:focus-visible,
     color: var(--accent-text);
 }
 
-.navbar .nav-link {
+/* Every menu link has the same colour: also after a visit or a tap (focus),
+   in light and dark mode (--text-primary changes with the theme). */
+.navbar .nav-link,
+.navbar .nav-link:visited,
+.navbar .nav-link:focus {
     color: var(--text-primary);
     font-weight: 500;
 }
 
-.navbar .nav-link:hover,
+/* Pink on hover only with a mouse. On phones a tapped link would otherwise stay pink. */
+@media (hover: hover) {
+    .navbar .nav-link:hover {
+        color: var(--accent-text);
+    }
+}
+
 .navbar .nav-link.active {
     color: var(--accent-text);
 }
@@ -1340,6 +1350,42 @@ textarea:focus-visible,
 .error-logo {
     border-radius: 50%;
     margin-bottom: 1.5rem;
+}
+
+/* Below 1200px (hamburger menu): logo, theme button and menu button stay on ONE row.
+   flex-basis 0 lets the logo take only the space that is left, so the buttons never
+   drop to a second line. The opened menu still goes below (it is 100% wide). */
+@media (max-width: 1199.98px) {
+    .navbar .site-logo {
+        flex: 1 1 0;
+        min-width: 0;
+        margin-right: 0.5rem;
+    }
+}
+
+/* Small phones (320–575px): a smaller logo so it fits next to the two buttons */
+@media (max-width: 575.98px) {
+    .site-logo {
+        gap: 0.5rem;
+    }
+
+    .site-logo-img {
+        width: 44px;
+        height: 44px;
+    }
+
+    .site-logo-name {
+        font-size: 1.1rem;
+    }
+
+    .site-logo-sub {
+        font-size: 0.58rem;
+        letter-spacing: 0.1em;
+    }
+
+    .navbar-toggler {
+        padding: 0.25rem 0.5rem;
+    }
 }
 
 /* ---------- 10. Bigger screens ---------- */
