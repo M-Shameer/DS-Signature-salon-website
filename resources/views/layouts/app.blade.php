@@ -34,9 +34,14 @@
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
 
+    {{-- Light/dark mode: must run before the page is drawn, so no "defer" (an external file, never inline: CSP) --}}
+    <script src="{{ asset('js/theme.js') }}"></script>
+
     {{-- Start downloading our two local fonts early so text does not "jump" later. --}}
     <link rel="preload" href="{{ asset('fonts/montserrat-variable.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="{{ asset('fonts/playfair-display-variable.woff2') }}" as="font" type="font/woff2" crossorigin>
+    {{-- Extra files one page needs early (e.g. the script font on the home page) --}}
+    @yield('preload')
 
     {{-- Bootstrap and Bootstrap Icons are stored locally in public/vendor (no CDN). --}}
     <link rel="stylesheet" href="{{ asset('vendor/bootstrap/css/bootstrap.min.css') }}">
@@ -55,6 +60,9 @@
     </main>
 
     <x-site.footer />
+
+    {{-- Phones only: sticky "Book Now" bar (hidden on the booking form by its component class) --}}
+    <x-site.mobile-book-bar />
 
     <script src="{{ asset('vendor/bootstrap/js/bootstrap.bundle.min.js') }}" defer></script>
     <script src="{{ asset('js/app.js') }}" defer></script>

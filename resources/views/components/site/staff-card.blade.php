@@ -4,9 +4,10 @@
 
 <article class="card staff-card card-hover h-100 text-center">
     <div class="card-body d-flex flex-column align-items-center">
+        {{-- Arch-shaped photo, like the home hero --}}
         @if ($staff->photo_url)
             <img src="{{ $staff->photo_url }}" alt="Photo of {{ $staff->name }}"
-                 class="staff-photo" width="160" height="160" loading="lazy">
+                 class="staff-photo" width="240" height="300" loading="lazy">
         @else
             <div class="staff-photo staff-photo-placeholder" aria-hidden="true">
                 <i class="bi bi-person"></i>

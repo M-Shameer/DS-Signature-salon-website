@@ -1,5 +1,8 @@
 Fonts in this folder are licensed under the SIL Open Font License 1.1.
-Downloaded from Fontsource (@fontsource-variable/playfair-display and @fontsource-variable/montserrat), latin subset.
+Downloaded from Fontsource (@fontsource-variable/playfair-display, @fontsource-variable/montserrat and @fontsource/great-vibes), latin subset.
+
+=================== Great Vibes ===================
+Copyright 2015 The Great Vibes Pro Project Authors (https://github.com/googlefonts/great-vibes)
 
 =================== Playfair Display ===================
 Copyright 2017 The Playfair Display Project Authors (https://github.com/clauseggers/Playfair-Display), with Reserved Font Name "Playfair Display". PlayfairDisplay-Italic[wght].ttf: Copyright 2017 The Playfair Display Project Authors (https://github.com/clauseggers/Playfair-Display), with Reserved Font Name "Playfair Display".

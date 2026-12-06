@@ -1,6 +1,7 @@
 // DIS Signature – small site-wide JavaScript (no inline scripts, CSP friendly).
 
 document.addEventListener('DOMContentLoaded', function () {
+    setupThemeToggle();
     setupHeaderShadow();
     setupMenuEscape();
     setupCopyButtons();
@@ -9,6 +10,38 @@ document.addEventListener('DOMContentLoaded', function () {
     setupLightbox();
     setupScrollReveal();
 });
+
+// Sun/moon button in the navbar: switches light <-> dark and remembers the choice.
+// js/theme.js already set the starting theme in <head>; here we only react to clicks.
+function setupThemeToggle() {
+    var button = document.getElementById('themeToggle');
+    var root = document.documentElement;
+
+    if (!button) {
+        return;
+    }
+
+    // aria-pressed="true" tells screen readers that dark mode is on.
+    function showState() {
+        var isDark = root.getAttribute('data-bs-theme') === 'dark';
+        button.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+    }
+
+    button.addEventListener('click', function () {
+        var newTheme = root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-bs-theme', newTheme);
+        showState();
+
+        try {
+            localStorage.setItem('theme', newTheme);
+        } catch (error) {
+            // Storage blocked: the theme still changes, it is just not remembered.
+        }
+    });
+
+    showState();
+    button.hidden = false;
+}
 
 // Add a shadow to the navbar once the user scrolls down a little.
 function setupHeaderShadow() {
@@ -146,12 +179,25 @@ function setupLightbox() {
 
     var title = modal.querySelector('.modal-title');
     var picture = modal.querySelector('.lightbox-picture');
+    var photo = modal.querySelector('.lightbox-photo');
 
     modal.addEventListener('show.bs.modal', function (event) {
         var tile = event.relatedTarget;
+        var hasPhoto = Boolean(tile.dataset.src);
 
         title.textContent = tile.dataset.title;
         picture.className = 'lightbox-picture gallery-tone-' + tile.dataset.tone;
+
+        // A real photo: show it large, with the title as its description.
+        photo.hidden = !hasPhoto;
+        picture.hidden = hasPhoto;
+
+        if (hasPhoto) {
+            photo.src = tile.dataset.src;
+            photo.alt = tile.dataset.title;
+        } else {
+            photo.removeAttribute('src');
+        }
     });
 }
 

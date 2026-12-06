@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Support\Site\SalonLinks;
+use App\Support\Site\SitePhotos;
 use Illuminate\View\View;
 
 class PageController extends Controller
@@ -15,19 +16,29 @@ class PageController extends Controller
         return view('pages.team', ['team' => $this->staff()]);
     }
 
-    // Show the gallery page.
+    // Show the gallery page. Picture 1 uses gallery-1.jpg, picture 2 gallery-2.jpg, and so on.
     public function gallery(): View
     {
+        $images = $this->galleryImages();
+
+        foreach ($images as $index => $image) {
+            // null = no file yet, the tile shows its gradient placeholder.
+            $image->photo = SitePhotos::find('gallery-'.($index + 1));
+        }
+
         return view('pages.gallery', [
             'categories' => $this->categories(),
-            'images' => $this->galleryImages(),
+            'images' => $images,
         ]);
     }
 
     // Show the about page.
     public function about(): View
     {
-        return view('pages.about', ['testimonials' => $this->testimonials()]);
+        return view('pages.about', [
+            'testimonials' => $this->testimonials(),
+            'aboutImage' => SitePhotos::find('about'), // C3: setting('about_image')
+        ]);
     }
 
     // Show the frequently asked questions page.
