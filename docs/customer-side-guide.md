@@ -68,7 +68,8 @@ Only customer-side files are listed. Admin-side files belong to my partner (see 
 | Path | What it does | Why it exists |
 |---|---|---|
 | `public/css/style.css` | All our CSS: fonts, colour variables, Bootstrap overrides, navbar, footer, page header, reduced motion | One CSS file, no inline styles (CSP rule) |
-| `public/js/app.js` | Navbar shadow, Esc closes the mobile menu, promo code Copy button, category filter, gallery lightbox, "are you sure?" before cancelling a booking (`.js-confirm`), scroll fade-in | One JS file, no inline scripts (CSP rule) |
+| `public/js/app.js` | Light/dark toggle button, navbar shadow, Esc closes the mobile menu, promo code Copy button, category filter, gallery lightbox, "are you sure?" before cancelling a booking (`.js-confirm`), scroll fade-in | One JS file, no inline scripts (CSP rule) |
+| `public/js/theme.js` | Picks light or dark mode before the page is drawn (loaded in `<head>` without `defer`) | Stops a flash of the wrong colours; external file because of the CSP |
 | `public/vendor/bootstrap/` | Bootstrap 5.3.8 CSS + JS bundle (JS includes Popper) | Local copy, **no CDN** |
 | `public/vendor/bootstrap-icons/` | Bootstrap Icons 1.13.1 CSS + `fonts/` | Local copy; the CSS finds fonts by relative path, so the folder structure must stay the same |
 | `public/fonts/` | Playfair Display + Montserrat (variable `woff2`) and `OFL.txt` | Local fonts, no Google Fonts CDN. `OFL.txt` is the free font licence (it must stay with the fonts) |
@@ -448,6 +449,26 @@ Browser `POST /contact` → middleware (CSRF check, `throttle`) → `routes/web.
 
 **Request flow:** any page → `layouts/app.blade.php` → `<x-site.mobile-book-bar />` → `App\View\Components\Site\MobileBookBar` (reads config, decides `shouldRender()`) → `components/site/mobile-book-bar.blade.php`.
 
+### Polish 5 – Check at 375 / 768 / 1280 px (done, nothing broken)
+
+- **Before:** every page (`/`, services, service detail, packages, offers, team, gallery, about, FAQ, contact, policies, `/book`, `/my-booking`) was opened at 375, 768 and 1280 px in headless Chrome. **After:** no sideways scrolling on any page; the mobile bar does not cover the footer.
+- **Contrast (worked out by hand, WCAG formula):** body text `#51433F` on page 8.6 : 1, on white 9.4 : 1; pink-dark on page 5.1 : 1, on white 5.6 : 1; white on pink buttons 5.6 : 1; rose-gold only on dark (7.5 : 1). Pink-dark on soft blush is 4.1 : 1, so it is used there only for icons (3 : 1 needed).
+- **Performance:** both main fonts are preloaded, the script font only on the home page; images have `width`/`height` (no layout jump) and `loading="lazy"` below the fold; the hero photo is not lazy. No fix was needed, so this part has no commit.
+
+### Polish 7 – Dark mode with toggle (done)
+
+**What was built**
+- Bootstrap 5.3 colour modes: `<html data-bs-theme="light|dark">`. Bootstrap switches its own parts (forms, modal, close button, menu icon); our CSS switches with a few **theme variables**.
+- **Brand colours never change** (`--primary`, `--white`, `--signature-pink-dark`, `--rose-gold`, `--soft-blush`). **Theme colours** do: `--background`, `--surface`, `--line`, `--text-primary`, `--text-secondary`, `--accent-text`, `--band-dark`, `--btn-hover-bg`, `--field-border`, `--glow`. Their dark values are in one block: `:root[data-bs-theme="dark"]`.
+- Pink text in dark mode is a lighter pink `#F27BAA` (6.6 : 1 on cards). Pink **buttons** keep `#C02A66` with white text (5.6 : 1); on hover they get darker (`#A0215A`, 7.3 : 1).
+- **Footer** stays darker than the page (`#0B0A0C` vs `#151317`) with a thin rose-gold line on top, so it is clearly separate.
+- Gallery tiles and photo placeholders stay light "pictures" with dark captions in both modes.
+- **Before → after fixes found while checking:** Bootstrap's `.text-secondary` is grey `#6c757d` (only 3.6 : 1 on dark cards) → now our own colour in both modes (`--bs-secondary-rgb`); the FAQ arrow was blue in dark → our pink; the navbar button wrapped onto two lines → `white-space: nowrap` + smaller margins (no overflow at 1200 px).
+- **Toggle:** a round sun/moon button next to the menu button (`aria-label="Dark mode"`, `aria-pressed` true/false). It has `hidden` until `app.js` wires it, so it never appears without JavaScript.
+- **No flash of wrong colours:** `public/js/theme.js` is a tiny external script in `<head>` **without `defer`**. It reads the saved choice (`localStorage`, inside `try/catch`) or else the device setting (`prefers-color-scheme`) and sets `data-bs-theme` before anything is drawn. It is also in the error-page layout.
+
+**Request flow:** page loads → `theme.js` sets the theme → CSS variables give the colours → click on the toggle → `setupThemeToggle()` in `app.js` flips `data-bs-theme`, updates `aria-pressed`, saves the choice.
+
 ---
 
 ## 4. Security
@@ -515,6 +536,7 @@ Full rules: `CLAUDE.md`, Section 11.
 | `<x-site.staff-card :staff="$staff" />` | Stylist card with "Book with {name}" | C2a |
 | `<x-site.divider />` | Decorative rose-gold line with a flower (`aria-hidden`) | Home |
 | `<x-site.mobile-book-bar />` | Phone-only sticky bar: Call, WhatsApp, "Book Now" (not on `/book`) | Layout |
+| `public/js/theme.js` | Sets light/dark before the page is drawn (saved choice or device setting) | Layout + error pages |
 | `<x-site.photo :photo="$photo" alt="…" icon="stars" />` | Real photo or gradient placeholder | Home, about |
 | `<x-site.field-error name="email" />` | Server error message under a form field (`invalid-feedback`, `id="email-error"`) | Forms |
 | `<x-site.social-links class="…" />` | Social icons (Facebook, Instagram, TikTok, WhatsApp, …); hidden when the list is empty | SEO/polish |
@@ -528,6 +550,13 @@ Full rules: `CLAUDE.md`, Section 11.
 ---
 
 ## 6. Viva questions
+
+### Dark mode
+1. **Why is `theme.js` in `<head>` without `defer`?** It must set `data-bs-theme` before the page is drawn; with `defer` the page would first show light colours and then flash to dark.
+2. **Why not an inline `<script>`?** Our Content-Security-Policy blocks inline scripts, so it is a small external file from our own server.
+3. **Why `try/catch` around `localStorage`?** Some browsers block storage (private mode); then the code would crash. With `try/catch` we just fall back to the device setting.
+4. **How did you keep contrast in dark mode?** Every text colour was checked with the WCAG formula: light text 14.5 : 1, secondary text 9.5 : 1, light pink 6.6 : 1. Pink buttons keep white text on `#C02A66` (5.6 : 1).
+5. **What does `aria-pressed` do?** It tells screen readers the toggle is on or off ("Dark mode, pressed"), so the label itself never has to change.
 
 ### Sticky mobile book bar
 1. **How is the bar hidden on the booking page without logic in the view?** The component class has `shouldRender()`; it returns `false` when `request()->routeIs('booking.create')`, and Laravel then skips the component.

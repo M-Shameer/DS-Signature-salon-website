@@ -34,6 +34,9 @@
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
 
+    {{-- Light/dark mode: must run before the page is drawn, so no "defer" (an external file, never inline: CSP) --}}
+    <script src="{{ asset('js/theme.js') }}"></script>
+
     {{-- Start downloading our two local fonts early so text does not "jump" later. --}}
     <link rel="preload" href="{{ asset('fonts/montserrat-variable.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="{{ asset('fonts/playfair-display-variable.woff2') }}" as="font" type="font/woff2" crossorigin>
