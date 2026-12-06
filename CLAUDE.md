@@ -186,9 +186,11 @@ Currency **NZD** shown like `$65.00` with "GST incl."; timezone **Pacific/Auckla
 - **Semester version stays simple:** Bootstrap 5 components + CSS variables, no heavy animation. The client-version polish (hero image, subtle animations, dark sections) happens in Phase C9, through CSS changes only.
 - **Override Bootstrap's colours** with our variables (buttons, links, focus ring, form focus) so the whole site looks consistent.
 - **Logo files** (in `public/images/site/`):
-  - `logo-badge.png` (192×192 round badge): navbar, shown at 56px next to a two-line text logo in Playfair Display ("DIS Signature" on top, small "Hair & Beauty Salon" below). Component: `<x-site.logo>`.
-  - `logo-full-dark.webp` (640×523, dark background): footer, about 220px wide, with `width`/`height` attributes and `loading="lazy"`.
+  - `logo-badge.png` (256×256 round badge): navbar, shown at 56px next to a two-line text logo in Playfair Display ("DIS Signature" on top, small "Hair & Beauty Salon" below). Component: `<x-site.logo>`.
+  - `logo-official.webp` (800×545, client's official neon logo, transparent background): footer (about 220px wide) and the About page "Our salon sign" band. Only on dark backgrounds. Always with `width`/`height` attributes and `loading="lazy"`.
+  - `og-image.jpg` (1200×630): `og:image`, `twitter:image` and the JSON-LD `image`.
+  - The client's original logo file is `docs/brand/logo-original.jpg` (not in `public/`).
   - `public/favicon.ico` and `public/apple-touch-icon.png` are linked in the layout `<head>`.
-  - **Phase C3:** the logo image path will come from `setting('logo')`, because the logo will be uploaded from the admin panel.
+  - **Phase C3:** the full logo will come from `setting('logo')` and the badge from `setting('logo_badge')`, because both will be uploaded from the admin panel.
 - Design reference images live in `docs/`, never in `public/` (anything in `public/` is downloadable by everyone).
 - **Navbar:** `navbar-expand-xl` (hamburger below 1200px) because of the long salon name. Links: Home, About, Services, Packages, Offers, Team, Gallery, Contact, plus a pink "Book Appointment" button.
