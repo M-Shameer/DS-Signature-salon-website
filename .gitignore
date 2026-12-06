@@ -22,3 +22,9 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Demo photo originals are large; only the optimized .webp copies are committed
+# (make them with: php artisan site:optimize-photos)
+/public/images/site/photos/*.jpg
+/public/images/site/photos/*.jpeg
+/public/images/site/photos/*.png

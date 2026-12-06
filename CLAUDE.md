@@ -17,6 +17,8 @@ This file tells Claude Code how to work in this project. Follow it in every sess
 - If I ask for something insecure or bad practice, **tell me and suggest the right way**.
 - Before a big change, remind me to **commit to Git** first.
 - Never put secrets in code. Never print or ask for the contents of `.env`.
+- **Every code change is simple, easy to understand and secure first.** If something feels complicated, **ask me before building it**.
+- **At the end of every phase, update `docs/customer-side-guide.md`**: folder structure, request flow, phase summary, security table, design system and viva questions.
 
 ## 3. Technology rules
 
@@ -25,9 +27,9 @@ This file tells Claude Code how to work in this project. Follow it in every sess
 - Bootstrap 5 and Bootstrap Icons are stored **locally** in `public/vendor/` (no CDN).
 
 ### Frontend approach: mostly HTML/CSS/Bootstrap/JS, PHP only where needed
-- Views are Blade files but must read like **plain HTML + Bootstrap**. Inside views use only simple Blade: `{{ }}`, `@foreach`, `@if`, `@csrf`, `@error`, `@extends`/`@section`/`@yield`, `@include`, components. **No queries, no calculations, no PHP logic in views.** Controllers prepare all data.
+- Views are Blade files but must read like **plain HTML + Bootstrap**. Inside views use only simple Blade: `{{ }}`, `@foreach`, `@for` (only for simple counted loops, e.g. rating stars), `@if`, `@csrf`, `@error`, `@extends`/`@section`/`@yield`, `@include`, components. **No queries, no calculations, no PHP logic in views.** Controllers prepare all data.
 - **All CSS** in `public/css/style.css` (one extra file per page only if really needed). No inline `style=""`.
-- **All JS** in `public/js/app.js` and `public/js/booking.js`. No inline `<script>` and no `onclick=""`; use `addEventListener`. (A Content-Security-Policy blocks inline scripts.)
+- **All JS** in `public/js/app.js` and `public/js/booking.js` (plus the tiny `public/js/theme.js` in `<head>` for light/dark mode). No inline `<script>` and no `onclick=""`; use `addEventListener`. (A Content-Security-Policy blocks inline scripts.)
 - JS is used for: mobile menu, smooth UI interactions, gallery filter + lightbox, service category filter, the multi-step booking form, loading time slots with `fetch()`, live price summary, client-side form checks (server validation always runs too).
 - Design: modern, elegant, mobile-first salon look. Animations with CSS only, and respect `prefers-reduced-motion`.
 
@@ -35,12 +37,16 @@ This file tells Claude Code how to work in this project. Follow it in every sess
 
 **My files (customer side) – I may create and edit these:**
 - `routes/web.php`
-- `app/Http/Controllers/` (top level only, e.g. `HomeController`, `ServiceController`, `BookingController`, `ContactController`, `PageController`)
+- `app/Http/Controllers/` (top level only, e.g. `HomeController`, `ServiceController`, `BookingController`, `ContactController`, `PageController`, `SitemapController`)
 - `app/Http/Requests/` for public forms (e.g. `StoreBookingRequest`, `StoreContactRequest`)
 - `resources/views/layouts/app.blade.php`
-- `resources/views/pages/**`, `resources/views/booking/**`, `resources/views/components/site/**`
-- `public/css/style.css`, `public/js/app.js`, `public/js/booking.js`, `public/images/site/**`
+- `resources/views/pages/**`, `resources/views/booking/**`, `resources/views/components/site/**`, `resources/views/errors/**`
+- `public/css/style.css`, `public/js/app.js`, `public/js/booking.js`, `public/js/theme.js`, `public/images/site/**`, `public/fonts/**`
 - `tests/Feature/Site/**`
+- `app/View/Components/Site/**` (classes for site components), `public/robots.txt`
+- `app/Support/Site/**` (small helper classes: `SalonLinks`, `NzPhone`, and the demo `DemoSlotService`, `DemoPricingService`, `DemoBookingStore` until C3)
+- `app/Console/Commands/OptimizePhotos.php` (`php artisan site:optimize-photos`, photo WebP copies)
+- `config/salon.php` (salon name, contact details and opening hours until C3)
 
 **My partner's files (admin side) – NEVER edit these:**
 - `routes/admin.php`, `app/Http/Controllers/Admin/**`, `resources/views/admin/**`, `resources/views/layouts/admin.blade.php`, `public/css/admin.css`, `public/js/admin*.js`
@@ -49,7 +55,7 @@ This file tells Claude Code how to work in this project. Follow it in every sess
 - `database/migrations/**`, `database/seeders/**`, `database/factories/**`
 - `app/Models/**`, `app/Enums/**`, `app/Services/**` (`SlotService`, `PricingService`, `SettingService`, `ActivityLogger`), middleware, `bootstrap/app.php`
 
-If the customer side needs a new column, setting, scope or service method: **stop and tell me** what to ask my partner for. Do not add it yourself.
+If the customer side needs a new column, setting, scope or service method: **stop and tell me** what to ask my partner for. Do not add it yourself. Also add it to **`docs/partner-requests.md`** (one row per request, status "Pending").
 
 ## 5. Shared database (built by my partner)
 
@@ -136,6 +142,7 @@ Currency **NZD** shown like `$65.00` with "GST incl."; timezone **Pacific/Auckla
 - **Accessibility:** semantic HTML (`header`, `nav`, `main`, `footer`), labels on every input, visible focus, good colour contrast, keyboard-usable booking form.
 - **SEO:** unique `<title>` and meta description per page, Open Graph tags, `sitemap.xml` route, `robots.txt`, `HairSalon` schema.org JSON-LD in the layout.
 - **Git:** work on `feature/customer-<name>` branches from `develop`; small commits like `feat(site): add services page`; merge to `develop` via pull request.
+  - **No `Co-Authored-By` line and no mention of Claude in any commit message or PR description.** This is also set in `.claude/settings.json` (`attribution` = empty). Older commits that still have the line will be cleaned up at the end of the project.
 - **Code style:** PSR-12; run `./vendor/bin/pint` before committing.
 - **Tests (PHPUnit feature tests with `RefreshDatabase`)** in `tests/Feature/Site/`: all pages return 200; inactive services/staff are hidden; booking validation errors; double booking is refused; a tampered price from the browser is ignored; blocked customer can't book; booking lookup needs both reference and phone; rate limits work.
 
@@ -153,3 +160,37 @@ Currency **NZD** shown like `$65.00` with "GST incl."; timezone **Pacific/Auckla
 - **C7 – SEO, accessibility, performance, error pages.**
 - **C8 – Tests + security checklist** (table: item, how handled, file, status).
 - **C9 – UI polish:** animations, final design, mobile testing.
+
+## 11. Design system
+
+- **Salon name (dummy data):** "DIS Signature Hair & Beauty Salon", tagline **"Look Good, Feel Beautiful"**.
+- **Colours** are CSS variables in `public/css/style.css` (`:root`):
+  ```css
+  --primary: #111013;
+  --background: #F8F4EF;
+  --rose-gold: #C99A72;
+  --signature-pink: #D93678;
+  --signature-pink-dark: #C02A66;
+  --soft-blush: #EADBD5;
+  --text-primary: #111013;
+  --text-secondary: #51433F;
+  --white: #FFFFFF;
+  ```
+- **Contrast rules:**
+  - Buttons, links and small pink text use `--signature-pink-dark`.
+  - `--signature-pink` only for accents, icons and large headings.
+  - `--rose-gold` only for lines, icons, borders, and small headings on a dark background. Never for text on a light background.
+  - Body text is always `--text-primary` or `--text-secondary`.
+- **Fonts:** "Playfair Display" for headings, "Montserrat" for body text and buttons. Stored locally in `public/fonts/` (woff2 + `@font-face`), no CDN. Fallbacks: `Georgia, serif` and `system-ui, sans-serif`.
+- **Look:** elegant, clean, luxury salon. Light background (`--background`), white cards with soft blush borders, rounded pill-shaped buttons, generous spacing. Dark (`--primary`) only for the footer and one or two highlight sections.
+- **Semester version stays simple:** Bootstrap 5 components + CSS variables, no heavy animation. The client-version polish (hero image, subtle animations, dark sections) happens in Phase C9, through CSS changes only.
+- **Override Bootstrap's colours** with our variables (buttons, links, focus ring, form focus) so the whole site looks consistent.
+- **Logo files** (in `public/images/site/`):
+  - `logo-badge.png` (256×256 round badge): navbar, shown at 56px next to a two-line text logo in Playfair Display ("DIS Signature" on top, small "Hair & Beauty Salon" below). Component: `<x-site.logo>`.
+  - `logo-official.webp` (800×545, client's official neon logo, transparent background): footer (about 220px wide) and the About page "Our salon sign" band. Only on dark backgrounds. Always with `width`/`height` attributes and `loading="lazy"`.
+  - `og-image.jpg` (1200×630): `og:image`, `twitter:image` and the JSON-LD `image`.
+  - The client's original logo file is `docs/brand/logo-original.jpg` (not in `public/`).
+  - `public/favicon.ico` and `public/apple-touch-icon.png` are linked in the layout `<head>`.
+  - **Phase C3:** the full logo will come from `setting('logo')` and the badge from `setting('logo_badge')`, because both will be uploaded from the admin panel.
+- Design reference images live in `docs/`, never in `public/` (anything in `public/` is downloadable by everyone).
+- **Navbar:** `navbar-expand-xl` (hamburger below 1200px) because of the long salon name. Links: Home, About, Services, Packages, Offers, Team, Gallery, Contact, plus a pink "Book Appointment" button.
