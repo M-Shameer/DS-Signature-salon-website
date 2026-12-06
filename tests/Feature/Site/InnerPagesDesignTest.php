@@ -27,6 +27,9 @@ class InnerPagesDesignTest extends TestCase
     // The stylist placeholder keeps the arch shape and is hidden from screen readers.
     public function test_team_card_photo_placeholder(): void
     {
+        // A folder with no photos, so the demo photo of Aroha is not found.
+        config(['salon.photos_folder' => 'images/site/photos-none']);
+
         $this->get('/team')
             ->assertSee('<div class="staff-photo staff-photo-placeholder" aria-hidden="true">', false)
             ->assertSee('Book with Aroha');
