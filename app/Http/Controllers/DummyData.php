@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Site\SitePhotos;
 use Illuminate\Support\Carbon;
 
 /**
@@ -76,7 +77,8 @@ trait DummyData
                 'role' => 'Senior Stylist',
                 'specialties' => 'Cuts, colour, facials, makeup, nails',
                 'bio' => 'Aroha looks after every service, from a sharp cut to a relaxing facial.',
-                'photo_url' => null,
+                // C3: Staff accessor photo_url. Here: public/images/site/photos/aroha.jpg if it exists.
+                'photo_url' => SitePhotos::find('aroha')?->url,
             ],
         ];
     }
@@ -222,6 +224,8 @@ trait DummyData
             ['Evening makeup look', 'makeup', 3],
             ['Blush gel nails', 'nail-care', 1],
             ['Classic red manicure', 'nail-care', 2],
+            ['Sleek bob', 'hair-styling-cutting', 3],
+            ['Sun-kissed highlights', 'hair-colouring', 1],
         ];
 
         return array_map(fn (array $row) => (object) [

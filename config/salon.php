@@ -80,6 +80,10 @@ return [
         ],
     ],
 
+    // Real photos (inside public/): hero.jpg, about.jpg, aroha.jpg (stylist slug), gallery-1.jpg … gallery-12.jpg.
+    // A missing file shows the gradient placeholder. "php artisan site:optimize-photos" makes WebP copies.
+    'photos_folder' => 'images/site/photos',
+
     // Online booking rules (C3: admin settings).
     'booking_days_ahead' => 21,      // how many days ahead people can book (today counts as day 1)
     'slot_minutes' => 30,            // a new start time every 30 minutes

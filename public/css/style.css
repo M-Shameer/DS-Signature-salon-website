@@ -22,6 +22,15 @@
     font-display: swap;
 }
 
+/* Script font for a few decorative words ("Feel Beautiful"). Only large text, never body text. */
+@font-face {
+    font-family: "Great Vibes";
+    src: url("../fonts/great-vibes.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
 /* ---------- 2. Design tokens + Bootstrap overrides ---------- */
 :root {
     /* Our colours */
@@ -37,9 +46,19 @@
     /* Input borders: at least 3:1 against white, so the field can be seen */
     --field-border: #8C7A74;
 
+    /* Theme colours: these few change in dark mode (see the block below :root).
+       The brand colours above never change. */
+    --surface: #FFFFFF;            /* cards, header, booking choices */
+    --line: var(--soft-blush);     /* thin borders and quiet fills */
+    --accent-text: #C02A66;        /* pink text, links, outlines */
+    --band-dark: #111013;          /* footer and dark highlight sections */
+    --btn-hover-bg: #111013;       /* pink button turns black on hover */
+    --glow: rgba(234, 219, 213, 0.9); /* soft blush glow in hero and page header */
+
     /* Our fonts (with fallbacks) */
     --font-heading: "Playfair Display", Georgia, serif;
     --font-body: "Montserrat", system-ui, sans-serif;
+    --font-script: "Great Vibes", "Brush Script MT", cursive;
 
     /* Bootstrap reads these variables, so changing them here
        changes the whole site (body, links, focus ring, borders). */
@@ -48,14 +67,50 @@
     --bs-body-bg: var(--background);
     --bs-heading-color: var(--text-primary);
     --bs-secondary-color: var(--text-secondary);
+    /* .text-secondary uses this RGB (Bootstrap grey #6c757d by default, too weak on dark) */
+    --bs-secondary-rgb: 81, 67, 63;
     --bs-primary: #C02A66;
     --bs-primary-rgb: 192, 42, 102;
-    --bs-link-color: var(--signature-pink-dark);
+    --bs-link-color: var(--accent-text);
     --bs-link-color-rgb: 192, 42, 102;
-    --bs-link-hover-color: var(--primary);
+    --bs-link-hover-color: var(--text-primary);
     --bs-link-hover-color-rgb: 17, 16, 19;
-    --bs-border-color: var(--soft-blush);
+    --bs-border-color: var(--line);
     --bs-focus-ring-color: rgba(192, 42, 102, 0.35);
+}
+
+/* ---------- 2b. Dark mode (html data-bs-theme="dark", set by js/theme.js) ----------
+   Only the theme colours change. Every text colour below is at least 4.5 : 1 on
+   the page (#151317) and on cards (#1F1B21); the light pink #F27BAA is 6.6 : 1. */
+:root[data-bs-theme="dark"] {
+    --background: #151317;
+    --surface: #1F1B21;
+    --line: #3B3237;
+    --text-primary: #F3ECE8;
+    --text-secondary: #CDBFB9;
+    --signature-pink: #F27BAA;
+    --accent-text: #F27BAA;
+    --band-dark: #0B0A0C;
+    --btn-hover-bg: #A0215A;
+    --field-border: #9C8A84;
+    --glow: rgba(201, 154, 114, 0.12);
+
+    --bs-link-color-rgb: 242, 123, 170;
+    --bs-link-hover-color-rgb: 243, 236, 232;
+    --bs-secondary-rgb: 205, 191, 185;
+    --bs-focus-ring-color: rgba(242, 123, 170, 0.4);
+    /* Bootstrap's own grey fills (disabled fields, list groups) in our tones */
+    --bs-secondary-bg: var(--line);
+    --bs-tertiary-bg: var(--surface);
+}
+
+/* The footer is darker than the page; a rose-gold line keeps it clearly separate */
+[data-bs-theme="dark"] .site-footer {
+    border-top: 1px solid var(--rose-gold);
+}
+
+[data-bs-theme="dark"] .site-header.is-scrolled {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
 }
 
 /* ---------- 3. Base ---------- */
@@ -81,7 +136,7 @@ textarea:focus-visible,
 .form-control:focus-visible,
 .form-select:focus-visible,
 .form-check-input:focus-visible {
-    outline: 3px solid var(--signature-pink-dark);
+    outline: 3px solid var(--accent-text);
     outline-offset: 3px;
 }
 
@@ -111,11 +166,11 @@ textarea:focus-visible,
     --bs-btn-bg: var(--signature-pink-dark);
     --bs-btn-border-color: var(--signature-pink-dark);
     --bs-btn-hover-color: var(--white);
-    --bs-btn-hover-bg: var(--primary);
-    --bs-btn-hover-border-color: var(--primary);
+    --bs-btn-hover-bg: var(--btn-hover-bg);
+    --bs-btn-hover-border-color: var(--btn-hover-bg);
     --bs-btn-active-color: var(--white);
-    --bs-btn-active-bg: var(--primary);
-    --bs-btn-active-border-color: var(--primary);
+    --bs-btn-active-bg: var(--btn-hover-bg);
+    --bs-btn-active-border-color: var(--btn-hover-bg);
     --bs-btn-disabled-color: var(--white);
     --bs-btn-disabled-bg: var(--signature-pink-dark);
     --bs-btn-disabled-border-color: var(--signature-pink-dark);
@@ -123,8 +178,8 @@ textarea:focus-visible,
 }
 
 .btn-outline-primary {
-    --bs-btn-color: var(--signature-pink-dark);
-    --bs-btn-border-color: var(--signature-pink-dark);
+    --bs-btn-color: var(--accent-text);
+    --bs-btn-border-color: var(--accent-text);
     --bs-btn-hover-color: var(--white);
     --bs-btn-hover-bg: var(--signature-pink-dark);
     --bs-btn-hover-border-color: var(--signature-pink-dark);
@@ -160,16 +215,16 @@ textarea:focus-visible,
 
 /* ---------- 6. Cards (white with soft blush border) ---------- */
 .card {
-    --bs-card-bg: var(--white);
-    --bs-card-border-color: var(--soft-blush);
+    --bs-card-bg: var(--surface);
+    --bs-card-border-color: var(--line);
     --bs-card-border-radius: 1rem;
     --bs-card-inner-border-radius: 1rem;
 }
 
 /* ---------- 7. Header / navbar ---------- */
 .site-header {
-    background-color: var(--white);
-    border-bottom: 1px solid var(--soft-blush);
+    background-color: var(--surface);
+    border-bottom: 1px solid var(--line);
     transition: box-shadow 0.2s ease;
 }
 
@@ -207,7 +262,7 @@ textarea:focus-visible,
     font-family: var(--font-heading);
     font-size: 1.3rem;
     font-weight: 700;
-    color: var(--primary);
+    color: var(--text-primary);
 }
 
 .site-logo-sub {
@@ -216,7 +271,7 @@ textarea:focus-visible,
     font-weight: 600;
     letter-spacing: 0.2em;
     text-transform: uppercase;
-    color: var(--signature-pink-dark);
+    color: var(--accent-text);
 }
 
 .navbar .nav-link {
@@ -226,7 +281,7 @@ textarea:focus-visible,
 
 .navbar .nav-link:hover,
 .navbar .nav-link.active {
-    color: var(--signature-pink-dark);
+    color: var(--accent-text);
 }
 
 /* Thin rose-gold line under the active link */
@@ -237,14 +292,63 @@ textarea:focus-visible,
     text-underline-offset: 8px;
 }
 
+/* Keep "Book Appointment" on one line in the wide navbar */
+.navbar .btn {
+    white-space: nowrap;
+}
+
 .navbar-toggler {
-    border-color: var(--soft-blush);
+    border-color: var(--line);
+}
+
+/* Light/dark switch: round 44 px button; moon shows in light mode, sun in dark mode */
+.theme-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background-color: transparent;
+    color: var(--text-primary);
+    font-size: 1.1rem;
+}
+
+.theme-toggle[hidden] {
+    display: none;
+}
+
+.theme-toggle:hover {
+    color: var(--accent-text);
+    border-color: var(--rose-gold);
+}
+
+.theme-toggle:focus-visible {
+    outline: 3px solid var(--accent-text);
+    outline-offset: 3px;
+}
+
+.theme-icon-sun,
+[data-bs-theme="dark"] .theme-icon-moon {
+    display: none;
+}
+
+[data-bs-theme="dark"] .theme-icon-sun {
+    display: inline-block;
 }
 
 /* ---------- 8. Page header (top of inner pages) ---------- */
+/* Soft pattern: two blush glows + very faint rose-gold diagonal lines (pure CSS, no image) */
 .page-header {
-    background-color: var(--white);
-    border-bottom: 1px solid var(--soft-blush);
+    position: relative;
+    background:
+        radial-gradient(circle at 10% 20%, var(--glow), transparent 35%),
+        radial-gradient(circle at 90% 80%, rgba(201, 154, 114, 0.18), transparent 35%),
+        repeating-linear-gradient(45deg, rgba(201, 154, 114, 0.06) 0 1px, transparent 1px 18px),
+        var(--surface);
+    border-bottom: 1px solid var(--line);
     padding: 3.5rem 0;
     text-align: center;
 }
@@ -265,7 +369,7 @@ textarea:focus-visible,
 
 /* ---------- 9. Footer (dark) ---------- */
 .site-footer {
-    background-color: var(--primary);
+    background-color: var(--band-dark);
     color: var(--soft-blush);
     padding: 4rem 0 1.5rem;
     margin-top: 4rem;
@@ -345,7 +449,7 @@ textarea:focus-visible,
 }
 
 .section-white {
-    background-color: var(--white);
+    background-color: var(--surface);
 }
 
 /* Small uppercase line above a heading (small pink text = pink-dark) */
@@ -354,7 +458,7 @@ textarea:focus-visible,
     font-weight: 600;
     letter-spacing: 0.2em;
     text-transform: uppercase;
-    color: var(--signature-pink-dark);
+    color: var(--accent-text);
     margin-bottom: 0.75rem;
 }
 
@@ -393,8 +497,14 @@ textarea:focus-visible,
 }
 
 /* ---------- 9b. Home: hero ---------- */
+/* Soft blush glow in the corners on a white background (pure CSS, no image) */
 .hero {
-    background-color: var(--white);
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 90% 10%, var(--glow), transparent 45%),
+        radial-gradient(circle at 0% 100%, rgba(201, 154, 114, 0.15), transparent 40%),
+        var(--surface);
     padding: 3rem 0 4rem;
 }
 
@@ -412,25 +522,83 @@ textarea:focus-visible,
     margin-bottom: 2rem;
 }
 
+/* "Feel Beautiful" in the script font, on its own line. Large pink text is allowed (CLAUDE.md 11). */
+.hero-script {
+    display: block;
+    font-family: var(--font-script);
+    font-weight: 400;
+    font-size: 1.45em;
+    line-height: 1.1;
+    color: var(--signature-pink);
+}
+
+/* Arch: the top is a half circle (50% wide, 40% of the 4:5 height), the bottom softly rounded. */
+.hero-frame {
+    position: relative;
+    max-width: 30rem;
+    margin-inline: auto;
+    padding: 0 0 1rem 1rem;
+}
+
+/* Thin rose-gold copy of the arch, a little lower and to the left (decoration) */
+.hero-frame::before {
+    content: "";
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    bottom: 0;
+    left: 0;
+    border: 1px solid var(--rose-gold);
+    border-radius: 50% 50% 1.5rem 1.5rem / 40% 40% 1.5rem 1.5rem;
+}
+
 .hero-image {
+    position: relative;
+    display: flex;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: 50% 50% 1.5rem 1.5rem / 40% 40% 1.5rem 1.5rem;
+    box-shadow: 0 20px 40px rgba(17, 16, 19, 0.12);
+}
+
+.hero-sparkle {
+    position: absolute;
+    top: 8%;
+    left: 0;
+    font-size: 2rem;
+    color: var(--rose-gold);
+}
+
+/* "Loved by our clients" + stars under the buttons */
+.trust-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    margin: 1.75rem 0 0;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+/* Real photos fill their box without stretching (object-fit: cover crops the edges). */
+.site-photo {
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 8 / 9;
     object-fit: cover;
-    border-radius: 2rem;
 }
 
-/* Gradient used while there is no real photo */
-.hero-placeholder,
-.about-placeholder {
+/* Gradient used while there is no real photo (<x-site.photo> without a file) */
+.photo-placeholder {
     display: flex;
     align-items: center;
     justify-content: center;
     background: linear-gradient(135deg, var(--soft-blush), var(--rose-gold));
 }
 
-.hero-placeholder img {
+.hero-image.photo-placeholder img {
     width: 40%;
     height: auto;
     border-radius: 50%;
@@ -447,19 +615,27 @@ textarea:focus-visible,
 }
 
 .category-card:hover {
-    color: var(--signature-pink-dark);
+    color: var(--accent-text);
 }
 
+/* Icon in a circle: white inside, rose-gold ring, pink icon. Glows softly on hover. */
 .category-icon {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 3.5rem;
-    height: 3.5rem;
+    width: 4rem;
+    height: 4rem;
+    border: 1px solid var(--rose-gold);
     border-radius: 50%;
-    background-color: var(--soft-blush);
+    background: radial-gradient(circle, var(--surface) 55%, var(--line));
     color: var(--signature-pink);
-    font-size: 1.5rem;
+    font-size: 1.6rem;
+    transition: box-shadow 0.3s ease, background-color 0.3s ease;
+}
+
+.category-card:hover .category-icon,
+.category-card:focus-visible .category-icon {
+    box-shadow: 0 0 0 6px rgba(201, 154, 114, 0.18), 0 8px 24px rgba(217, 54, 120, 0.25);
 }
 
 .category-name {
@@ -475,6 +651,80 @@ textarea:focus-visible,
 .service-price {
     font-size: 1.25rem;
     font-weight: 700;
+}
+
+.service-price-lg {
+    font-size: 1.75rem;
+    font-family: var(--font-heading);
+}
+
+.price-note {
+    font-size: 0.8rem;
+    font-family: var(--font-body);
+    font-weight: 400;
+    color: var(--text-secondary);
+}
+
+/* Duration left, price right, with a thin rose-gold line above */
+.price-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    margin-bottom: 1rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--line);
+}
+
+/* More room inside service and package cards */
+.service-card .card-body,
+.package-card .card-body {
+    padding: 1.5rem;
+}
+
+/* Small "Popular" label on featured services (white on pink-dark = 5.6 : 1) */
+.badge-popular {
+    align-self: flex-start;
+    margin-bottom: 0.75rem;
+    padding: 0.2rem 0.75rem;
+    border-radius: 50rem;
+    background-color: var(--signature-pink-dark);
+    color: var(--white);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+/* Package: rose-gold top line, "Save $X" ribbon, price box */
+.package-card {
+    border-top: 3px solid var(--rose-gold);
+}
+
+.package-ribbon {
+    align-self: flex-end;
+    margin: -0.5rem -0.5rem 0.5rem 0;
+    padding: 0.25rem 0.85rem;
+    border-radius: 50rem;
+    background-color: var(--primary);
+    color: var(--white);
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.package-includes {
+    margin-bottom: 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+}
+
+.package-price-box {
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
 }
 
 .offer-badge {
@@ -506,20 +756,24 @@ textarea:focus-visible,
     padding: 0.25rem 0.75rem;
 }
 
+/* Arch-shaped stylist photo (same shape as the home hero) */
 .staff-photo {
-    width: 160px;
-    height: 160px;
-    border-radius: 50%;
+    width: 100%;
+    max-width: 15rem;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    border-radius: 50% 50% 1rem 1rem / 40% 40% 1rem 1rem;
     object-fit: cover;
     margin-bottom: 1.25rem;
+    box-shadow: 0 12px 28px rgba(17, 16, 19, 0.1);
 }
 
 .staff-photo-placeholder {
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: var(--soft-blush);
-    color: var(--text-secondary);
+    background: linear-gradient(160deg, var(--soft-blush), var(--rose-gold));
+    color: var(--primary);
     font-size: 4rem;
 }
 
@@ -528,7 +782,7 @@ textarea:focus-visible,
     font-weight: 600;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--signature-pink-dark);
+    color: var(--accent-text);
 }
 
 /* ---------- 9e. Home: about preview ---------- */
@@ -538,7 +792,7 @@ textarea:focus-visible,
     border-radius: 2rem;
 }
 
-.about-placeholder .bi {
+.photo-placeholder .bi {
     font-size: 4rem;
     color: var(--white);
 }
@@ -580,7 +834,7 @@ textarea:focus-visible,
 
 /* ---------- 9g. Call-to-action band (dark highlight) ---------- */
 .cta-band {
-    background-color: var(--primary);
+    background-color: var(--band-dark);
     color: var(--soft-blush);
     border-radius: 2rem;
     padding: 3.5rem 1.5rem;
@@ -620,10 +874,10 @@ textarea:focus-visible,
 }
 
 .filter-btn {
-    border: 1px solid var(--signature-pink-dark);
+    border: 1px solid var(--accent-text);
     border-radius: 50rem;
-    background-color: var(--white);
-    color: var(--signature-pink-dark);
+    background-color: var(--surface);
+    color: var(--accent-text);
     font-size: 0.9rem;
     font-weight: 600;
     padding: 0.4rem 1.1rem;
@@ -637,7 +891,7 @@ textarea:focus-visible,
 }
 
 .filter-btn:focus-visible {
-    outline: 3px solid var(--signature-pink-dark);
+    outline: 3px solid var(--accent-text);
     outline-offset: 3px;
 }
 
@@ -665,7 +919,7 @@ textarea:focus-visible,
 }
 
 .card-title-link:hover {
-    color: var(--signature-pink-dark);
+    color: var(--accent-text);
     text-decoration: underline;
 }
 
@@ -698,7 +952,7 @@ textarea:focus-visible,
     height: 2.75rem;
     margin-bottom: 0.75rem;
     border-radius: 50%;
-    background-color: var(--soft-blush);
+    background-color: var(--line);
     font-weight: 700;
 }
 
@@ -718,7 +972,7 @@ textarea:focus-visible,
     padding: 1rem;
     border: 0;
     border-radius: 1rem;
-    color: var(--text-primary);
+    color: var(--primary);
 }
 
 .gallery-tile .bi {
@@ -726,7 +980,7 @@ textarea:focus-visible,
 }
 
 .gallery-tile:focus-visible {
-    outline: 3px solid var(--signature-pink-dark);
+    outline: 3px solid var(--accent-text);
     outline-offset: 3px;
 }
 
@@ -735,13 +989,86 @@ textarea:focus-visible,
     font-weight: 600;
 }
 
+/* A real photo fills the square tile; the caption sits on top of it. */
+.gallery-tile {
+    position: relative;
+    overflow: hidden;
+}
+
+.gallery-photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Hover / keyboard focus on a gallery tile: the photo zooms a little and a dark veil with a
+   rose-gold ring appears. The caption stays visible all the time (phones have no hover). */
+.gallery-tile::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 2px var(--rose-gold);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+}
+
+.gallery-tile:hover::after,
+.gallery-tile:focus-visible::after {
+    opacity: 1;
+}
+
+/* Only real photos get the dark veil (the caption on them is on a white pill, so it stays readable).
+   Gradient tiles keep dark text, so they only get the rose-gold ring. */
+.gallery-tile:has(.gallery-photo)::after {
+    background: linear-gradient(180deg, rgba(17, 16, 19, 0) 40%, rgba(17, 16, 19, 0.55));
+}
+
+.gallery-photo {
+    transition: transform 0.5s ease;
+}
+
+.gallery-tile:hover .gallery-photo,
+.gallery-tile:focus-visible .gallery-photo {
+    transform: scale(1.06);
+}
+
+/* The caption sits above the veil */
+.gallery-caption {
+    position: relative;
+    z-index: 1;
+}
+
+/* Caption on a real photo: on a light pill, so the text stays readable on any picture */
+.gallery-photo ~ .gallery-caption {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    left: 0.75rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 50rem;
+    background-color: rgba(255, 255, 255, 0.92);
+}
+
+.lightbox-photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 75vh;
+    object-fit: contain;
+    border-radius: 0.5rem;
+}
+
 /* Placeholder gradients (used by tiles and the lightbox) */
 .gallery-tone-1 {
     background: linear-gradient(135deg, var(--soft-blush), var(--rose-gold));
 }
 
 .gallery-tone-2 {
-    background: linear-gradient(135deg, var(--background), var(--soft-blush));
+    background: linear-gradient(135deg, var(--white), var(--soft-blush));
 }
 
 .gallery-tone-3 {
@@ -762,9 +1089,15 @@ textarea:focus-visible,
 }
 
 .accordion {
-    --bs-accordion-active-bg: var(--soft-blush);
+    --bs-accordion-active-bg: var(--line);
     --bs-accordion-active-color: var(--text-primary);
     --bs-accordion-btn-focus-box-shadow: 0 0 0 0.25rem rgba(192, 42, 102, 0.35);
+}
+
+/* Bootstrap draws the dark-mode accordion arrow in blue; use our light pink instead */
+[data-bs-theme="dark"] .accordion-button::after {
+    --bs-accordion-btn-icon: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23F27BAA'%3e%3cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708'/%3e%3c/svg%3e");
+    --bs-accordion-btn-active-icon: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23F27BAA'%3e%3cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708'/%3e%3c/svg%3e");
 }
 
 .map-frame {
@@ -804,9 +1137,9 @@ textarea:focus-visible,
     gap: 0.75rem;
     margin-bottom: 0.5rem;
     padding: 0.75rem 1rem;
-    border: 1px solid var(--soft-blush);
+    border: 1px solid var(--line);
     border-radius: 0.75rem;
-    background-color: var(--white);
+    background-color: var(--surface);
     cursor: pointer;
 }
 
@@ -820,7 +1153,7 @@ textarea:focus-visible,
 }
 
 .choice:has(input:checked) {
-    border-color: var(--signature-pink-dark);
+    border-color: var(--accent-text);
     background-color: var(--background);
 }
 
@@ -844,6 +1177,149 @@ textarea:focus-visible,
     font-size: 1.75rem;
     font-weight: 700;
     letter-spacing: 0.05em;
+}
+
+/* ---------- 9j-2. Luxury details (home) ---------- */
+/* Button arrow slides a little to the right on hover/focus (no movement with reduced motion). */
+.btn-arrow .bi-arrow-right {
+    display: inline-block;
+    margin-left: 0.35rem;
+    transition: transform 0.25s ease;
+}
+
+.btn-arrow:hover .bi-arrow-right,
+.btn-arrow:focus-visible .bi-arrow-right {
+    transform: translateX(4px);
+}
+
+/* Rose-gold line – small flower – line, between sections */
+.divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    color: var(--rose-gold);
+}
+
+.divider-line {
+    flex: 0 1 8rem;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--rose-gold));
+}
+
+.divider-line:last-child {
+    background: linear-gradient(90deg, var(--rose-gold), transparent);
+}
+
+/* The dark luxury section (testimonials). Text colours keep strong contrast on black:
+   soft blush 13:1, white 18:1, rose-gold 7.5:1 (allowed for small headings on dark). */
+.section-dark {
+    position: relative;
+    background:
+        radial-gradient(circle at 15% 0%, rgba(217, 54, 120, 0.18), transparent 40%),
+        radial-gradient(circle at 85% 100%, rgba(201, 154, 114, 0.16), transparent 40%),
+        var(--band-dark);
+    color: var(--soft-blush);
+}
+
+.section-dark .eyebrow {
+    color: var(--rose-gold);
+}
+
+.section-dark h2 {
+    color: var(--white);
+}
+
+.section-dark .testimonial-card {
+    background-color: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(201, 154, 114, 0.35);
+    color: var(--soft-blush);
+}
+
+.section-dark .stars,
+.section-dark .testimonial-name {
+    color: var(--rose-gold);
+}
+
+/* Big decorative quote mark in the corner of each review */
+.testimonial-card {
+    position: relative;
+}
+
+.testimonial-quote {
+    position: absolute;
+    top: 0.5rem;
+    right: 1rem;
+    font-size: 3rem;
+    line-height: 1;
+    color: var(--signature-pink);
+    opacity: 0.6;
+}
+
+/* Light version of the call-to-action band */
+.cta-band-light {
+    background: linear-gradient(135deg, var(--line), var(--surface) 60%, var(--line));
+    border: 1px solid var(--rose-gold);
+    color: var(--text-secondary);
+}
+
+.cta-band-light h2 {
+    color: var(--text-primary);
+}
+
+/* ---------- 9j-3. Sticky mobile booking bar (phones only, d-md-none in the HTML) ---------- */
+.mobile-book-bar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1030;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    /* Extra room above the iPhone home bar */
+    padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+    background-color: var(--surface);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -6px 20px rgba(17, 16, 19, 0.08);
+}
+
+/* Same height as the bar, at the very end of the page, so the footer is never hidden */
+.mobile-book-bar-spacer {
+    height: calc(4.5rem + env(safe-area-inset-bottom));
+    background-color: var(--band-dark);
+}
+
+/* Round icon buttons: 48 px, big enough for a thumb */
+.mobile-bar-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border: 1px solid var(--rose-gold);
+    border-radius: 50%;
+    color: var(--accent-text);
+    font-size: 1.2rem;
+    text-decoration: none;
+}
+
+.mobile-bar-icon:hover {
+    background-color: var(--line);
+    color: var(--accent-text);
+}
+
+.mobile-bar-icon:focus-visible {
+    outline: 3px solid var(--accent-text);
+    outline-offset: 2px;
+}
+
+.mobile-bar-book {
+    flex-grow: 1;
+    min-height: 3rem;
+    font-weight: 600;
 }
 
 /* ---------- 9k. Scroll fade-in ---------- */
@@ -910,6 +1386,12 @@ textarea:focus-visible,
 
 /* Printing: always show everything */
 @media print {
+    /* No sticky bar on paper */
+    .mobile-book-bar,
+    .mobile-book-bar-spacer {
+        display: none !important;
+    }
+
     .reveal {
         opacity: 1;
         transform: none;
@@ -921,6 +1403,15 @@ textarea:focus-visible,
 @media (prefers-reduced-motion: reduce) {
     .reveal {
         opacity: 1;
+        transform: none;
+    }
+
+    /* No movement at all: cards do not lift, button arrows do not slide, photos do not zoom. */
+    .gallery-tile:hover .gallery-photo,
+    .gallery-tile:focus-visible .gallery-photo,
+    .card-hover:hover,
+    .btn-arrow:hover .bi-arrow-right,
+    .btn-arrow:focus-visible .bi-arrow-right {
         transform: none;
     }
 

@@ -11,6 +11,8 @@
     <title>@yield('title') | {{ config('salon.name') }}</title>
 
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    {{-- Light/dark mode before the page is drawn (external file because of the CSP) --}}
+    <script src="{{ asset('js/theme.js') }}"></script>
     <link rel="stylesheet" href="{{ asset('vendor/bootstrap/css/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
 </head>

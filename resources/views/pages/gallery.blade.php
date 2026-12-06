@@ -17,11 +17,19 @@
         <ul class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3 list-unstyled">
             @foreach ($images as $image)
                 <li class="col" data-category="{{ $image->category_slug }}">
-                    {{-- Placeholder tile until real photos (C3). app.js copies title and tone into the lightbox. --}}
+                    {{-- photos/gallery-N.jpg if it exists, otherwise a gradient tile.
+                         app.js copies the title and the photo (or tone) into the lightbox.
+                         The image has alt="" because the caption already names the button. --}}
                     <button type="button" class="gallery-tile gallery-tone-{{ $image->tone }}"
                             data-bs-toggle="modal" data-bs-target="#lightbox"
-                            data-title="{{ $image->title }}" data-tone="{{ $image->tone }}">
-                        <i class="bi bi-image" aria-hidden="true"></i>
+                            data-title="{{ $image->title }}" data-tone="{{ $image->tone }}"
+                            @if ($image->photo) data-src="{{ $image->photo->url }}" @endif>
+                        @if ($image->photo)
+                            <img src="{{ $image->photo->url }}" alt="" width="{{ $image->photo->width }}"
+                                 height="{{ $image->photo->height }}" loading="lazy" class="gallery-photo">
+                        @else
+                            <i class="bi bi-image" aria-hidden="true"></i>
+                        @endif
                         <span class="gallery-caption">{{ $image->title }}</span>
                     </button>
                 </li>
@@ -38,6 +46,8 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
+                    {{-- app.js shows the photo when the tile has one, otherwise the gradient --}}
+                    <img alt="" class="lightbox-photo" hidden>
                     <div class="lightbox-picture" aria-hidden="true">
                         <i class="bi bi-image"></i>
                     </div>

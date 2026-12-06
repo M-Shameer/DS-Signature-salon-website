@@ -29,7 +29,7 @@ This file tells Claude Code how to work in this project. Follow it in every sess
 ### Frontend approach: mostly HTML/CSS/Bootstrap/JS, PHP only where needed
 - Views are Blade files but must read like **plain HTML + Bootstrap**. Inside views use only simple Blade: `{{ }}`, `@foreach`, `@for` (only for simple counted loops, e.g. rating stars), `@if`, `@csrf`, `@error`, `@extends`/`@section`/`@yield`, `@include`, components. **No queries, no calculations, no PHP logic in views.** Controllers prepare all data.
 - **All CSS** in `public/css/style.css` (one extra file per page only if really needed). No inline `style=""`.
-- **All JS** in `public/js/app.js` and `public/js/booking.js`. No inline `<script>` and no `onclick=""`; use `addEventListener`. (A Content-Security-Policy blocks inline scripts.)
+- **All JS** in `public/js/app.js` and `public/js/booking.js` (plus the tiny `public/js/theme.js` in `<head>` for light/dark mode). No inline `<script>` and no `onclick=""`; use `addEventListener`. (A Content-Security-Policy blocks inline scripts.)
 - JS is used for: mobile menu, smooth UI interactions, gallery filter + lightbox, service category filter, the multi-step booking form, loading time slots with `fetch()`, live price summary, client-side form checks (server validation always runs too).
 - Design: modern, elegant, mobile-first salon look. Animations with CSS only, and respect `prefers-reduced-motion`.
 
@@ -41,10 +41,11 @@ This file tells Claude Code how to work in this project. Follow it in every sess
 - `app/Http/Requests/` for public forms (e.g. `StoreBookingRequest`, `StoreContactRequest`)
 - `resources/views/layouts/app.blade.php`
 - `resources/views/pages/**`, `resources/views/booking/**`, `resources/views/components/site/**`, `resources/views/errors/**`
-- `public/css/style.css`, `public/js/app.js`, `public/js/booking.js`, `public/images/site/**`, `public/fonts/**`
+- `public/css/style.css`, `public/js/app.js`, `public/js/booking.js`, `public/js/theme.js`, `public/images/site/**`, `public/fonts/**`
 - `tests/Feature/Site/**`
 - `app/View/Components/Site/**` (classes for site components), `public/robots.txt`
 - `app/Support/Site/**` (small helper classes: `SalonLinks`, `NzPhone`, and the demo `DemoSlotService`, `DemoPricingService`, `DemoBookingStore` until C3)
+- `app/Console/Commands/OptimizePhotos.php` (`php artisan site:optimize-photos`, photo WebP copies)
 - `config/salon.php` (salon name, contact details and opening hours until C3)
 
 **My partner's files (admin side) – NEVER edit these:**

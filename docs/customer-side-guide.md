@@ -30,9 +30,12 @@ Only customer-side files are listed. Admin-side files belong to my partner (see 
 | `app/Http/Requests/LookupBookingRequest.php` | Reference + phone rules for lookup and cancel | Same rules for both forms |
 | `app/Support/Site/DemoBookingStore.php` | Demo bookings in the session | C3: replaced by the `Booking` model |
 | `app/Support/Site/NzPhone.php` | NZ phone regex + `normalize()` | Same phone rule in every form |
+| `app/Support/Site/SitePhotos.php` | Finds a real photo (WebP first) and its size, or `null` | Views never check files |
+| `app/Console/Commands/OptimizePhotos.php` | `php artisan site:optimize-photos`: WebP copies, max 1600/1000 px | Faster pages without a new package |
 | `app/Support/Site/SalonLinks.php` | Checks the map, directions and WhatsApp links (must start with a known safe address) | One place for the "safe link" rule; used by the contact page, footer and JSON-LD |
 | `app/View/Components/Site/Footer.php` | Gives the footer the checked "Get directions" link | Keeps the check out of the view |
 | `app/View/Components/Site/SocialLinks.php` + `components/site/social-links.blade.php` | Social icons from the `social_links` list (footer + contact page); skips empty and non-`https://` links | One list, one loop: the admin can add or remove links later without changing views |
+| `app/View/Components/Site/MobileBookBar.php` + `components/site/mobile-book-bar.blade.php` | Sticky "Book Now" / Call / WhatsApp bar on phones | Decides in PHP (not in the view) that the bar is hidden on `/book` |
 | `public/robots.txt` | Asks search robots to skip private pages; points to the sitemap | SEO |
 
 ### Config
@@ -65,7 +68,8 @@ Only customer-side files are listed. Admin-side files belong to my partner (see 
 | Path | What it does | Why it exists |
 |---|---|---|
 | `public/css/style.css` | All our CSS: fonts, colour variables, Bootstrap overrides, navbar, footer, page header, reduced motion | One CSS file, no inline styles (CSP rule) |
-| `public/js/app.js` | Navbar shadow, Esc closes the mobile menu, promo code Copy button, category filter, gallery lightbox, "are you sure?" before cancelling a booking (`.js-confirm`), scroll fade-in | One JS file, no inline scripts (CSP rule) |
+| `public/js/app.js` | Light/dark toggle button, navbar shadow, Esc closes the mobile menu, promo code Copy button, category filter, gallery lightbox, "are you sure?" before cancelling a booking (`.js-confirm`), scroll fade-in | One JS file, no inline scripts (CSP rule) |
+| `public/js/theme.js` | Picks light or dark mode before the page is drawn (loaded in `<head>` without `defer`) | Stops a flash of the wrong colours; external file because of the CSP |
 | `public/vendor/bootstrap/` | Bootstrap 5.3.8 CSS + JS bundle (JS includes Popper) | Local copy, **no CDN** |
 | `public/vendor/bootstrap-icons/` | Bootstrap Icons 1.13.1 CSS + `fonts/` | Local copy; the CSS finds fonts by relative path, so the folder structure must stay the same |
 | `public/fonts/` | Playfair Display + Montserrat (variable `woff2`) and `OFL.txt` | Local fonts, no Google Fonts CDN. `OFL.txt` is the free font licence (it must stay with the fonts) |
@@ -393,6 +397,78 @@ Browser `POST /contact` → middleware (CSRF check, `throttle`) → `routes/web.
 - **Error box:** the red "Please check your booking" box is shown only on a step that still has a server error; changing a field removes its error (`clearServerError()`), and the box hides when the step has none left.
 - **Focus outline:** step headings (`legend`, focused by JS) have no outline; buttons and inputs keep the pink keyboard outline.
 
+### Polish 1 – Real photo support (done, branch `feature/customer-polish`)
+
+**What was built**
+- Folder `public/images/site/photos/` (`photos_folder` in `config/salon.php`): `hero.jpg`, `about.jpg`, one per stylist named after the slug (`aroha.jpg`), `gallery-1.jpg` … `gallery-12.jpg`. JPG, PNG or WebP.
+- `app/Support/Site/SitePhotos.php`: `find('hero')` returns `{url, width, height}` when the file exists (WebP first), otherwise `null`. Only controllers / `DummyData` call it, never a view.
+- `<x-site.photo :photo="$heroImage" alt="…" />`: shows the `<img>` with its real `width`/`height`, `loading="lazy"` (the hero uses `fetchpriority="high"` instead) and `object-fit: cover`, or the gradient placeholder (`.photo-placeholder`) when there is no file.
+- Gallery tiles show the photo with the caption on a light pill; the lightbox shows the large photo (`data-src`, `app.js`). The dummy gallery now has 12 pictures.
+- `php artisan site:optimize-photos` (`app/Console/Commands/OptimizePhotos.php`, PHP GD only): makes a WebP copy of every JPG/PNG (hero max 1600 px wide, others 1000 px, quality 80), never makes a photo bigger, keeps the original, skips photos whose WebP is up to date (`--force` redoes all).
+
+**How to add photos:** copy the files into `public/images/site/photos/`, run `php artisan site:optimize-photos`, reload the page.
+
+**Request flow (home hero)**
+`GET /` → `HomeController@index` → `SitePhotos::find('hero')` (checks `hero.webp`, `hero.jpg`, …) → `pages/home.blade.php` → `<x-site.photo>` prints `<img>` or the placeholder.
+
+### Polish 2 – Luxury home design (done)
+
+**What was built**
+- Hero: soft blush glow background (CSS gradients), **arch-shaped photo** (`border-radius: 50% 50% 1.5rem 1.5rem / 40% 40% …` = half circle on top) with a thin rose-gold copy of the arch behind it, a small rose-gold sparkle, **"Feel Beautiful" in Great Vibes** (script font), a trust line "Loved by our clients" with five pink stars (screen readers hear "rated 5 out of 5"), and two buttons with an arrow that slides 4 px on hover/focus.
+- Great Vibes (`public/fonts/great-vibes.woff2`, OFL, copyright added to `OFL.txt`), preloaded only on the home page through the new `@yield('preload')` in the layout head.
+- Services strip: icons in white circles with a rose-gold ring; on hover/focus a soft rose-gold + pink glow.
+- `<x-site.divider />`: rose-gold line – flower – line, above "Featured Services" and "About us".
+- Testimonials became the one **dark luxury section** (`.section-dark`): black with faint pink/rose-gold glows, rose-gold eyebrow, stars and names, white heading, soft-blush text, a pink quote mark on each card. The last call-to-action is now a **light** blush band (`.cta-band-light`), so two dark blocks never sit next to each other.
+- Reduced motion: the arrow and the card lift do not move at all (`transform: none`), and every transition is instant.
+
+**Contrast (WCAG AA)**
+| Text | Background | Ratio | Rule |
+|---|---|---|---|
+| Soft blush `#EADBD5` (review text) | `#111013` | ≈ 13 : 1 | body text ≥ 4.5 |
+| Rose-gold `#C99A72` (eyebrow, names, stars) | `#111013` | ≈ 7.5 : 1 | small headings on dark allowed |
+| Pink `#D93678` ("Feel Beautiful", large script) | white | ≈ 4.4 : 1 | large text ≥ 3 |
+| Text secondary `#51433F` | soft blush (CTA band) | ≈ 7 : 1 | body text ≥ 4.5 |
+
+### Polish 3 – Inner pages (done)
+
+**What was built**
+- Page headers: two soft blush/rose-gold glows and very faint diagonal rose-gold lines (`repeating-linear-gradient`), all CSS, no image.
+- Service cards: more padding, a **"Popular"** badge on featured services (`$service->is_featured`, white on pink-dark 5.6 : 1), duration and a highlighted price in one row above a thin line (`.price-row`).
+- Package cards: rose-gold top border, a black **"Save $X"** ribbon, an "Includes" label, a large Playfair price and an arrow button.
+- Team cards: the stylist photo (or placeholder) now has the same **arch shape** as the hero.
+- Gallery: on hover / keyboard focus a rose-gold ring appears; real photos also zoom 6 % with a dark veil (`:has(.gallery-photo)`), while gradient tiles keep dark text without a veil, so the caption always stays readable. No zoom with reduced motion.
+
+### Polish 4 – Sticky mobile book bar (done)
+
+**What was built**
+- On phones only (`d-md-none`, below 768 px) a white bar is fixed to the bottom of the screen: round **Call** and **WhatsApp** icons (48 px, easy to tap) and a pink **"Book Now"** button.
+- Phone and WhatsApp come from `config/salon.php`; the WhatsApp link goes through `SalonLinks::whatsappUrl()`, so a link that is not a real `https://wa.me/` link is simply not shown.
+- **Not shown on `/book`**: `MobileBookBar::shouldRender()` returns `false` on the `booking.create` route (Laravel then renders nothing). The view has no `@if` for this.
+- **Footer stays visible**: a dark spacer with the same height as the bar sits after the footer, so the last footer line can be scrolled above the bar. `env(safe-area-inset-bottom)` adds room for the iPhone home bar.
+- Accessibility: the bar is a `<nav aria-label="Quick contact and booking">`; icon links have `aria-label` ("Call us on +64 210 647 348", "Chat with us on WhatsApp (opens in a new tab)"); icons are `aria-hidden`; visible focus ring. Hidden when printing.
+
+**Request flow:** any page → `layouts/app.blade.php` → `<x-site.mobile-book-bar />` → `App\View\Components\Site\MobileBookBar` (reads config, decides `shouldRender()`) → `components/site/mobile-book-bar.blade.php`.
+
+### Polish 5 – Check at 375 / 768 / 1280 px (done, nothing broken)
+
+- **Before:** every page (`/`, services, service detail, packages, offers, team, gallery, about, FAQ, contact, policies, `/book`, `/my-booking`) was opened at 375, 768 and 1280 px in headless Chrome. **After:** no sideways scrolling on any page; the mobile bar does not cover the footer.
+- **Contrast (worked out by hand, WCAG formula):** body text `#51433F` on page 8.6 : 1, on white 9.4 : 1; pink-dark on page 5.1 : 1, on white 5.6 : 1; white on pink buttons 5.6 : 1; rose-gold only on dark (7.5 : 1). Pink-dark on soft blush is 4.1 : 1, so it is used there only for icons (3 : 1 needed).
+- **Performance:** both main fonts are preloaded, the script font only on the home page; images have `width`/`height` (no layout jump) and `loading="lazy"` below the fold; the hero photo is not lazy. No fix was needed, so this part has no commit.
+
+### Polish 7 – Dark mode with toggle (done)
+
+**What was built**
+- Bootstrap 5.3 colour modes: `<html data-bs-theme="light|dark">`. Bootstrap switches its own parts (forms, modal, close button, menu icon); our CSS switches with a few **theme variables**.
+- **Brand colours never change** (`--primary`, `--white`, `--signature-pink-dark`, `--rose-gold`, `--soft-blush`). **Theme colours** do: `--background`, `--surface`, `--line`, `--text-primary`, `--text-secondary`, `--accent-text`, `--band-dark`, `--btn-hover-bg`, `--field-border`, `--glow`. Their dark values are in one block: `:root[data-bs-theme="dark"]`.
+- Pink text in dark mode is a lighter pink `#F27BAA` (6.6 : 1 on cards). Pink **buttons** keep `#C02A66` with white text (5.6 : 1); on hover they get darker (`#A0215A`, 7.3 : 1).
+- **Footer** stays darker than the page (`#0B0A0C` vs `#151317`) with a thin rose-gold line on top, so it is clearly separate.
+- Gallery tiles and photo placeholders stay light "pictures" with dark captions in both modes.
+- **Before → after fixes found while checking:** Bootstrap's `.text-secondary` is grey `#6c757d` (only 3.6 : 1 on dark cards) → now our own colour in both modes (`--bs-secondary-rgb`); the FAQ arrow was blue in dark → our pink; the navbar button wrapped onto two lines → `white-space: nowrap` + smaller margins (no overflow at 1200 px).
+- **Toggle:** a round sun/moon button next to the menu button (`aria-label="Dark mode"`, `aria-pressed` true/false). It has `hidden` until `app.js` wires it, so it never appears without JavaScript.
+- **No flash of wrong colours:** `public/js/theme.js` is a tiny external script in `<head>` **without `defer`**. It reads the saved choice (`localStorage`, inside `try/catch`) or else the device setting (`prefers-color-scheme`) and sets `data-bs-theme` before anything is drawn. It is also in the error-page layout.
+
+**Request flow:** page loads → `theme.js` sets the theme → CSS variables give the colours → click on the toggle → `setupThemeToggle()` in `app.js` flips `data-bs-theme`, updates `aria-pressed`, saves the choice.
+
 ---
 
 ## 4. Security
@@ -458,6 +534,10 @@ Full rules: `CLAUDE.md`, Section 11.
 | `<x-site.service-card :service="$service" />` | Service card with price and "Book this" | C2a |
 | `<x-site.offer-card :offer="$offer" />` | Offer card with promo code + Copy button | C2a |
 | `<x-site.staff-card :staff="$staff" />` | Stylist card with "Book with {name}" | C2a |
+| `<x-site.divider />` | Decorative rose-gold line with a flower (`aria-hidden`) | Home |
+| `<x-site.mobile-book-bar />` | Phone-only sticky bar: Call, WhatsApp, "Book Now" (not on `/book`) | Layout |
+| `public/js/theme.js` | Sets light/dark before the page is drawn (saved choice or device setting) | Layout + error pages |
+| `<x-site.photo :photo="$photo" alt="…" icon="stars" />` | Real photo or gradient placeholder | Home, about |
 | `<x-site.field-error name="email" />` | Server error message under a form field (`invalid-feedback`, `id="email-error"`) | Forms |
 | `<x-site.social-links class="…" />` | Social icons (Facebook, Instagram, TikTok, WhatsApp, …); hidden when the list is empty | SEO/polish |
 
@@ -470,6 +550,39 @@ Full rules: `CLAUDE.md`, Section 11.
 ---
 
 ## 6. Viva questions
+
+### Dark mode
+1. **Why is `theme.js` in `<head>` without `defer`?** It must set `data-bs-theme` before the page is drawn; with `defer` the page would first show light colours and then flash to dark.
+2. **Why not an inline `<script>`?** Our Content-Security-Policy blocks inline scripts, so it is a small external file from our own server.
+3. **Why `try/catch` around `localStorage`?** Some browsers block storage (private mode); then the code would crash. With `try/catch` we just fall back to the device setting.
+4. **How did you keep contrast in dark mode?** Every text colour was checked with the WCAG formula: light text 14.5 : 1, secondary text 9.5 : 1, light pink 6.6 : 1. Pink buttons keep white text on `#C02A66` (5.6 : 1).
+5. **What does `aria-pressed` do?** It tells screen readers the toggle is on or off ("Dark mode, pressed"), so the label itself never has to change.
+
+### Sticky mobile book bar
+1. **How is the bar hidden on the booking page without logic in the view?** The component class has `shouldRender()`; it returns `false` when `request()->routeIs('booking.create')`, and Laravel then skips the component.
+2. **Why does the footer not get hidden behind a fixed bar?** A spacer with the bar's height is placed after the footer, so the page is a little longer and the footer can scroll fully above the bar.
+3. **Why do the icon links have `aria-label`?** They only contain an icon; without a label a screen reader would read nothing useful. The icon itself is `aria-hidden="true"`.
+4. **Why `rel="noopener noreferrer"` on WhatsApp?** It opens in a new tab; `noopener` stops that tab from controlling our page, `noreferrer` hides our URL.
+
+### Inner pages polish
+1. **How is the page-header pattern made?** CSS only: `radial-gradient` for two soft glows and `repeating-linear-gradient(45deg, …)` for thin diagonal lines. No image to download.
+2. **How does the "Popular" badge know when to show?** The data says `is_featured`; the card has one `@if`. No calculation in the view.
+3. **Why does the gallery caption never hide on hover?** Touch screens have no hover, and the caption is the button's name for screen readers.
+4. **What does `:has(.gallery-photo)` do?** It styles a tile only if it contains a real photo, so gradient tiles do not get a dark veil behind dark text.
+
+### Luxury design
+1. **How is the arch made without an image?** `border-radius: 50% 50% 1.5rem 1.5rem / 40% 40% 1.5rem 1.5rem`: the values before `/` are horizontal radii, after `/` vertical. Half the width across and 40 % of a 4:5 height gives a half circle on top.
+2. **Why only a few words in the script font?** Script fonts are hard to read in small sizes. It is used only for the large "Feel Beautiful", in pink, which is allowed for large text.
+3. **Why preload the script font only on the home page?** Only the home page uses it. Preloading it on every page would waste data.
+4. **How is reduced motion respected?** In `@media (prefers-reduced-motion: reduce)` transitions become instant and the hover movements (`transform`) are switched off.
+5. **Why is the final call-to-action light now?** The testimonials became the dark section; two dark blocks in a row would feel heavy, and the design rule says dark only for one or two highlights.
+
+### Real photos
+1. **Why check the file in PHP and not in the view?** Views only show data. The controller asks `SitePhotos::find()` and passes `null` or the photo; the view just prints it.
+2. **Why set `width` and `height` on images?** The browser reserves the space before the picture loads, so the page does not jump (Cumulative Layout Shift).
+3. **Why `loading="lazy"` everywhere except the hero?** Pictures further down load only when the visitor scrolls near them. The hero is seen at once, so it loads first (`fetchpriority="high"`).
+4. **Why WebP?** The same photo is usually 25–35 % smaller than JPG, so phones on mobile data load the page faster.
+5. **Why does the gallery photo have `alt=""`?** The button already has a caption with the picture's title; a second name would be read twice by screen readers.
 
 ### Manage my booking
 1. **Why reference AND phone?** The reference alone could be guessed or seen on someone's screen. Together they work like a username and password.

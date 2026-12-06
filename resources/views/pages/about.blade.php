@@ -10,9 +10,7 @@
         <div class="container">
             <div class="row align-items-center g-4 g-lg-5">
                 <div class="col-lg-6">
-                    <div class="about-image about-placeholder" aria-hidden="true">
-                        <i class="bi bi-stars"></i>
-                    </div>
+                    <x-site.photo :photo="$aboutImage" :alt="'Inside '.config('salon.name')" class="about-image" icon="stars" />
                 </div>
                 <div class="col-lg-6">
                     <x-site.section-title eyebrow="Our story" title="A salon where you feel at home" align="left" />
