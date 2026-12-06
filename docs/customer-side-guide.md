@@ -83,6 +83,7 @@ Only customer-side files are listed. Admin-side files belong to my partner (see 
 |---|---|
 | `docs/customer-side-guide.md` | This guide |
 | `docs/partner-requests.md` | List of things to ask my partner for (columns, settings, accessors, CSP) |
+| `docs/photo-credits.md` | Where the demo photos come from (Pexels) and that they must be replaced before going live |
 | `.vscode/settings.json` | Prettier formats CSS/JS on save (4 spaces, single quotes); PHP/Blade are not touched |
 
 ---
@@ -469,6 +470,21 @@ Browser `POST /contact` → middleware (CSRF check, `throttle`) → `routes/web.
 
 **Request flow:** page loads → `theme.js` sets the theme → CSS variables give the colours → click on the toggle → `setupThemeToggle()` in `app.js` flips `data-bs-theme`, updates `aria-pressed`, saves the choice.
 
+### Polish 8 – Demo photos (done)
+
+- 15 demo photos from **Pexels** (free licence): `hero`, `about`, `aroha`, `gallery-1` … `gallery-12`. Credits and the "replace before going live" note (especially `aroha`) are in `docs/photo-credits.md`.
+- `php artisan site:optimize-photos` turned 29 MB of JPGs into **2.2 MB of WebP** (hero 1600 px wide, others 1000 px).
+- **Only the WebP files are in Git.** The original `.jpg/.jpeg/.png` files in `public/images/site/photos/` are in `.gitignore`. A fresh clone still shows every photo, because `SitePhotos::find()` looks for `.webp` first (test `test_webp_alone_is_enough`).
+- `docs/partner-requests.md` #19: in C3 the admin uploads the hero/about images, staff photos and gallery images.
+- The team-card placeholder test now points to an empty photo folder, so it still tests the placeholder although `aroha.webp` exists.
+
+### Polish 9 – Mobile navbar on one row (done)
+
+- **Problem:** at 375 px the theme button and menu button dropped below the logo.
+- **Fix (CSS only):** below 1200 px the logo gets `flex: 1 1 0; min-width: 0`. Flex-basis 0 means the logo only takes the space left after the two buttons, so the row never breaks. Below 576 px the logo is smaller (badge 44 px, name 1.1rem, small line 0.58rem) and the menu button has less padding, so it also fits at **320 px** without overflow.
+- **Why not `flex-nowrap` on the whole navbar?** The opened menu must still go to its own line below (Bootstrap gives it `flex-basis: 100%`), and that needs wrapping.
+- **Same colour for every menu link:** `:visited` and `:focus` use `--text-primary` too (light and dark, because the variable changes with the theme). The pink hover colour is only for devices with a mouse (`@media (hover: hover)`), because on phones a tapped link kept the pink hover/focus colour and looked "visited". The active page link stays pink.
+
 ---
 
 ## 4. Security
@@ -740,3 +756,11 @@ Full rules: `CLAUDE.md`, Section 11.
 3. **Someone types `?service=<script>` in the URL. What happens?** The controller only uses a slug that matches a real service; anything else is ignored and never printed.
 4. **Why can't the browser's price be trusted?** Users can change anything in DevTools. In C4 the price comes only from `PricingService` on the server.
 5. **Why use Pacific/Auckland for dates?** The salon is in New Zealand; "tomorrow" must be the salon's tomorrow, not the server's.
+
+### Polish 8–9 – Demo photos and mobile navbar
+
+1. **Why commit only WebP and not the JPGs?** The JPGs were 29 MB, the WebP copies 2.2 MB. Git keeps every version forever, so big files make the repo slow. The site uses WebP first, so nothing is lost.
+2. **What happens if a photo file is missing?** `SitePhotos::find()` returns `null` and `<x-site.photo>` shows the gradient placeholder instead of a broken image.
+3. **Can we put stock photos of people on a real salon site?** Not as the salon's own team or work: that misleads customers. They are demo photos only and are replaced before going live (`docs/photo-credits.md`).
+4. **What does `flex: 1 1 0` do on the logo?** It starts the logo at width 0 and lets it grow into the free space, so the buttons always fit on the same row.
+5. **Why `@media (hover: hover)` for the hover colour?** Touch screens have no real hover; after a tap the hover/focus style stays on the link. Only mouse devices get the hover colour.
