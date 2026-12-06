@@ -4,9 +4,10 @@
     <div class="container">
         <div class="row g-4">
             <div class="col-12 col-md-6 col-xl-3">
-                <img src="{{ asset('images/site/logo-full-dark.webp') }}"
-                     alt="{{ config('salon.name') }} – {{ config('salon.tagline') }}"
-                     class="footer-logo" width="220" height="180" loading="lazy">
+                {{-- Official neon logo (transparent background, real file size 800×545) --}}
+                <img src="{{ asset('images/site/logo-official.webp') }}"
+                     alt="{{ config('salon.name') }} logo"
+                     class="footer-logo" width="220" height="150" loading="lazy">
                 <x-site.social-links />
             </div>
 

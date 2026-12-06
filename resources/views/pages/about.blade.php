@@ -26,6 +26,18 @@
         </div>
     </section>
 
+    {{-- The official neon logo, shown big on a dark band (the neon colours are made for a dark background,
+         so this section stays dark in light mode and in dark mode) --}}
+    <section class="section section-dark">
+        <div class="container text-center">
+            <x-site.section-title eyebrow="Our salon sign" title="Look for the neon at our door"
+                                  text="Our signature neon logo greets every client who walks in." />
+            <img src="{{ asset('images/site/logo-official.webp') }}"
+                 alt="{{ config('salon.name') }} neon logo with scissors and flowing golden hair"
+                 class="brand-sign" width="800" height="545" loading="lazy">
+        </div>
+    </section>
+
     <section class="section section-white">
         <div class="container">
             <x-site.section-title eyebrow="What matters to us" title="Our Values" />

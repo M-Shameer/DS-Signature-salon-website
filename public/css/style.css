@@ -401,13 +401,13 @@ textarea:focus-visible,
     outline-color: var(--rose-gold);
 }
 
-/* Full logo image (it already has a dark background that matches the footer) */
+/* Official neon logo (transparent background; the neon colours are made for the dark footer) */
 .footer-logo {
     display: block;
     width: 220px;
     max-width: 100%;
     height: auto;
-    aspect-ratio: 640 / 523; /* real size of the image file, so the browser reserves space before it loads */
+    aspect-ratio: 800 / 545; /* real size of the image file, so the browser reserves space before it loads */
     margin-bottom: 1.25rem;
 }
 
@@ -1249,6 +1249,22 @@ textarea:focus-visible,
 .section-dark .stars,
 .section-dark .testimonial-name {
     color: var(--rose-gold);
+}
+
+/* Intro text under a heading: the normal grey-brown would be too dark on black */
+.section-dark .section-title-text {
+    color: var(--soft-blush);
+}
+
+/* About page: the official neon logo shown big ("Our salon sign").
+   width: 100% + max-width keeps it inside small phones; aspect-ratio reserves the space. */
+.brand-sign {
+    display: block;
+    width: 100%;
+    max-width: 560px;
+    height: auto;
+    aspect-ratio: 800 / 545;
+    margin: 0 auto;
 }
 
 /* Big decorative quote mark in the corner of each review */

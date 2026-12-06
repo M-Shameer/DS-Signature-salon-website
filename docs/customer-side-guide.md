@@ -51,7 +51,7 @@ Only customer-side files are listed. Admin-side files belong to my partner (see 
 | `resources/views/layouts/app.blade.php` | Master layout: `<head>` (title, meta description, CSRF meta tag, icons, fonts, CSS), skip link, navbar, `<main>`, footer, JS | Every page shares one layout, so the header/footer are written once |
 | `resources/views/components/site/navbar.blade.php` | Header: logo, menu links, pink "Book Appointment" button, mobile hamburger menu | Same navbar on every page |
 | `resources/views/components/site/nav-link.blade.php` | One menu link; adds `active` class + `aria-current="page"` on the current page | Avoids repeating the same "is this page active?" code 8 times |
-| `resources/views/components/site/logo.blade.php` | Round badge image + two-line text logo | Logo in one place; in C3 the image comes from `setting('logo')` |
+| `resources/views/components/site/logo.blade.php` | Round badge image + two-line text logo | Logo in one place; in C3 the image comes from `setting('logo_badge')` |
 | `resources/views/components/site/footer.blade.php` | Dark footer: full logo, contact, opening hours, quick links, social links | Same footer on every page. Details come from `config/salon.php`; an empty value hides its line or icon |
 | `resources/views/components/site/section-title.blade.php` | Section heading: small "eyebrow" line, `<h2>`, optional intro text; centred or left | Every section heading looks the same |
 | `resources/views/components/site/service-card.blade.php` | Service card: name, summary, duration, `$85.00 GST incl.`, "Book this" → `/book?service=slug` | Used on home, services page, later more |
@@ -73,11 +73,14 @@ Only customer-side files are listed. Admin-side files belong to my partner (see 
 | `public/vendor/bootstrap/` | Bootstrap 5.3.8 CSS + JS bundle (JS includes Popper) | Local copy, **no CDN** |
 | `public/vendor/bootstrap-icons/` | Bootstrap Icons 1.13.1 CSS + `fonts/` | Local copy; the CSS finds fonts by relative path, so the folder structure must stay the same |
 | `public/fonts/` | Playfair Display + Montserrat (variable `woff2`) and `OFL.txt` | Local fonts, no Google Fonts CDN. `OFL.txt` is the free font licence (it must stay with the fonts) |
-| `public/images/site/logo-badge.png` | 192×192 round badge, shown at 56px in the navbar | Small, sharp logo for the white navbar |
-| `public/images/site/logo-full-dark.webp` | Full logo with dark background, shown about 220px wide in the footer | WebP is small (37 KB) and matches the dark footer |
-| `public/favicon.ico`, `public/apple-touch-icon.png` | Browser tab icon and iPhone home-screen icon | Linked in the layout `<head>` |
+| `public/images/site/logo-badge.png` | 256×256 round badge (official neon logo on black), shown at 56px in the navbar and 96px on error pages | Small, sharp logo; the black circle works on light and dark pages |
+| `public/images/site/logo-official.webp` | The client's official neon logo, **transparent background**, 800×545. Footer (220px) and About page "Our salon sign" (up to 560px) | The neon colours are made for a dark background, so it is only used on dark areas |
+| `public/images/site/og-image.jpg` | 1200×630 share picture for Facebook, WhatsApp, X; also the JSON-LD `image` | 1200×630 is the size those sites use for a big preview card |
+| `public/favicon.ico`, `public/apple-touch-icon.png` | Browser tab icon and iPhone home-screen icon (from the official logo) | Linked in the layout `<head>` |
 
 ### Docs and editor
+
+`docs/brand/logo-original.jpg` is the client's original logo file (1024×1024). It is kept in `docs/`, not `public/`, because it is a source file, not something the website shows.
 
 | Path | What it does |
 |---|---|
@@ -282,7 +285,7 @@ Something fails (unknown URL, `abort(404)`, bad CSRF token, an exception) → La
 
 **Before going live**
 - Put the real domain in the `Sitemap:` line of `public/robots.txt`, and set `APP_URL`.
-- Replace the share image with a real 1200×630 picture.
+- ~~Replace the share image with a real 1200×630 picture.~~ Done in Brand 1 (`og-image.jpg`).
 
 ---
 
@@ -478,6 +481,22 @@ Browser `POST /contact` → middleware (CSRF check, `throttle`) → `routes/web.
 - `docs/partner-requests.md` #19: in C3 the admin uploads the hero/about images, staff photos and gallery images.
 - The team-card placeholder test now points to an empty photo folder, so it still tests the placeholder although `aroha.webp` exists.
 
+### Brand 1 – Official salon logo (done, branch `feature/customer-brand`)
+
+**What was built**
+- The client's official neon logo replaces the old logo everywhere: navbar badge (`logo-badge.png`), footer (`logo-official.webp`), favicon and Apple touch icon. The old footer logo file (dark background, 640×523) is deleted and no file refers to it.
+- Footer `<img>`: `width="220" height="150"` (800×545 scaled down) and CSS `aspect-ratio: 800 / 545`, so no layout shift. Alt text: "DIS Signature Hair & Beauty Salon logo".
+- Share tags: `og:image` and `twitter:image` → `og-image.jpg` with `og:image:width` 1200, `og:image:height` 630 and `og:image:type`; `twitter:card` is now `summary_large_image` (big picture instead of a small square).
+- `HairSalon` JSON-LD: `logo` = `logo-official.webp`, `image` = `og-image.jpg` (`SalonSchema.php`).
+- About page: new dark band (`.section-dark`) between "Our story" and "Our values", eyebrow "Our salon sign", logo up to 560px wide (`.brand-sign`). It is dark in **both** themes because `--band-dark` is near-black in light and dark mode, and the neon logo needs a dark background. On phones it is 100% wide.
+- Error pages already used `logo-badge.png`; the new badge is still square, so `96×96` stays correct (tested).
+- `docs/partner-requests.md` #8 and #8a: the admin upload must accept transparent PNG/WebP, and `logo` (full logo) and `logo_badge` (round badge) are two separate settings.
+
+**Request flow (About page)**
+`GET /about` → route `about` → `PageController@about` → `pages/about.blade.php` (extends `layouts.app`) → `<img src="images/site/logo-official.webp">` inside `section.section-dark`. No new data: the image path is fixed until C3 (`setting('logo')`).
+
+**Tests** (`tests/Feature/Site/BrandLogoTest.php`): footer shows `logo-official.webp`; head has `og-image.jpg` with width/height and `summary_large_image`; JSON-LD logo and image; About page shows the dark logo band; error page shows the badge; **no public page** still refers to the old footer logo file.
+
 ### Polish 9 – Mobile navbar on one row (done)
 
 - **Problem:** at 375 px the theme button and menu button dropped below the logo.
@@ -563,9 +582,23 @@ Full rules: `CLAUDE.md`, Section 11.
 ### Added in the SEO/polish branch
 `--field-border` (input border colour, 3:1 contrast), `.map-frame` (Google Map iframe), `.reveal` / `.is-visible` (scroll fade-in), `.error-logo` (error pages).
 
+### Added in the brand branch
+`.brand-sign` (big official logo on the About page, max 560px, `aspect-ratio: 800 / 545`), `.section-dark .section-title-text` (intro text in soft blush, because the normal grey-brown is too dark on black).
+
+### Logo rules
+- The official logo is **neon on a transparent background**: use it only on dark areas (footer, `.section-dark`). On the light page background the white "DIS" letters would disappear.
+- On light areas (navbar) use the round badge, which has its own black circle.
+
 ---
 
 ## 6. Viva questions
+
+### Brand 1 – Official logo
+1. **Why are `width` and `height` set on the logo `<img>`?** The browser knows the shape before the file loads and reserves the space, so the page does not jump (layout shift).
+2. **Why is the share image 1200×630 and not the logo?** Facebook, WhatsApp and X show a wide 1.91 : 1 card. A square logo gets cropped or shown tiny; with `summary_large_image` X shows the big picture.
+3. **Why is the About logo section dark in light mode too?** The logo is neon with a transparent background. Its white and pale pink letters only show on a dark background.
+4. **Why is `logo-original.jpg` in `docs/` and not `public/`?** Everything in `public/` can be downloaded by anyone. The original is a source file for us, not part of the site.
+5. **Why two settings, `logo` and `logo_badge`?** They are different images for different places: the wide full logo (footer, about) and the small round badge (navbar, error pages). One setting cannot serve both shapes.
 
 ### Dark mode
 1. **Why is `theme.js` in `<head>` without `defer`?** It must set `data-bs-theme` before the page is drawn; with `defer` the page would first show light colours and then flash to dark.

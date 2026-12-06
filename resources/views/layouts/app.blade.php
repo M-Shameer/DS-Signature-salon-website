@@ -22,13 +22,18 @@
         <meta property="og:title" content="@yield('title') | {{ config('salon.name') }}">
         <meta property="og:description" content="@yield('meta_description')">
         <meta property="og:url" content="{{ url()->current() }}">
-        <meta property="og:image" content="{{ asset('images/site/logo-full-dark.webp') }}">
+        {{-- 1200×630 is the size Facebook, WhatsApp and X use for a big preview card --}}
+        <meta property="og:image" content="{{ asset('images/site/og-image.jpg') }}">
+        <meta property="og:image:type" content="image/jpeg">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
         <meta property="og:image:alt" content="{{ config('salon.name') }} logo">
-        <meta name="twitter:card" content="summary">
+        <meta name="twitter:card" content="summary_large_image">
         <meta name="twitter:title" content="@yield('title') | {{ config('salon.name') }}">
         <meta name="twitter:description" content="@yield('meta_description')">
         <meta name="twitter:url" content="{{ url()->current() }}">
-        <meta name="twitter:image" content="{{ asset('images/site/logo-full-dark.webp') }}">
+        <meta name="twitter:image" content="{{ asset('images/site/og-image.jpg') }}">
+        <meta name="twitter:image:alt" content="{{ config('salon.name') }} logo">
     @endif
 
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">

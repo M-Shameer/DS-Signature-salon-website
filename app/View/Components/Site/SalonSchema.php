@@ -37,7 +37,9 @@ class SalonSchema extends Component
             'name' => config('salon.name'),
             'slogan' => config('salon.tagline'),
             'url' => route('home'),
-            'image' => asset('images/site/logo-full-dark.webp'),
+            // logo = the official logo; image = the 1200×630 share picture.
+            'logo' => asset('images/site/logo-official.webp'),
+            'image' => asset('images/site/og-image.jpg'),
             'telephone' => config('salon.phone_link'),
             'email' => config('salon.email'),
             'address' => array_filter([
