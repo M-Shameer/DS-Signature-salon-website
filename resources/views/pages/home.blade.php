@@ -48,10 +48,10 @@
 
                 <div class="col-lg-6">
                     {{-- Arch-shaped photo with a thin rose-gold frame behind it.
-                         photos/hero.jpg if it exists, otherwise the gradient with the logo (C3: setting('hero_image')) --}}
+                         Admin hero image, else photos/hero.jpg, otherwise the gradient with the badge --}}
                     <div class="hero-frame">
                         <x-site.photo :photo="$heroImage" :alt="'Inside '.config('salon.name')" :lazy="false" class="hero-image">
-                            <img src="{{ asset('images/site/logo-badge.png') }}" alt="" width="192" height="192">
+                            <img src="{{ $badgeUrl }}" alt="" width="192" height="192">
                         </x-site.photo>
                         <i class="bi bi-stars hero-sparkle" aria-hidden="true"></i>
                     </div>
