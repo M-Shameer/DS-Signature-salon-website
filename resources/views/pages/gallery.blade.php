@@ -16,8 +16,8 @@
 
         <ul class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3 list-unstyled">
             @foreach ($images as $image)
-                <li class="col" data-category="{{ $image->category_slug }}">
-                    {{-- photos/gallery-N.jpg if it exists, otherwise a gradient tile.
+                <li class="col" data-category="{{ $image->category }}">
+                    {{-- The picture uploaded in the admin panel, otherwise a gradient tile.
                          app.js copies the title and the photo (or tone) into the lightbox.
                          The image has alt="" because the caption already names the button. --}}
                     <button type="button" class="gallery-tile gallery-tone-{{ $image->tone }}"
@@ -35,6 +35,11 @@
                 </li>
             @endforeach
         </ul>
+
+        {{-- Page links (only shown when there are more than 12 pictures) --}}
+        <div class="mt-4">
+            {{ $images->links() }}
+        </div>
     </div>
 
     {{-- Lightbox: Bootstrap modal (closes with Esc, the X button or a click outside) --}}
