@@ -193,6 +193,6 @@ Currency **NZD** shown like `$65.00` with "GST incl."; timezone **Pacific/Auckla
   - `og-image.jpg` (1200×630): `og:image`, `twitter:image` and the JSON-LD `image`.
   - The client's original logo file is `docs/brand/logo-original.jpg` (not in `public/`).
   - `public/favicon.ico` and `public/apple-touch-icon.png` are linked in the layout `<head>`.
-  - **Phase C3:** the full logo will come from `setting('logo')` and the badge from `setting('logo_badge')`, because both will be uploaded from the admin panel.
+  - **Since C3:** the full logo comes from `setting('logo')` and the badge from `setting('logo_badge')` via `SitePhotos::logoUrl()` / `badgeUrl()`; the files above are the fallback. Error pages always use the badge file (no database needed).
 - Design reference images live in `docs/`, never in `public/` (anything in `public/` is downloadable by everyone).
 - **Navbar:** `navbar-expand-xl` (hamburger below 1200px) because of the long salon name. Links: Home, About, Services, Packages, Offers, Team, Gallery, Contact, plus a pink "Book Appointment" button.

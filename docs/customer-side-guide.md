@@ -493,7 +493,7 @@ Browser `POST /contact` → middleware (CSRF check, `throttle`) → `routes/web.
 - `docs/partner-requests.md` #8 and #8a: the admin upload must accept transparent PNG/WebP, and `logo` (full logo) and `logo_badge` (round badge) are two separate settings.
 
 **Request flow (About page)**
-`GET /about` → route `about` → `PageController@about` → `pages/about.blade.php` (extends `layouts.app`) → `<img src="images/site/logo-official.webp">` inside `section.section-dark`. No new data: the image path is fixed until C3 (`setting('logo')`).
+`GET /about` → route `about` → `PageController@about` → `pages/about.blade.php` (extends `layouts.app`) → `<img src="{{ $logoUrl }}">` inside `section.section-dark`. Since C3 `$logoUrl` = `SitePhotos::logoUrl()` (admin upload, otherwise `logo-official.webp`).
 
 **Tests** (`tests/Feature/Site/BrandLogoTest.php`): footer shows `logo-official.webp`; head has `og-image.jpg` with width/height and `summary_large_image`; JSON-LD logo and image; About page shows the dark logo band; error page shows the badge; **no public page** still refers to the old footer logo file.
 
@@ -504,6 +504,37 @@ Browser `POST /contact` → middleware (CSRF check, `throttle`) → `routes/web.
 - **Why not `flex-nowrap` on the whole navbar?** The opened menu must still go to its own line below (Bootstrap gives it `flex-basis: 100%`), and that needs wrapping.
 - **Same colour for every menu link:** `:visited` and `:focus` use `--text-primary` too (light and dark, because the variable changes with the theme). The pink hover colour is only for devices with a mouse (`@media (hover: hover)`), because on phones a tapped link kept the pink hover/focus colour and looked "visited". The active page link stays pink.
 
+### Phase C3 part 1 – Catalogue pages from the database (done, branch `feature/customer-real-data`)
+
+**What was built**
+- The admin panel now lives in this repo (one app, one MySQL database `salon_db`). Home, services, service detail, packages, offers, team, gallery, about, FAQ and the sitemap read **models** instead of `DummyData`:
+
+| Page | Query (controller) |
+|---|---|
+| Home | `Category::active()`, `Service::active()->featured()`, `Offer::currentlyValid()`, `Staff::active()`, `Testimonial::approved()` |
+| `/services` | `Category::active()->with(['services' => active, sorted])` – 2 queries in total (eager loading) |
+| `/services/{slug}` | `Service::active()->with(['category', 'staff' => active])->where('slug', …)->firstOrFail()` – **404** when the service or its category is switched off or deleted |
+| `/packages` | `Package::active()->with('services')` – `original_price` / `savings` are model accessors |
+| `/offers` | `Offer::currentlyValid()` (active, inside its dates, usage limit not reached) |
+| `/team`, `/faq`, `/about` | `Staff::active()`, `Faq::active()`, `Testimonial::approved()` |
+| `/gallery` | `GalleryImage::active()->paginate(12)` + page links |
+| `/sitemap.xml` | only `Service::active()` slugs |
+
+- Everything is sorted by `sort_order`, so the admin decides the order.
+- **Images from the admin panel** (`SitePhotos`): `fromSetting('hero_image', 'hero')` and `fromSetting('about_image', 'about')` use the image uploaded in Admin → Settings, otherwise the website's own WebP file, otherwise the gradient placeholder. `logoUrl()` / `badgeUrl()` do the same for `setting('logo')` / `setting('logo_badge')` (navbar, footer, About sign, home hero placeholder, JSON-LD). `fromStorage()` returns `{url, width, height}` so the `<img>` still has its real size (no layout shift). Error pages keep the fixed badge file on purpose: they must work even when the database is down.
+- New class component `App\View\Components\Site\Logo` gives the navbar its badge URL (the view stays plain HTML).
+- `package-card` lists `$package->services` (no more `service_names`); the gallery tile uses `$image->category`, the photo from the public disk and a `tone` (gradient colour) set in the controller.
+- **Still on demo data until C3 part 2:** the booking page (`BookingController`, `StoreBookingRequest`, `Demo*` classes) – so `DummyData` is not deleted yet.
+
+**Request flow (service detail)**
+`GET /services/balayage` → route `services.show` → `ServiceController@show('balayage')` → `Service::active()->with([...])->where('slug', 'balayage')->firstOrFail()` (not found / inactive → 404 page) → `pages/service-show.blade.php` gets `$service`, `$category`, `$stylists`, `$related`.
+
+**Tests**
+- New trait `tests/Feature/Site/SeedsSiteData.php`: `RefreshDatabase` + `SiteDemoSeeder` on a fake public disk. It removes the seeded settings and business hours again, so contact details still come from `config/salon.php` and old tests can change them with `config([...])`.
+- New `CatalogueFromDatabaseTest`: price changed **through the real admin form** shows on `/services` and the detail page; inactive / deleted service → hidden + 404 + not in sitemap; inactive category hides its services; inactive package, stylist, FAQ, gallery picture hidden; expired offer hidden; package card uses model values; gallery pagination.
+- `SitePhotosTest`: admin hero/badge images win over the files; missing setting file falls back to the logo files; staff and gallery photos come from the public disk.
+- **Local setup note:** uploaded images use `APP_URL` (`/storage/...`). Set `APP_URL` in `.env` to the address you open (e.g. `http://127.0.0.1:8000`), otherwise the browser asks a different host and the CSP blocks the image.
+
 ---
 
 ## 4. Security
@@ -513,7 +544,8 @@ Browser `POST /contact` → middleware (CSRF check, `throttle`) → `routes/web.
 | **CSRF token** | **CSRF**: another website secretly submits a form (e.g. a booking) using the visitor's browser | `<meta name="csrf-token">` in `layouts/app.blade.php`; `@csrf` in every form; `fetch()` POST sends it in the `X-CSRF-TOKEN` header. Laravel rejects POSTs without a valid token (419 error) | Meta tag **done (C1)**; forms in C4–C6 |
 | **Escaped output `{{ }}`** | **XSS**: someone saves `<script>` in a name/review and it runs in other visitors' browsers | Every view uses `{{ }}` (turns `<` into `&lt;`). `{!! !!}` is never used for user or database data | **Done (C1)**, checked in every phase |
 | **Content-Security-Policy** | **XSS**: even if a script gets into the page, the browser refuses to run it | No inline `<script>`, `onclick=""` or `style=""` anywhere; all JS/CSS in our own files. The CSP header itself is in the partner's middleware (see `partner-requests.md` #14) | Our side **done (C1)**; header: partner |
-| **Eloquent / Query Builder only** | **SQL injection**: input like `' OR 1=1 --` changes the SQL query | Eloquent uses prepared statements (bindings), so input is always treated as data, never as SQL | From C3 (no queries yet) |
+| **Eloquent / Query Builder only** | **SQL injection**: input like `' OR 1=1 --` changes the SQL query | Eloquent uses prepared statements (bindings), so input is always treated as data, never as SQL. The `{slug}` from the URL only goes into `where('slug', $slug)` | **Done (C3 part 1)** |
+| **Hide switched-off data** | **Information leak / URL guessing**: opening `/services/old-service` for a service the admin turned off | Every public query uses the `active()` / `approved()` / `currentlyValid()` scopes; the detail page uses `firstOrFail()` → 404 (tested) | **Done (C3 part 1)** |
 | **Form Requests + `validated()`** | Bad or extra data, **mass assignment** (sending fields we did not ask for, like `status=confirmed`) | `StoreBookingRequest`, `StoreContactRequest`; controllers use `$request->validated()` / `$request->safe()`, never `$request->all()` | Contact **done**; booking C4 |
 | **Server-side prices** | **Price tampering**: the user edits the price in DevTools before submitting | Price is calculated only by `DemoPricingService` (C3: `PricingService`) on the server; the form has no price field and any price sent is not in the rules, so it is ignored (tested) | **Done (demo)** |
 | **Slot re-check in a transaction** | **Double booking** / race condition (two people book the same slot at the same moment) | `saveBooking()` asks `isSlotAvailable()` again just before saving (tested). C3: inside `DB::transaction()` with `lockForUpdate()` | **Done (demo)**; transaction in C3 |
@@ -563,7 +595,7 @@ Full rules: `CLAUDE.md`, Section 11.
 |---|---|---|
 | `<x-site.navbar />` | Site header | C1 |
 | `<x-site.nav-link route="…" active="…">` | One navbar link with active state | C1 |
-| `<x-site.logo />` | Badge + text logo | C1 |
+| `<x-site.logo />` | Badge + text logo (class `Site\Logo` picks the uploaded badge or the file) | C1, C3 |
 | `<x-site.footer />` | Site footer | C1 |
 | `<x-site.section-title eyebrow="…" title="…" text="…" align="left">` | Section heading | C2a |
 | `<x-site.service-card :service="$service" />` | Service card with price and "Book this" | C2a |
@@ -592,6 +624,13 @@ Full rules: `CLAUDE.md`, Section 11.
 ---
 
 ## 6. Viva questions
+
+### Phase C3 part 1 – Catalogue from the database
+1. **What is eager loading and where do you use it?** Loading the related rows in one extra query with `with()`, e.g. `Package::active()->with('services')`. Without it every package card would run its own query for its services (the N+1 problem).
+2. **What happens when the admin switches a service off?** It has `is_active = false`, so the `active()` scope leaves it out of every list and the sitemap, and `firstOrFail()` on its detail page gives a 404.
+3. **Where is the "You save $X" worked out?** In the `Package` model accessor `getSavingsAttribute()` (sum of service prices minus package price, never below 0). The view only prints it.
+4. **How does an image uploaded in the admin panel reach the home page?** The admin saves the file on the public disk and its path in `settings.hero_image`. `SitePhotos::fromSetting()` reads `setting('hero_image')`, checks the file exists and returns its URL and size; if it is empty, the website's own photo is used.
+5. **Why do the tests remove the seeded settings again?** The site copies saved settings into `config('salon.*')` on every request. Removing them keeps the old contact/SEO tests on `config/salon.php`; a separate test checks that saved settings reach the site.
 
 ### Brand 1 – Official logo
 1. **Why are `width` and `height` set on the logo `<img>`?** The browser knows the shape before the file loads and reserves the space, so the page does not jump (layout shift).
