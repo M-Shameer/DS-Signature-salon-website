@@ -6,6 +6,8 @@ use Tests\TestCase;
 
 class ContactFormTest extends TestCase
 {
+    use SeedsSiteData;
+
     // A correct message the tests can change one field at a time.
     private function validMessage(array $changes = []): array
     {

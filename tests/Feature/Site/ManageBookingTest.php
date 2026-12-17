@@ -12,6 +12,8 @@ use Tests\TestCase;
  */
 class ManageBookingTest extends TestCase
 {
+    use SeedsSiteData;
+
     private const NOT_FOUND = "We couldn't find a booking with those details.";
 
     private string $reference;

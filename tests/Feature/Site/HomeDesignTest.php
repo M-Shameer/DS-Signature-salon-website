@@ -10,6 +10,8 @@ use Tests\TestCase;
  */
 class HomeDesignTest extends TestCase
 {
+    use SeedsSiteData;
+
     public function test_hero_has_script_heading_trust_line_and_arrow_buttons(): void
     {
         $this->get('/')
