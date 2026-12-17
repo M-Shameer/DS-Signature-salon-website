@@ -1,0 +1,267 @@
+
+/* =====================================
+   GENERAL SETTINGS
+===================================== */
+
+:root {
+    --admin-dark: #20242c;
+    --admin-sidebar: #171a21;
+    --admin-accent: #c69b72;
+    --admin-background: #f5f6f8;
+    --admin-text: #30343b;
+    --admin-muted: #89909b;
+    --admin-white: #ffffff;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    color: var(--admin-text);
+}
+
+.admin-body {
+    background: var(--admin-background);
+}
+
+/* =====================================
+   ADMIN LAYOUT
+===================================== */
+
+.admin-wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* =====================================
+   SIDEBAR
+===================================== */
+
+.admin-sidebar {
+    width: 250px;
+    min-width: 250px;
+    background: var(--admin-sidebar);
+    color: var(--admin-white);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.sidebar-brand {
+    padding: 25px 20px;
+    font-size: 21px;
+    font-weight: bold;
+    border-bottom: 1px solid #343943;
+}
+
+.sidebar-brand i {
+    color: var(--admin-accent);
+    margin-right: 10px;
+}
+
+.sidebar-nav {
+    padding: 20px 12px;
+    flex: 1;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 15px;
+    margin-bottom: 5px;
+    border-radius: 7px;
+    text-decoration: none;
+    color: #c7cbd2;
+    font-size: 14px;
+    transition: 0.2s ease;
+}
+
+.sidebar-link:hover {
+    background: #303540;
+    color: var(--admin-white);
+}
+
+.sidebar-link i {
+    font-size: 17px;
+}
+
+.sidebar-footer {
+    padding: 15px;
+    border-top: 1px solid #343943;
+}
+
+.sidebar-logout {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: #ff9999;
+    text-align: left;
+    padding: 12px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.sidebar-logout i {
+    margin-right: 10px;
+}
+
+/* =====================================
+   MAIN CONTENT
+===================================== */
+
+.admin-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.admin-topbar {
+    min-height: 75px;
+    background: var(--admin-white);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 30px;
+    border-bottom: 1px solid #e8e9ec;
+}
+
+.admin-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+}
+
+.admin-user i {
+    font-size: 23px;
+    color: var(--admin-accent);
+}
+
+.admin-content {
+    padding: 30px;
+}
+
+/* =====================================
+   DASHBOARD CARDS
+===================================== */
+
+.dashboard-card {
+    border: none;
+    border-radius: 12px;
+    background: var(--admin-white);
+    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.04);
+    transition: transform 0.2s ease;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-3px);
+}
+
+.dashboard-card .card-body {
+    padding: 24px;
+}
+
+.dashboard-card h6 {
+    color: var(--admin-muted);
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+.dashboard-card h3 {
+    font-weight: bold;
+    margin-top: 8px;
+}
+
+.dashboard-icon {
+    font-size: 27px;
+    color: var(--admin-accent);
+}
+
+/* =====================================
+   LOGIN PAGE
+===================================== */
+
+.admin-login-page {
+    background: linear-gradient(135deg, #20242c, #414957);
+}
+
+.admin-login-page .card {
+    border-radius: 16px !important;
+}
+
+.admin-login-page .bi-scissors {
+    color: var(--admin-accent);
+}
+
+.admin-login-page .btn-dark {
+    background: var(--admin-dark);
+}
+
+.admin-login-page .btn-dark:hover {
+    background: #343b48;
+}
+
+/* =====================================
+   RESPONSIVE DESIGN
+===================================== */
+
+@media (max-width: 768px) {
+
+    .admin-sidebar {
+        width: 75px;
+        min-width: 75px;
+    }
+
+    .sidebar-brand {
+        text-align: center;
+        padding: 20px 5px;
+        font-size: 20px;
+    }
+
+    .sidebar-brand span,
+    .sidebar-link span {
+        display: none;
+    }
+
+    .sidebar-link {
+        justify-content: center;
+        padding: 15px 5px;
+    }
+
+    .sidebar-link i {
+        font-size: 20px;
+    }
+
+    .sidebar-logout {
+        text-align: center;
+    }
+
+    .sidebar-logout i {
+        margin: 0;
+    }
+
+    .admin-topbar {
+        padding: 15px;
+    }
+
+    .admin-content {
+        padding: 18px;
+    }
+}
+
+.admin-thumb {max-width:150px; max-height:100px; object-fit:contain;}
+#admin-login-card {width:100%;max-width:430px;}
+.admin-sidebar {overflow-y:auto;}
+.admin-prewrap {white-space:pre-wrap; overflow-wrap:anywhere;}
+@media (max-width: 767px) {
+  .admin-wrapper {display:block;}
+  .admin-sidebar {width:100%;min-width:0;min-height:0;}
+  .sidebar-nav {display:flex;flex-wrap:wrap;padding:8px;gap:2px;}
+  .sidebar-link {padding:8px;margin:0;}
+  .sidebar-brand,.sidebar-footer {padding:10px;}
+  .admin-topbar {padding:12px;}
+  .admin-content {padding:12px;}
+}
