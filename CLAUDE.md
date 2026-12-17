@@ -48,12 +48,14 @@ This file tells Claude Code how to work in this project. Follow it in every sess
 - `app/Console/Commands/OptimizePhotos.php` (`php artisan site:optimize-photos`, photo WebP copies)
 - `config/salon.php` (salon name, contact details and opening hours until C3)
 
-**My partner's files (admin side) – NEVER edit these:**
-- `routes/admin.php`, `app/Http/Controllers/Admin/**`, `resources/views/admin/**`, `resources/views/layouts/admin.blade.php`, `public/css/admin.css`, `public/js/admin*.js`
+The admin panel now lives **in this same repo** (merged from the admin package in `feature/admin-integration`). One Laravel app, one `.env`, one MySQL database (`salon_db`).
 
-**Shared files owned by my partner – read and USE them, but do NOT change them:**
+**My partner's files (admin side) – NEVER edit these:**
+- `routes/admin.php`, `app/Http/Controllers/Admin/**`, `resources/views/admin/**`, `resources/views/layouts/admin.blade.php`, `public/css/admin.css`, `public/js/admin*.js`, `tests/Feature/Admin/**`
+
+**Shared files (owned by my partner, used by both sides) – read and USE them, but do NOT change them without agreeing first:**
 - `database/migrations/**`, `database/seeders/**`, `database/factories/**`
-- `app/Models/**`, `app/Enums/**`, `app/Services/**` (`SlotService`, `PricingService`, `SettingService`, `ActivityLogger`), middleware, `bootstrap/app.php`
+- `app/Models/**`, `app/Enums/**`, `app/Services/**` (`BookingService`, `SlotService`, `PricingService`, `SettingService`, `SiteConfigService`, `ActivityLogger`), `app/Http/Middleware/**`, `app/helpers.php`, `bootstrap/app.php`, `app/Providers/AppServiceProvider.php`
 
 If the customer side needs a new column, setting, scope or service method: **stop and tell me** what to ask my partner for. Do not add it yourself. Also add it to **`docs/partner-requests.md`** (one row per request, status "Pending").
 
