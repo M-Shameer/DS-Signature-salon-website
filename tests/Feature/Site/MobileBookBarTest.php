@@ -7,6 +7,8 @@ use Tests\TestCase;
 /** The sticky "Book Now" bar shown on phones at the bottom of every page except the booking form. */
 class MobileBookBarTest extends TestCase
 {
+    use SeedsSiteData;
+
     // The bar is on normal pages, only for phones, with labelled icon links.
     public function test_bar_is_shown_with_accessible_labels(): void
     {

@@ -7,6 +7,8 @@ use Tests\TestCase;
 
 class SeoTest extends TestCase
 {
+    use SeedsSiteData;
+
     // A public page has a canonical link and share tags.
     public function test_public_page_has_seo_tags(): void
     {

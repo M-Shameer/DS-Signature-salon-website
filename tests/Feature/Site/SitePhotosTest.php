@@ -3,8 +3,10 @@
 namespace Tests\Feature\Site;
 
 use App\Console\Commands\OptimizePhotos;
+use App\Models\Setting;
 use App\Support\Site\SitePhotos;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /**
@@ -13,6 +15,8 @@ use Tests\TestCase;
  */
 class SitePhotosTest extends TestCase
 {
+    use SeedsSiteData;
+
     private string $folder;
 
     protected function setUp(): void
@@ -42,6 +46,9 @@ class SitePhotosTest extends TestCase
     // No files: every page shows the gradient placeholders.
     public function test_placeholders_without_photos(): void
     {
+        // The gallery pictures saved by the admin panel are missing from the disk.
+        Storage::disk('public')->deleteDirectory('gallery');
+
         $this->assertNull(SitePhotos::find('hero'));
 
         $this->get('/')
@@ -49,7 +56,9 @@ class SitePhotosTest extends TestCase
             ->assertSee('class="photo-placeholder about-image"', false)
             ->assertDontSee('photos-test/', false);
 
-        $this->get('/gallery')->assertDontSee('class="gallery-photo"', false);
+        $this->get('/gallery')
+            ->assertDontSee('class="gallery-photo"', false)
+            ->assertSee('class="gallery-tile gallery-tone-1"', false);
     }
 
     // A file that exists is shown with its real size, alt text and lazy loading (except the hero).
@@ -57,19 +66,52 @@ class SitePhotosTest extends TestCase
     {
         $this->makeJpg('hero', 1200, 1350);
         $this->makeJpg('about', 800, 600);
-        $this->makeJpg('gallery-1', 500, 500);
-        $this->makeJpg('aroha', 400, 400);
 
         $hero = asset('images/site/photos-test/hero.jpg');
         $this->get('/')
             ->assertSee('<img src="'.$hero.'" alt="Inside '.e(config('salon.name')).'" width="1200" height="1350"', false)
             ->assertSee('fetchpriority="high"', false)
             ->assertSee('src="'.asset('images/site/photos-test/about.jpg').'"', false)
-            ->assertSee('src="'.asset('images/site/photos-test/aroha.jpg').'" alt="Photo of Aroha"', false);
+            // Staff and gallery photos come from the database (uploaded in the admin panel).
+            ->assertSee('src="'.Storage::disk('public')->url('staff/demo-aroha.webp').'" alt="Photo of Aroha"', false);
 
         $this->get('/gallery')
-            ->assertSee('data-src="'.asset('images/site/photos-test/gallery-1.jpg').'"', false)
-            ->assertSee('height="500" loading="lazy" class="gallery-photo"', false);
+            ->assertSee('data-src="'.Storage::disk('public')->url('gallery/demo-gallery-1.webp').'"', false)
+            ->assertSee('loading="lazy" class="gallery-photo"', false);
+    }
+
+    // Images uploaded in Admin → Settings win over the website's own files.
+    public function test_admin_settings_images_win(): void
+    {
+        $this->makeJpg('hero', 1200, 1350);
+        Storage::disk('public')->put('settings/hero.png', $this->pngBytes(900, 1000));
+        Storage::disk('public')->put('settings/badge.png', $this->pngBytes(100, 100));
+        Setting::create(['key' => 'hero_image', 'value' => 'settings/hero.png', 'group' => 'images']);
+        Setting::create(['key' => 'logo_badge', 'value' => 'settings/badge.png', 'group' => 'images']);
+
+        $this->get('/')
+            ->assertSee('src="'.Storage::disk('public')->url('settings/hero.png').'" alt="Inside', false)
+            ->assertSee('width="900" height="1000"', false)
+            ->assertSee('<img src="'.Storage::disk('public')->url('settings/badge.png').'" alt=""', false)
+            ->assertDontSee('photos-test/hero.jpg', false);
+    }
+
+    // An empty or missing setting file falls back to the website's own logo files.
+    public function test_logo_falls_back_to_files(): void
+    {
+        Setting::create(['key' => 'logo', 'value' => 'settings/missing.png', 'group' => 'images']);
+
+        $this->assertSame(asset('images/site/logo-official.webp'), SitePhotos::logoUrl());
+        $this->assertSame(asset('images/site/logo-badge.png'), SitePhotos::badgeUrl());
+    }
+
+    // A small PNG made with GD, as the bytes of a file.
+    private function pngBytes(int $width, int $height): string
+    {
+        ob_start();
+        imagepng(imagecreatetruecolor($width, $height));
+
+        return ob_get_clean();
     }
 
     // The WebP copy is used before the original.
