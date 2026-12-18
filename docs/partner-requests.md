@@ -40,7 +40,7 @@ Done with the names in `SettingService::DEFAULTS` (e.g. `salon_phone`, `salon_em
 
 | # | Key | Example / note | Status |
 |---|---|---|---|
-| 7 | `salon_name`, `tagline` | "DIS Signature Hair & Beauty Salon", "Look Good, Feel Beautiful" | Done |
+| 7 | `salon_name`, `tagline` | "DS Signature Hair & Beauty Salon", "Look Good, Feel Beautiful" | Done |
 | 8 | `logo` | Path of the **full official logo** uploaded in the admin panel (replaces the fixed `logo-official.webp`; footer and About page). The upload must accept **transparent PNG and WebP** (e.g. `mimes:png,webp`), keep the transparency and never convert to JPG | Done |
 | 8a | `logo_badge` | A **separate** setting for the small round badge (replaces the fixed `logo-badge.png`; navbar and error pages). `logo` and `logo_badge` must be two different settings, because the shapes and sizes differ. Same upload rules (transparent PNG/WebP) | Done |
 | 9 | `hero_image` | Optional home hero image; empty = CSS gradient placeholder | Done |

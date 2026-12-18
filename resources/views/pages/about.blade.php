@@ -18,7 +18,7 @@
                     @if ($aboutText)
                         <p>{!! nl2br(e($aboutText)) !!}</p>
                     @else
-                        <p>DIS Signature began with a simple idea: great hair and beauty care should feel personal. We take time to listen, give honest advice and create a look that suits you and your lifestyle.</p>
+                        <p>DS Signature began with a simple idea: great hair and beauty care should feel personal. We take time to listen, give honest advice and create a look that suits you and your lifestyle.</p>
                         <p>Whether you need a quick trim or a full pamper day, you will be welcomed warmly and leave feeling your best.</p>
                     @endif
                     <ul class="feature-list list-unstyled">

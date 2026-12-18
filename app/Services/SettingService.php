@@ -10,7 +10,7 @@ class SettingService
     // setting() all read this one list, so the names never drift apart.
     public const DEFAULTS = [
         // Business details
-        'salon_name' => 'DIS Signature Hair & Beauty Salon',
+        'salon_name' => 'DS Signature Hair & Beauty Salon',
         'tagline' => 'Look Good, Feel Beautiful',
         'salon_email' => '',
         'salon_phone' => '+64 210 647 348',

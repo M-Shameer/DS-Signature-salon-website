@@ -1,4 +1,4 @@
-# Customer Side Guide – DIS Signature Hair & Beauty Salon
+# Customer Side Guide – DS Signature Hair & Beauty Salon
 
 This guide explains the **customer (public) side** of the salon website: what every file does, how a request travels, what each phase built, how the site is kept secure, and likely viva questions.
 
@@ -47,7 +47,7 @@ Only customer-side files are listed. Admin-side files belong to my partner (see 
 | Path | What it does | Why it exists |
 |---|---|---|
 | `resources/views/layouts/app.blade.php` | Master layout: `<head>` (title, meta description, CSRF meta tag, icons, fonts, CSS), skip link, navbar, `<main>`, footer, JS | Every page shares one layout, so the header/footer are written once |
-| `resources/views/components/site/navbar.blade.php` | Header: logo, menu links, pink "Book Appointment" button, mobile hamburger menu | Same navbar on every page |
+| `resources/views/components/site/navbar.blade.php` | Header: logo (text from `config('salon.name')`), menu links, small "My Booking" pill + pink "Book Appointment" button, mobile hamburger menu ("My Booking" is a normal link there) | Same navbar on every page |
 | `resources/views/components/site/nav-link.blade.php` | One menu link; adds `active` class + `aria-current="page"` on the current page | Avoids repeating the same "is this page active?" code 8 times |
 | `resources/views/components/site/logo.blade.php` | Round badge image + two-line text logo | Logo in one place; in C3 the image comes from `setting('logo_badge')` |
 | `resources/views/components/site/footer.blade.php` | Dark footer: full logo, contact, opening hours, quick links, social links | Same footer on every page. Details come from `config/salon.php`; an empty value hides its line or icon |
@@ -296,7 +296,7 @@ Something fails (unknown URL, `abort(404)`, bad CSRF token, an exception) → La
 | Problem found | Fix | File |
 |---|---|---|
 | Offers and Team pages jumped from `<h1>` to `<h3>` (card titles) | Added a hidden `<h2>` ("Offers you can use now", "Our stylists") | `pages/offers`, `pages/team` |
-| Navbar logo image said "DIS Signature logo" and then the text said it again | Image `alt=""` (the text next to it already names the link) | `components/site/logo` |
+| Navbar logo image said "DS Signature logo" and then the text said it again | Image `alt=""` (the text next to it already names the link) | `components/site/logo` |
 | Input borders were too light (soft blush, about 1.3:1), so empty fields were hard to see | New `--field-border: #8C7A74` (more than 3:1 on white) | `style.css` |
 | Bootstrap removes the outline from the menu button, accordion, close button and form fields | Our 3px pink outline is added to those classes with `:focus-visible` | `style.css` |
 | Mobile menu could not be closed with the keyboard | Esc closes it and puts focus back on the menu button | `app.js` |
@@ -483,7 +483,7 @@ Browser `POST /contact` → middleware (CSRF check, `throttle`) → `routes/web.
 
 **What was built**
 - The client's official neon logo replaces the old logo everywhere: navbar badge (`logo-badge.png`), footer (`logo-official.webp`), favicon and Apple touch icon. The old footer logo file (dark background, 640×523) is deleted and no file refers to it.
-- Footer `<img>`: `width="220" height="150"` (800×545 scaled down) and CSS `aspect-ratio: 800 / 545`, so no layout shift. Alt text: "DIS Signature Hair & Beauty Salon logo".
+- Footer `<img>`: `width="220" height="150"` (800×545 scaled down) and CSS `aspect-ratio: 800 / 545`, so no layout shift. Alt text: "DS Signature Hair & Beauty Salon logo".
 - Share tags: `og:image` and `twitter:image` → `og-image.jpg` with `og:image:width` 1200, `og:image:height` 630 and `og:image:type`; `twitter:card` is now `summary_large_image` (big picture instead of a small square).
 - `HairSalon` JSON-LD: `logo` = `logo-official.webp`, `image` = `og-image.jpg` (`SalonSchema.php`).
 - About page: new dark band (`.section-dark`) between "Our story" and "Our values", eyebrow "Our salon sign", logo up to 560px wide (`.brand-sign`). It is dark in **both** themes because `--band-dark` is near-black in light and dark mode, and the neon logo needs a dark background. On phones it is 100% wide.
@@ -556,6 +556,13 @@ Browser `POST /contact` → middleware (CSRF check, `throttle`) → `routes/web.
 `POST /book` → CSRF + `throttle:5,1,booking` → `StoreBookingRequest` (fails → form + errors) → `BookingController@store` → `BookingService::create()` (`DB::transaction` → lock staff/offers → `SlotService` → `PricingService` → `Customer::firstOrCreate` by `+64…` phone → blocked? → `Booking::create` → `increment('used_count')`) → session `booking_id` → redirect `booking.confirmed` → `booking/confirmed.blade.php`.
 
 **Tests** (`BookingFlowTest`, `ManageBookingTest`, now on the database with the opening hours seeded): double booking (same time, chosen stylist, overlap), tampered price/offer/status ignored, blocked customer refused (other phone format too), online booking appears in Admin → Appointments, inactive service not bookable, slots JSON has only times, lookup from another device, admin cancel shows on Manage booking.
+
+### Polish – "DS Signature" name + "My Booking" pill (done, branch `feature/ds-name-nav`)
+
+- Salon name is now **"DS Signature Hair & Beauty Salon"** everywhere (`config/salon.php`, `SettingService::DEFAULTS`, views, tests, docs).
+- The navbar text logo is no longer hardcoded: `App\View\Components\Site\Logo` reads `config('salon.name')` and splits it after the first two words ("DS Signature" big, "Hair & Beauty Salon" small). A name changed in Admin → Settings shows in the logo too.
+- Navbar: the "Manage My Booking" menu link is gone. From 1200px a small outline pill **"My Booking"** sits next to "Book Appointment" (`white-space: nowrap`); below 1200px the opened menu has a normal "My Booking" link (`d-xl-none`). Between 1200 and 1399px the logo, link padding and button padding are a little smaller, so everything stays on **one line** at 1200px.
+- Note: a database that already saved the old name in `settings.salon_name` keeps it until it is changed in Admin → Settings (the seeder never overwrites saved values).
 
 ---
 
@@ -641,7 +648,7 @@ Full rules: `CLAUDE.md`, Section 11.
 `.brand-sign` (big official logo on the About page, max 560px, `aspect-ratio: 800 / 545`), `.section-dark .section-title-text` (intro text in soft blush, because the normal grey-brown is too dark on black).
 
 ### Logo rules
-- The official logo is **neon on a transparent background**: use it only on dark areas (footer, `.section-dark`). On the light page background the white "DIS" letters would disappear.
+- The official logo is **neon on a transparent background**: use it only on dark areas (footer, `.section-dark`). On the light page background the white "DS" letters would disappear.
 - On light areas (navbar) use the round badge, which has its own black circle.
 
 ---
