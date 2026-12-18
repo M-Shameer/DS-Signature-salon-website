@@ -5,6 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    {{-- Sets light/dark before the page is drawn (no flash). No defer on purpose. --}}
+    <script src="{{ asset('js/theme.js') }}"></script>
+
     <title>@yield('title', 'Dashboard') | Salon Admin</title>
 
     <link rel="stylesheet" href="{{ asset('vendor/bootstrap/css/bootstrap.min.css') }}">
@@ -101,9 +104,17 @@
                     <h5 class="mb-0">@yield('page-heading', 'Dashboard')</h5>
                 </div>
 
-                <div class="admin-user">
-                    <i class="bi bi-person-circle"></i>
-                    <span>{{ auth()->user()->name }}</span>
+                <div class="admin-topbar-tools">
+                    <button type="button" class="theme-toggle" id="themeToggle"
+                            aria-label="Dark mode" aria-pressed="false" hidden>
+                        <i class="bi bi-moon-stars theme-icon-moon" aria-hidden="true"></i>
+                        <i class="bi bi-sun theme-icon-sun" aria-hidden="true"></i>
+                    </button>
+
+                    <div class="admin-user">
+                        <i class="bi bi-person-circle"></i>
+                        <span>{{ auth()->user()->name }}</span>
+                    </div>
                 </div>
 
             </header>
