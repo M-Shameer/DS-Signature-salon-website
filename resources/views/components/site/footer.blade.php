@@ -55,6 +55,7 @@
                 <ul class="list-unstyled footer-list">
                     <li><a href="{{ route('booking.create') }}">Book an Appointment</a></li>
                     <li><a href="{{ route('booking.manage') }}">Manage My Booking</a></li>
+                    <li><a href="{{ route('review.create') }}">Leave a Review</a></li>
                     <li><a href="{{ route('faq') }}">FAQ</a></li>
                     <li><a href="{{ route('policies') }}">Booking &amp; Privacy Policies</a></li>
                 </ul>
