@@ -7,6 +7,8 @@ use Tests\TestCase;
 
 class AccessibilityTest extends TestCase
 {
+    use SeedsSiteData;
+
     public static function pages(): array
     {
         return PagesTest::publicPages();

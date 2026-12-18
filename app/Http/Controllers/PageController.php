@@ -2,32 +2,37 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
+use App\Models\Faq;
+use App\Models\GalleryImage;
+use App\Models\Staff;
+use App\Models\Testimonial;
 use App\Support\Site\SalonLinks;
 use App\Support\Site\SitePhotos;
 use Illuminate\View\View;
 
 class PageController extends Controller
 {
-    use DummyData;
-
-    // Show the "Our Team" page.
+    // Show the "Our Team" page with the active stylists.
     public function team(): View
     {
-        return view('pages.team', ['team' => $this->staff()]);
+        return view('pages.team', ['team' => Staff::active()->orderBy('sort_order')->get()]);
     }
 
-    // Show the gallery page. Picture 1 uses gallery-1.jpg, picture 2 gallery-2.jpg, and so on.
+    // Show the gallery page: 12 active pictures per page, uploaded in the admin panel.
     public function gallery(): View
     {
-        $images = $this->galleryImages();
+        $images = GalleryImage::active()->orderBy('sort_order')->paginate(12);
 
         foreach ($images as $index => $image) {
-            // null = no file yet, the tile shows its gradient placeholder.
-            $image->photo = SitePhotos::find('gallery-'.($index + 1));
+            // {url, width, height}, or null when the file is missing (the tile shows a gradient).
+            $image->photo = SitePhotos::fromStorage($image->image);
+            // One of the 4 gradient colours for the placeholder tile.
+            $image->tone = $index % 4 + 1;
         }
 
         return view('pages.gallery', [
-            'categories' => $this->categories(),
+            'categories' => Category::active()->orderBy('sort_order')->get(),
             'images' => $images,
         ]);
     }
@@ -36,15 +41,16 @@ class PageController extends Controller
     public function about(): View
     {
         return view('pages.about', [
-            'testimonials' => $this->testimonials(),
-            'aboutImage' => SitePhotos::find('about'), // C3: setting('about_image')
+            'testimonials' => Testimonial::approved()->orderBy('sort_order')->get(),
+            'aboutImage' => SitePhotos::fromSetting('about_image', 'about'),
+            'logoUrl' => SitePhotos::logoUrl(),
         ]);
     }
 
-    // Show the frequently asked questions page.
+    // Show the frequently asked questions page (active questions only).
     public function faq(): View
     {
-        return view('pages.faq', ['faqs' => $this->faqs()]);
+        return view('pages.faq', ['faqs' => Faq::active()->orderBy('sort_order')->get()]);
     }
 
     // Show the contact page.

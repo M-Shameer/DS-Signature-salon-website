@@ -32,7 +32,7 @@
         <div class="container text-center">
             <x-site.section-title eyebrow="Our salon sign" title="Look for the neon at our door"
                                   text="Our signature neon logo greets every client who walks in." />
-            <img src="{{ asset('images/site/logo-official.webp') }}"
+            <img src="{{ $logoUrl }}"
                  alt="{{ config('salon.name') }} neon logo with scissors and flowing golden hair"
                  class="brand-sign" width="800" height="545" loading="lazy">
         </div>

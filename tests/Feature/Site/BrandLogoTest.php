@@ -7,6 +7,8 @@ use Tests\TestCase;
 
 class BrandLogoTest extends TestCase
 {
+    use SeedsSiteData;
+
     public static function publicPages(): array
     {
         $urls = [

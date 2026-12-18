@@ -7,6 +7,8 @@ use Tests\TestCase;
 /** Light/dark mode: the toggle button and the early theme.js script. */
 class DarkModeTest extends TestCase
 {
+    use SeedsSiteData;
+
     // The navbar has an accessible sun/moon toggle (hidden until app.js wires it).
     public function test_toggle_button_is_rendered(): void
     {

@@ -9,6 +9,8 @@ use Tests\TestCase;
 
 class ErrorPagesTest extends TestCase
 {
+    use SeedsSiteData;
+
     public static function errorCodes(): array
     {
         return [

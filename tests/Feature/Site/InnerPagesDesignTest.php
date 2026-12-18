@@ -2,11 +2,14 @@
 
 namespace Tests\Feature\Site;
 
+use App\Models\Staff;
 use Tests\TestCase;
 
 /** Premium cards on the inner pages: "Popular" badge, package ribbon, price row. */
 class InnerPagesDesignTest extends TestCase
 {
+    use SeedsSiteData;
+
     // Only featured services get the "Popular" badge (dummy data: 4 featured services).
     public function test_popular_badge_only_on_featured_services(): void
     {
@@ -27,8 +30,8 @@ class InnerPagesDesignTest extends TestCase
     // The stylist placeholder keeps the arch shape and is hidden from screen readers.
     public function test_team_card_photo_placeholder(): void
     {
-        // A folder with no photos, so the demo photo of Aroha is not found.
-        config(['salon.photos_folder' => 'images/site/photos-none']);
+        // No photo uploaded for Aroha in the admin panel.
+        Staff::where('slug', 'aroha')->update(['photo' => null]);
 
         $this->get('/team')
             ->assertSee('<div class="staff-photo staff-photo-placeholder" aria-hidden="true">', false)

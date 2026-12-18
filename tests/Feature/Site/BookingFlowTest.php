@@ -13,6 +13,8 @@ use Tests\TestCase;
  */
 class BookingFlowTest extends TestCase
 {
+    use SeedsSiteData;
+
     protected function setUp(): void
     {
         parent::setUp();

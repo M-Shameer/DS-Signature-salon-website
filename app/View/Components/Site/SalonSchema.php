@@ -3,6 +3,7 @@
 namespace App\View\Components\Site;
 
 use App\Support\Site\SalonLinks;
+use App\Support\Site\SitePhotos;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 
@@ -38,7 +39,7 @@ class SalonSchema extends Component
             'slogan' => config('salon.tagline'),
             'url' => route('home'),
             // logo = the official logo; image = the 1200×630 share picture.
-            'logo' => asset('images/site/logo-official.webp'),
+            'logo' => SitePhotos::logoUrl(),
             'image' => asset('images/site/og-image.jpg'),
             'telephone' => config('salon.phone_link'),
             'email' => config('salon.email'),

@@ -5,7 +5,7 @@
         <div class="row g-4">
             <div class="col-12 col-md-6 col-xl-3">
                 {{-- Official neon logo (transparent background, real file size 800×545) --}}
-                <img src="{{ asset('images/site/logo-official.webp') }}"
+                <img src="{{ $logoUrl }}"
                      alt="{{ config('salon.name') }} logo"
                      class="footer-logo" width="220" height="150" loading="lazy">
                 <x-site.social-links />
