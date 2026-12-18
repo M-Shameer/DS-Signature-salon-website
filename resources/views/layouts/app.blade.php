@@ -69,6 +69,9 @@
     {{-- Phones only: sticky "Book Now" bar (hidden on the booking form by its component class) --}}
     <x-site.mobile-book-bar />
 
+    {{-- md+ screens only: floating WhatsApp button (not rendered without a valid whatsapp_url) --}}
+    <x-site.whatsapp-float />
+
     <script src="{{ asset('vendor/bootstrap/js/bootstrap.bundle.min.js') }}" defer></script>
     <script src="{{ asset('js/app.js') }}" defer></script>
     {{-- Page-specific script files --}}

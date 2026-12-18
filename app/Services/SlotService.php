@@ -256,7 +256,8 @@ class SlotService
     }
 
     // Dates the booking calendar may offer: from today up to max_days_ahead,
-    // skipping closed weekdays and closed dates. Returns "Y-m-d" strings.
+    // skipping closed weekdays, closed dates and days nobody works (no active staff scheduled or all on leave).
+    // Returns "Y-m-d" strings.
     public function getBookableDates(): array
     {
         $today = Carbon::now('Pacific/Auckland')->startOfDay();
@@ -270,11 +271,36 @@ class SlotService
             ->map(fn ($date) => Carbon::parse($date)->toDateString())
             ->all();
 
+        // A day also needs at least one active staff member who works that weekday and is not on leave.
+        $activeStaffIds = Staff::active()->pluck('id')->all();
+
+        $workingStaffByDay = StaffSchedule::where('is_working', true)
+            ->whereIn('staff_id', $activeStaffIds)
+            ->get(['staff_id', 'day_of_week'])
+            ->groupBy('day_of_week')
+            ->map(fn ($rows) => $rows->pluck('staff_id')->unique()->all());
+
+        $leaveStaffByDate = StaffLeave::whereBetween('date', [$today->toDateString(), $today->copy()->addDays($maxDays)->toDateString()])
+            ->get(['staff_id', 'date'])
+            ->groupBy(fn ($leave) => $leave->date->toDateString())
+            ->map(fn ($rows) => $rows->pluck('staff_id')->unique()->all());
+
         $dates = [];
         for ($day = 0; $day <= $maxDays; $day++) {
             $date = $today->copy()->addDays($day);
-            if (in_array($date->dayOfWeek, $openDays) && ! in_array($date->toDateString(), $closedDates, true)) {
-                $dates[] = $date->toDateString();
+            $dateString = $date->toDateString();
+
+            if (! in_array($date->dayOfWeek, $openDays) || in_array($dateString, $closedDates, true)) {
+                continue;
+            }
+
+            $available = array_diff(
+                $workingStaffByDay->get($date->dayOfWeek, []),
+                $leaveStaffByDate->get($dateString, [])
+            );
+
+            if ($available !== []) {
+                $dates[] = $dateString;
             }
         }
 
