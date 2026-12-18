@@ -14,8 +14,13 @@
                 </div>
                 <div class="col-lg-6">
                     <x-site.section-title eyebrow="Our story" title="A salon where you feel at home" align="left" />
-                    <p>DIS Signature began with a simple idea: great hair and beauty care should feel personal. We take time to listen, give honest advice and create a look that suits you and your lifestyle.</p>
-                    <p>Whether you need a quick trim or a full pamper day, you will be welcomed warmly and leave feeling your best.</p>
+                    {{-- About text from Admin → Settings (escaped by e(), then nl2br adds line breaks), otherwise the built-in story --}}
+                    @if ($aboutText)
+                        <p>{!! nl2br(e($aboutText)) !!}</p>
+                    @else
+                        <p>DIS Signature began with a simple idea: great hair and beauty care should feel personal. We take time to listen, give honest advice and create a look that suits you and your lifestyle.</p>
+                        <p>Whether you need a quick trim or a full pamper day, you will be welcomed warmly and leave feeling your best.</p>
+                    @endif
                     <ul class="feature-list list-unstyled">
                         <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Professional stylists</li>
                         <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Premium products</li>
