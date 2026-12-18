@@ -20,11 +20,11 @@
         <aside class="admin-sidebar">
 
             <div class="sidebar-brand">
-                <i class="bi bi-scissors"></i>
+                <img src="{{ asset('images/site/logo-badge.png') }}" alt="Salon logo" class="sidebar-logo" width="44" height="44">
                 <span>Salon Admin</span>
             </div>
 
-            <nav class="sidebar-nav">
+            <nav class="sidebar-nav" aria-label="Admin menu">
 
                 <a href="{{ route('admin.dashboard') }}"
                    class="sidebar-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">

@@ -27,9 +27,9 @@
 
                 <div class="text-center mb-4">
 
-                    <i class="bi bi-scissors fs-1"></i>
+                    <img src="{{ asset('images/site/logo-badge.png') }}" alt="Salon logo" class="admin-login-logo" width="96" height="96">
 
-                    <h2 class="fw-bold mt-3">
+                    <h2 class="fw-bold mt-2">
                         Salon Admin
                     </h2>
 
@@ -95,7 +95,7 @@
                     </div>
 
                     <button type="submit"
-                            class="btn btn-dark w-100 py-2">
+                            class="btn btn-primary w-100 py-2">
 
                         <i class="bi bi-box-arrow-in-right me-2"></i>
                         Sign In
