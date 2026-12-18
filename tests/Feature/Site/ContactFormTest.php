@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Site;
 
+use App\Models\User;
 use Tests\TestCase;
 
 class ContactFormTest extends TestCase
@@ -33,6 +34,43 @@ class ContactFormTest extends TestCase
         $this->get('/contact')
             ->assertSee('your message has been sent')
             ->assertDontSee('value="Emma Wilson"', false);
+    }
+
+    // A good message is saved in the database (without the honeypot) and shows in the admin list.
+    public function test_valid_message_is_saved_and_shown_to_admin(): void
+    {
+        $this->post('/contact', $this->validMessage())->assertSessionHasNoErrors();
+
+        $this->assertDatabaseCount('contact_messages', 1);
+        $this->assertDatabaseHas('contact_messages', [
+            'name' => 'Emma Wilson',
+            'email' => 'emma@example.co.nz',
+            'phone' => '021 123 4567',
+            'subject' => 'Bridal booking',
+            'message' => 'Hi, do you have time for a bridal trial in March?',
+            'is_read' => false,
+        ]);
+
+        $admin = User::create([
+            'name' => 'Test Admin',
+            'email' => 'test-admin@example.test',
+            'password' => 'local-test-only-password',
+            'role' => 'admin',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($admin)->get('/admin/contact-messages')
+            ->assertOk()
+            ->assertSee('Emma Wilson')
+            ->assertSee('Bridal booking');
+    }
+
+    // A refused message (honeypot filled) is not saved.
+    public function test_rejected_message_is_not_saved(): void
+    {
+        $this->post('/contact', $this->validMessage(['website' => 'http://spam.example']));
+
+        $this->assertDatabaseCount('contact_messages', 0);
     }
 
     // Wrong fields come back with error messages and the visitor's input.
