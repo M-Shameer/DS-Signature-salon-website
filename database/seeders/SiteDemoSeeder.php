@@ -202,7 +202,7 @@ class SiteDemoSeeder extends Seeder
         $rows = [
             ['How do I book an appointment?', 'Press "Book Appointment", choose a service or package, a stylist, a date and a time, then enter your details.'],
             ['Can I choose my stylist?', 'Yes. You can pick a stylist who does your service, or choose "Any stylist".'],
-            ['How do I cancel my booking?', 'Go to "Manage My Booking" and enter your booking reference and phone number. Please give at least 24 hours notice.'],
+            ['How do I cancel my booking?', 'Go to "My Booking" (top menu) and enter your booking reference and phone number. Please give at least 24 hours notice.'],
             ['What if I am running late?', 'Please phone us. We will try to fit you in, but we may need to shorten or move your appointment.'],
             ['How do I pay?', 'You pay at the salon after your appointment. No payment is taken online.'],
             ['Are your prices GST inclusive?', 'Yes. All prices are in New Zealand dollars and include GST.'],

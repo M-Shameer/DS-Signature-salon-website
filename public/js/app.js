@@ -1,4 +1,4 @@
-// DIS Signature – small site-wide JavaScript (no inline scripts, CSP friendly).
+// DS Signature – small site-wide JavaScript (no inline scripts, CSP friendly).
 
 document.addEventListener('DOMContentLoaded', function () {
     setupThemeToggle();

@@ -12,7 +12,7 @@
 $whatsappUrl = 'https://wa.me/64210647348';
 
 return [
-    'name' => 'DIS Signature Hair & Beauty Salon',
+    'name' => 'DS Signature Hair & Beauty Salon',
     'tagline' => 'Look Good, Feel Beautiful',
 
     // "phone" is what people read; "phone_link" is what the phone dials (no spaces).
