@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Mail\BookingCancelled;
+use App\Mail\BookingReceived;
 use App\Mail\NewBookingAdmin;
 use App\Models\Booking;
 use Illuminate\Support\Facades\Log;
@@ -29,6 +30,23 @@ class BookingMailer
             Mail::to($to)->send(new NewBookingAdmin($booking));
         } catch (Throwable $e) {
             Log::error('New booking email failed for '.$booking->reference.': '.$e->getMessage());
+        }
+    }
+
+    // Tell the customer we received their booking (only if they gave an email).
+    public function received(Booking $booking): void
+    {
+        $booking->load(['customer', 'service', 'package', 'staff']);
+        $to = $booking->customer?->email;
+
+        if (! $to) {
+            return;
+        }
+
+        try {
+            Mail::to($to)->send(new BookingReceived($booking));
+        } catch (Throwable $e) {
+            Log::error('Booking received email failed for '.$booking->reference.': '.$e->getMessage());
         }
     }
 

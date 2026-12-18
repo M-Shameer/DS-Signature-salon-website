@@ -2,8 +2,8 @@
 
 namespace App\Console\Commands;
 
+use App\Support\ImageOptimizer;
 use App\Support\Site\SitePhotos;
-use GdImage;
 use Illuminate\Console\Command;
 
 /**
@@ -19,13 +19,10 @@ class OptimizePhotos extends Command
 
     protected $description = 'Make small WebP copies of the site photos (hero max 1600px, others 1000px)';
 
-    // WebP quality 0–100: 80 looks the same to the eye and is much smaller.
-    private const QUALITY = 80;
-
     // Find the photos, then convert each one that is new or changed.
     public function handle(): int
     {
-        if (! function_exists('imagewebp')) {
+        if (! ImageOptimizer::available()) {
             $this->error('PHP GD with WebP support is not available. Turn on "extension=gd" in php.ini.');
 
             return self::FAILURE;
@@ -67,45 +64,20 @@ class OptimizePhotos extends Command
         return $name === 'hero' ? 1600 : 1000;
     }
 
-    // Load one photo, make it smaller if it is too wide, save it as WebP.
+    // Make one photo smaller if it is too wide and save it as WebP (the work is done by ImageOptimizer).
     private function convert(string $source, string $target, int $maxWidth): void
     {
-        $image = $this->load($source);
+        $width = ImageOptimizer::convertFile($source, $target, $maxWidth);
 
-        if ($image === null) {
+        if ($width === null) {
             $this->warn('Could not read '.basename($source).', skipped.');
 
             return;
         }
 
-        // Keep the shape: scale only the width, the height follows (-1).
-        if (imagesx($image) > $maxWidth) {
-            $image = imagescale($image, $maxWidth, -1, IMG_BICUBIC);
-        }
-
-        imagewebp($image, $target, self::QUALITY);
-
         $before = round(filesize($source) / 1024);
         $after = round(filesize($target) / 1024);
-        $this->info(basename($source)." → {$this->relative($target)} ({$before} KB → {$after} KB, ".imagesx($image).' px wide)');
-    }
-
-    // GD has one "open" function per file type.
-    private function load(string $source): ?GdImage
-    {
-        $type = strtolower(pathinfo($source, PATHINFO_EXTENSION));
-        $image = $type === 'png' ? @imagecreatefrompng($source) : @imagecreatefromjpeg($source);
-
-        if ($image === false) {
-            return null;
-        }
-
-        // PNG may be see-through: keep that in the WebP.
-        imagepalettetotruecolor($image);
-        imagealphablending($image, false);
-        imagesavealpha($image, true);
-
-        return $image;
+        $this->info(basename($source)." → {$this->relative($target)} ({$before} KB → {$after} KB, {$width} px wide)");
     }
 
     // "images/site/photos/hero.webp" instead of the full disk path.
