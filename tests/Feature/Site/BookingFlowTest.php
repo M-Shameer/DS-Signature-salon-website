@@ -2,14 +2,22 @@
 
 namespace Tests\Feature\Site;
 
+use App\Models\Booking;
+use App\Models\Customer;
+use App\Models\Offer;
+use App\Models\Service;
+use App\Models\User;
+use Database\Seeders\BusinessHourSeeder;
 use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 /**
- * Online booking with the demo services (no database yet).
+ * Online booking with the real database (SlotService, PricingService, BookingService).
  * Every test starts on Monday 07/12/2026 at 8:00 am New Zealand time.
- * Dummy data: service 1 = Women's Cut & Blow Dry ($85, 60 min), service 2 = Men's Cut ($40, 30 min),
- * service 6 = Balayage ($220, 180 min), service 7 = Signature Facial ($120), package 2 = Colour Refresh ($220).
+ * Demo catalogue: service 1 = Women's Cut & Blow Dry ($85, 60 min), service 2 = Men's Cut ($40, 30 min),
+ * service 6 = Balayage ($220, 180 min), service 7 = Signature Facial ($120), service 10 = Bridal Makeup,
+ * package 1 = Bridal Glow (3 hr 30 min), package 2 = Colour Refresh ($220). One stylist: Aroha.
+ * Opening hours: Mon–Fri 9:00 am – 5:30 pm, Sat 9:00 am – 4:00 pm, Sunday closed.
  */
 class BookingFlowTest extends TestCase
 {
@@ -18,6 +26,9 @@ class BookingFlowTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        // SeedsSiteData removes the opening hours; the free times need them.
+        $this->seed(BusinessHourSeeder::class);
 
         $this->travelTo(Carbon::create(2026, 12, 7, 8, 0, 0, 'Pacific/Auckland'));
     }
@@ -40,12 +51,6 @@ class BookingFlowTest extends TestCase
         ], $changes);
     }
 
-    // The bookings saved in this test's session.
-    private function savedBookings(): array
-    {
-        return array_values(session('demo_bookings', []));
-    }
-
     // ---------- The form ----------
 
     public function test_form_posts_to_the_real_route(): void
@@ -66,6 +71,16 @@ class BookingFlowTest extends TestCase
         $this->get('/book')
             ->assertSee('id="promo-message" class="form-text" role="status" aria-live="polite"', false)
             ->assertSee('<p class="mb-1 js-discount-row" hidden>Discount: <strong data-summary="discount"></strong></p>', false);
+    }
+
+    // Admin switches a service off: it is no longer on the form and cannot be booked.
+    public function test_inactive_service_cannot_be_booked(): void
+    {
+        Service::whereKey(6)->update(['is_active' => false]);
+
+        $this->get('/book')->assertDontSee('value="service:6"', false);
+        $this->post('/book', $this->validBooking(['item' => 'service:6']))->assertSessionHasErrors('service_id');
+        $this->assertSame(0, Booking::count());
     }
 
     // ---------- Free times (GET /book/slots) ----------
@@ -115,16 +130,17 @@ class BookingFlowTest extends TestCase
     {
         $this->getJson('/book/slots?date=2026-12-13&service_id=1')->assertExactJson(['slots' => []]); // Sunday
         $this->getJson('/book/slots?date=2026-12-06&service_id=1')->assertExactJson(['slots' => []]); // yesterday
-        $this->getJson('/book/slots?date=2027-02-01&service_id=1')->assertExactJson(['slots' => []]); // > 21 days
+        $this->getJson('/book/slots?date=2027-03-01&service_id=1')->assertExactJson(['slots' => []]); // > 60 days
     }
 
-    public function test_times_that_have_passed_today_are_not_offered(): void
+    // Times that have passed, and times inside the 2-hour minimum notice, are not offered.
+    public function test_times_too_soon_today_are_not_offered(): void
     {
         $this->travelTo(Carbon::create(2026, 12, 7, 10, 10, 0, 'Pacific/Auckland'));
 
         $slots = $this->getJson('/book/slots?date=2026-12-07&service_id=2')->json('slots');
 
-        $this->assertSame('10:30', $slots[0]);
+        $this->assertSame('12:30', $slots[0]);
     }
 
     public function test_slots_route_validates_its_input(): void
@@ -135,27 +151,36 @@ class BookingFlowTest extends TestCase
         $this->getJson('/book/slots?date=2026-12-08&service_id=1&package_id=2')->assertStatus(422); // both
     }
 
+    // The JSON has only the times: no staff ids, no end times, no bookings.
+    public function test_slots_json_has_only_times(): void
+    {
+        $this->getJson('/book/slots?date=2026-12-08&service_id=1')
+            ->assertJsonPath('slots.0', '09:00')
+            ->assertJsonMissingPath('slots.0.start_time');
+    }
+
     // ---------- Price (GET /book/price) ----------
 
     public function test_price_with_percent_and_fixed_codes(): void
     {
         $this->getJson('/book/price?service_id=1&code=welcome20')
-            ->assertExactJson(['original' => 85, 'discount' => 17, 'final' => 68, 'code_applied' => true, 'message' => 'Promo code applied.']);
+            ->assertJson(['original' => 85, 'discount' => 17, 'final' => 68, 'code_applied' => true, 'message' => 'Promo code applied.']);
 
         $this->getJson('/book/price?service_id=7&code=GLOW20')
             ->assertJson(['original' => 120, 'discount' => 20, 'final' => 100, 'code_applied' => true]);
-
-        $this->getJson('/book/price?package_id=2&code=WELCOME20')
-            ->assertJson(['original' => 220, 'discount' => 44, 'final' => 176]);
     }
 
-    public function test_expired_unknown_or_wrong_item_code_gives_no_discount(): void
+    // Both demo codes are for services only, so a package gets no discount.
+    public function test_unknown_or_wrong_item_code_gives_no_discount(): void
     {
-        foreach (['SPRING10', 'NOPE', 'GLOW20'] as $code) {
+        foreach (['NOPE', 'GLOW20'] as $code) {
             $this->getJson('/book/price?service_id=1&code='.$code)
                 ->assertJson(['original' => 85, 'discount' => 0, 'final' => 85, 'code_applied' => false])
                 ->assertJsonPath('message', 'This promo code is not valid for your choice, or it has expired.');
         }
+
+        $this->getJson('/book/price?package_id=2&code=WELCOME20')
+            ->assertJson(['original' => 220, 'discount' => 0, 'final' => 220, 'code_applied' => false]);
     }
 
     public function test_price_route_returns_only_what_the_page_needs(): void
@@ -164,6 +189,7 @@ class BookingFlowTest extends TestCase
 
         $this->assertSame(['original', 'discount', 'final', 'code_applied', 'message'], array_keys($json));
         $this->getJson('/book/price?service_id=1&code=<script>')->assertStatus(422);
+        $this->getJson('/book/price?service_id=99')->assertStatus(422); // unknown service
     }
 
     // ---------- Saving (POST /book) ----------
@@ -172,18 +198,20 @@ class BookingFlowTest extends TestCase
     {
         $response = $this->post('/book', $this->validBooking());
 
-        $booking = $this->savedBookings()[0];
-        $response->assertRedirect(route('booking.confirmed', $booking['reference']));
-        $this->assertMatchesRegularExpression('/^DS-[A-HJ-NP-Z2-9]{6}$/', $booking['reference']);
-        $this->assertSame('pending', $booking['status']);
-        $this->assertSame('10:00', $booking['start_time']);
-        $this->assertSame('11:00', $booking['end_time']);
-        $this->assertSame('0211234567', $booking['phone']);
+        $booking = Booking::with('customer')->sole();
+        $response->assertRedirect(route('booking.confirmed', $booking->reference));
+        $this->assertMatchesRegularExpression('/^DS-[A-Z0-9]{12}$/', $booking->reference);
+        $this->assertSame('pending', $booking->status->value);
+        $this->assertSame('online', $booking->source->value);
+        $this->assertSame('10:00:00', $booking->start_time);
+        $this->assertSame('11:00:00', $booking->end_time);
+        $this->assertSame('+64211234567', $booking->customer->phone);
 
-        $this->get(route('booking.confirmed', $booking['reference']))
+        $this->get(route('booking.confirmed', $booking->reference))
             ->assertOk()
-            ->assertSee($booking['reference'])
+            ->assertSee($booking->reference)
             ->assertSee('Women&#039;s Cut &amp; Blow Dry', false)
+            ->assertSee('Aroha')
             ->assertSee('Tue 08/12/2026')
             ->assertSee('10:00 am')
             ->assertSee('$85.00')
@@ -193,59 +221,97 @@ class BookingFlowTest extends TestCase
     }
 
     // Price fields sent by the browser are not in the rules, so they never reach the booking.
-    public function test_price_sent_by_the_browser_is_ignored(): void
+    public function test_tampered_price_from_the_browser_is_ignored(): void
     {
         $this->post('/book', $this->validBooking([
             'price' => '1.00',
             'original_price' => '1.00',
             'discount_amount' => '85.00',
             'final_price' => '0.00',
+            'offer_id' => '1',
             'status' => 'confirmed',
         ]))->assertRedirect();
 
-        $booking = $this->savedBookings()[0];
-        $this->assertEquals(85, $booking['original_price']);
-        $this->assertEquals(0, $booking['discount_amount']);
-        $this->assertEquals(85, $booking['final_price']);
-        $this->assertSame('pending', $booking['status']);
+        $booking = Booking::sole();
+        $this->assertEquals(85, $booking->original_price);
+        $this->assertEquals(0, $booking->discount_amount);
+        $this->assertEquals(85, $booking->final_price);
+        $this->assertNull($booking->offer_id);
+        $this->assertSame('pending', $booking->status->value);
     }
 
     public function test_promo_code_is_applied_on_the_server(): void
     {
         $this->post('/book', $this->validBooking(['promo_code' => 'WELCOME20']))->assertRedirect();
 
-        $booking = $this->savedBookings()[0];
-        $this->assertEquals(17, $booking['discount_amount']);
-        $this->assertEquals(68, $booking['final_price']);
-        $this->assertSame(1, $booking['offer_id']);
+        $booking = Booking::sole();
+        $this->assertEquals(17, $booking->discount_amount);
+        $this->assertEquals(68, $booking->final_price);
+        $this->assertSame(Offer::where('code', 'WELCOME20')->value('id'), $booking->offer_id);
+        $this->assertSame(1, Offer::where('code', 'WELCOME20')->value('used_count'));
     }
 
-    public function test_expired_promo_code_is_refused(): void
+    public function test_bad_promo_code_is_refused_on_the_form(): void
     {
-        $this->post('/book', $this->validBooking(['promo_code' => 'SPRING10']))
-            ->assertSessionHasErrors('promo_code');
+        $this->post('/book', $this->validBooking(['promo_code' => 'NOPE']))
+            ->assertRedirect(route('booking.create'))
+            ->assertSessionHasErrors(['promo_code' => 'This promo code is not valid for your choice, or it has expired.']);
 
-        $this->assertSame([], $this->savedBookings());
+        $this->assertSame(0, Booking::count());
     }
 
-    // The same time (or an overlapping one) cannot be booked twice.
-    public function test_taken_slot_is_refused(): void
+    // Double booking: the same time (or an overlapping one) cannot be booked twice.
+    public function test_double_booking_is_refused(): void
     {
         $this->post('/book', $this->validBooking())->assertRedirect();
 
-        $this->post('/book', $this->validBooking(['name' => 'Second Person']))
-            ->assertSessionHasErrors(['start_time' => 'Sorry, that time has just been booked. Please choose another time.']);
+        $this->post('/book', $this->validBooking(['name' => 'Second Person', 'phone' => '022 765 4321']))
+            ->assertRedirect(route('booking.create'))
+            ->assertSessionHasErrors(['start_time' => 'This time is no longer available. Choose another time.']);
+
+        // Choosing the stylist by name does not get round it either.
+        $this->post('/book', $this->validBooking(['staff_id' => '1', 'phone' => '022 765 4321']))->assertSessionHasErrors('start_time');
 
         // 9:30–10:30 overlaps the 10:00–11:00 booking.
         $this->post('/book', $this->validBooking(['start_time' => '09:30']))->assertSessionHasErrors('start_time');
 
-        $this->assertCount(1, $this->savedBookings());
+        $this->assertSame(1, Booking::count());
 
         $slots = $this->getJson('/book/slots?date=2026-12-08&service_id=1')->json('slots');
         $this->assertNotContains('10:00', $slots);
         $this->assertNotContains('09:30', $slots);
         $this->assertContains('09:00', $slots);
         $this->assertContains('11:00', $slots);
+    }
+
+    // A customer the salon has blocked cannot book online; the message shows on the form.
+    public function test_blocked_customer_cannot_book(): void
+    {
+        Customer::create(['name' => 'Blocked Person', 'phone' => '+64211234567', 'is_blocked' => true]);
+
+        // Another phone format of the same number is still caught.
+        $this->post('/book', $this->validBooking(['phone' => '+64 21 123 4567']))
+            ->assertRedirect(route('booking.create'))
+            ->assertSessionHasErrors(['phone' => 'Unable to make this booking. Please contact the salon.']);
+
+        $this->assertSame(0, Booking::count());
+    }
+
+    // An online booking shows up in the admin panel's appointments list.
+    public function test_online_booking_appears_in_admin_appointments(): void
+    {
+        $this->post('/book', $this->validBooking())->assertRedirect();
+        $booking = Booking::sole();
+
+        $admin = User::create([
+            'name' => 'Test Admin', 'email' => 'test-admin@example.test',
+            'password' => 'local-test-only-password', 'role' => 'admin', 'is_active' => true,
+        ]);
+
+        $this->actingAs($admin)->get('/admin/appointments')
+            ->assertOk()
+            ->assertSee($booking->reference)
+            ->assertSee('Emma Wilson');
     }
 
     public function test_booking_validation_errors(): void
@@ -270,7 +336,7 @@ class BookingFlowTest extends TestCase
         // A closed day (Sunday) passes the date rules but has no free time.
         $this->post('/book', $this->validBooking(['booking_date' => '2026-12-13']))->assertSessionHasErrors('start_time');
 
-        $this->assertSame([], $this->savedBookings());
+        $this->assertSame(0, Booking::count());
     }
 
     // The form comes back with the visitor's input and the step errors.
@@ -293,7 +359,7 @@ class BookingFlowTest extends TestCase
         $this->post('/book', $this->validBooking(['website' => 'http://spam.example']))
             ->assertSessionHasErrors('website');
 
-        $this->assertSame([], $this->savedBookings());
+        $this->assertSame(0, Booking::count());
     }
 
     public function test_booking_submit_is_rate_limited(): void
@@ -318,10 +384,10 @@ class BookingFlowTest extends TestCase
 
     public function test_confirmation_page_needs_a_booking_from_this_session(): void
     {
-        $this->get('/book/confirmed/DS-ABCDEF')->assertNotFound();
+        $this->get('/book/confirmed/DS-ABCDEFGHJKMN')->assertNotFound();
 
         $this->post('/book', $this->validBooking());
-        $reference = $this->savedBookings()[0]['reference'];
+        $reference = Booking::sole()->reference;
 
         // Another visitor (a new session) cannot open it.
         $this->flushSession();
