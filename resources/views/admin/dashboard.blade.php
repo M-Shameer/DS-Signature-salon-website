@@ -13,80 +13,117 @@
         </p>
     </div>
 
+    {{-- Every summary card is one link to its admin page. "focus-ring" shows a clear outline for keyboard users. --}}
     <div class="row g-3">
 
         <!-- Total Appointments -->
         <div class="col-md-6 col-xl-3">
-            <div class="card dashboard-card">
+            <a href="{{ route('admin.appointments.index') }}" class="card dashboard-card h-100 text-reset text-decoration-none focus-ring" data-card="appointments">
                 <div class="card-body">
-                    <i class="bi bi-calendar-check dashboard-icon"></i>
-
+                    <i class="bi bi-calendar-check dashboard-icon" aria-hidden="true"></i>
                     <h6>Total Appointments</h6>
-
                     <h3>{{ $totalAppointments }}</h3>
                 </div>
-            </div>
+            </a>
         </div>
 
         <!-- Total Customers -->
         <div class="col-md-6 col-xl-3">
-            <div class="card dashboard-card">
+            <a href="{{ route('admin.customers.index') }}" class="card dashboard-card h-100 text-reset text-decoration-none focus-ring" data-card="customers">
                 <div class="card-body">
-                    <i class="bi bi-people dashboard-icon"></i>
-
+                    <i class="bi bi-people dashboard-icon" aria-hidden="true"></i>
                     <h6>Total Customers</h6>
-
                     <h3>{{ $totalCustomers }}</h3>
                 </div>
-            </div>
+            </a>
         </div>
 
         <!-- Total Services -->
         <div class="col-md-6 col-xl-3">
-            <div class="card dashboard-card">
+            <a href="{{ route('admin.services.index') }}" class="card dashboard-card h-100 text-reset text-decoration-none focus-ring" data-card="services">
                 <div class="card-body">
-                    <i class="bi bi-scissors dashboard-icon"></i>
-
+                    <i class="bi bi-scissors dashboard-icon" aria-hidden="true"></i>
                     <h6>Active Services</h6>
-
                     <h3>{{ $totalServices }}</h3>
                 </div>
-            </div>
+            </a>
+        </div>
+
+        <!-- Messages (unread / total) -->
+        <div class="col-md-6 col-xl-3">
+            <a href="{{ route('admin.contact-messages.index') }}" class="card dashboard-card h-100 text-reset text-decoration-none focus-ring" data-card="messages">
+                <div class="card-body">
+                    <i class="bi bi-envelope dashboard-icon" aria-hidden="true"></i>
+                    <h6>Messages</h6>
+                    <h3>{{ $unreadMessages }} unread</h3>
+                    <p class="text-muted mb-0">{{ $totalMessages }} total</p>
+                </div>
+            </a>
+        </div>
+
+    </div>
+
+    <div class="row g-3 mt-2">
+
+        <!-- Today's Appointments -->
+        <div class="col-md-6">
+            <a href="{{ route('admin.appointments.index', ['date' => $today]) }}" class="card dashboard-card h-100 text-reset text-decoration-none focus-ring" data-card="today">
+                <div class="card-body">
+                    <h6>Today's Appointments</h6>
+                    <h3>{{ $todayAppointments }}</h3>
+                    <p class="text-muted mb-0">Appointments scheduled for today.</p>
+                </div>
+            </a>
         </div>
 
         <!-- Today's completed booking value -->
-        <div class="col-md-6 col-xl-3">
-            <div class="card dashboard-card">
+        <div class="col-md-6">
+            <a href="{{ route('admin.appointments.index', ['date' => $today, 'status' => 'completed']) }}" class="card dashboard-card h-100 text-reset text-decoration-none focus-ring" data-card="today-value">
                 <div class="card-body">
-                    <i class="bi bi-currency-dollar dashboard-icon"></i>
-
                     <h6>Today's completed booking value</h6>
-
                     <h3>NZ${{ number_format((float) $todayRevenue, 2) }}</h3>
                 </div>
-            </div>
+            </a>
+        </div>
+
+        <!-- Upcoming -->
+        <div class="col-md-4">
+            <a href="{{ route('admin.appointments.index') }}" class="card dashboard-card h-100 text-reset text-decoration-none focus-ring" data-card="upcoming">
+                <div class="card-body"><h6>Upcoming</h6><h3>{{ $upcoming }}</h3></div>
+            </a>
+        </div>
+
+        <!-- Completed -->
+        <div class="col-md-4">
+            <a href="{{ route('admin.appointments.index', ['status' => 'completed']) }}" class="card dashboard-card h-100 text-reset text-decoration-none focus-ring" data-card="completed">
+                <div class="card-body"><h6>Completed</h6><h3>{{ $completed }}</h3></div>
+            </a>
+        </div>
+
+        <!-- Cancelled -->
+        <div class="col-md-4">
+            <a href="{{ route('admin.appointments.index', ['status' => 'cancelled']) }}" class="card dashboard-card h-100 text-reset text-decoration-none focus-ring" data-card="cancelled">
+                <div class="card-body"><h6>Cancelled</h6><h3>{{ $cancelled }}</h3></div>
+            </a>
+        </div>
+
+        <!-- Active staff -->
+        <div class="col-md-4">
+            <a href="{{ route('admin.staff.index') }}" class="card dashboard-card h-100 text-reset text-decoration-none focus-ring" data-card="staff">
+                <div class="card-body"><h6>Active staff</h6><h3>{{ $activeStaff }}</h3></div>
+            </a>
+        </div>
+
+        <!-- Estimated total completed booking value -->
+        <div class="col-md-8">
+            <a href="{{ route('admin.appointments.index', ['status' => 'completed']) }}" class="card dashboard-card h-100 text-reset text-decoration-none focus-ring" data-card="total-value">
+                <div class="card-body">
+                    <h6>Estimated total completed booking value</h6>
+                    <h3>NZ${{ number_format((float) $estimatedRevenue, 2) }}</h3>
+                    <p class="text-muted mb-0">Not verified payment revenue; customers pay at the salon.</p>
+                </div>
+            </a>
         </div>
 
     </div>
-
-    <!-- Today's Appointments -->
-    <div class="card dashboard-card mt-4">
-        <div class="card-body">
-            <h5 class="fw-bold">Today's Appointments</h5>
-
-            <h2>{{ $todayAppointments }}</h2>
-
-            <p class="text-muted mb-0">
-                Appointments scheduled for today.
-            </p>
-        </div>
-    </div>
-
-<div class="row g-3 mt-2">
-    <div class="col-md-4"><div class="card card-body"><h6>Upcoming</h6><h3>{{ $upcoming }}</h3></div></div>
-    <div class="col-md-4"><div class="card card-body"><h6>Completed</h6><h3>{{ $completed }}</h3></div></div>
-    <div class="col-md-4"><div class="card card-body"><h6>Cancelled</h6><h3>{{ $cancelled }}</h3></div></div>
-    <div class="col-md-4"><div class="card card-body"><h6>Active staff</h6><h3>{{ $activeStaff }}</h3></div></div>
-    <div class="col-md-8"><div class="card card-body"><h6>Estimated total completed booking value</h6><h3>NZ${{ number_format((float)$estimatedRevenue,2) }}</h3><p class="text-muted mb-0">Not verified payment revenue; customers pay at the salon.</p></div></div>
-</div>
 @endsection
