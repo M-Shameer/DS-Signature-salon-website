@@ -72,6 +72,7 @@
                 <a href="{{ route('admin.appointments.index') }}" class="sidebar-link {{ request()->routeIs('admin.appointments.*') ? 'active' : '' }}"><i class="bi bi-chevron-right"></i><span>Appointments</span></a>
                 <a href="{{ route('admin.customers.index') }}" class="sidebar-link {{ request()->routeIs('admin.customers.*') ? 'active' : '' }}"><i class="bi bi-chevron-right"></i><span>Customers</span></a>
                 <a href="{{ route('admin.contact-messages.index') }}" class="sidebar-link {{ request()->routeIs('admin.contact-messages.*') ? 'active' : '' }}"><i class="bi bi-chevron-right"></i><span>Contact messages</span></a>
+                <a href="{{ route('admin.account.edit') }}" class="sidebar-link {{ request()->routeIs('admin.account.*') ? 'active' : '' }}"><i class="bi bi-chevron-right"></i><span>My account</span></a>
                 <a href="{{ route('admin.settings.index') }}" class="sidebar-link {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}"><i class="bi bi-chevron-right"></i><span>Settings</span></a>
                 <a href="{{ route('admin.activity-logs.index') }}" class="sidebar-link {{ request()->routeIs('admin.activity-logs.*') ? 'active' : '' }}"><i class="bi bi-chevron-right"></i><span>Activity logs</span></a>
             </nav>
