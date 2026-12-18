@@ -39,7 +39,7 @@ Route::get('/book/price', [BookingController::class, 'price'])
     ->middleware('throttle:60,1,booking-json')
     ->name('booking.price');
 Route::get('/book/confirmed/{reference}', [BookingController::class, 'confirmed'])
-    ->where('reference', '[A-Z0-9-]{4,20}')
+    ->where('reference', 'DS-[A-Z0-9]{12}')
     ->name('booking.confirmed');
 Route::get('/my-booking', [BookingController::class, 'manage'])->name('booking.manage');
 // Find and cancel need reference + phone. One shared counter: max 5 tries per minute per IP
