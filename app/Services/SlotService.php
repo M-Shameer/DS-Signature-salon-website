@@ -11,7 +11,6 @@ use App\Models\Staff;
 use App\Models\StaffLeave;
 use App\Models\StaffSchedule;
 use Carbon\Carbon;
-use Illuminate\Support\Collection;
 
 class SlotService
 {
@@ -44,7 +43,9 @@ class SlotService
             return [];
         }
 
-        if (ClosedDate::whereDate('date', $date)->exists()) {
+        $closures = ClosedDate::whereDate('date', $date)->get();
+
+        if ($closures->contains(fn ($closure) => $closure->isFullDay())) {
             return [];
         }
 
@@ -53,7 +54,7 @@ class SlotService
             $date->dayOfWeek
         )->first();
 
-        if (!$businessHour || !$businessHour->is_open) {
+        if (! $businessHour || ! $businessHour->is_open) {
             return [];
         }
 
@@ -61,7 +62,7 @@ class SlotService
         if ($serviceId !== null) {
             $service = Service::active()->find($serviceId);
 
-            if (!$service) {
+            if (! $service) {
                 return [];
             }
 
@@ -70,7 +71,7 @@ class SlotService
         } else {
             $package = Package::active()->with('services')->find($packageId);
 
-            if (!$package || $package->services->isEmpty() || $package->services->contains(fn ($service) => !$service->is_active)) {
+            if (! $package || $package->services->isEmpty() || $package->services->contains(fn ($service) => ! $service->is_active)) {
                 return [];
             }
 
@@ -102,12 +103,12 @@ class SlotService
         );
 
         $opening = Carbon::parse(
-            $date->toDateString() . ' ' . $businessHour->open_time,
+            $date->toDateString().' '.$businessHour->open_time,
             'Pacific/Auckland'
         );
 
         $closing = Carbon::parse(
-            $date->toDateString() . ' ' . $businessHour->close_time,
+            $date->toDateString().' '.$businessHour->close_time,
             'Pacific/Auckland'
         );
 
@@ -133,18 +134,30 @@ class SlotService
                 $businessHour->break_end
             ) {
                 $breakStart = Carbon::parse(
-                    $date->toDateString() . ' ' . $businessHour->break_start,
+                    $date->toDateString().' '.$businessHour->break_start,
                     'Pacific/Auckland'
                 );
 
                 $breakEnd = Carbon::parse(
-                    $date->toDateString() . ' ' . $businessHour->break_end,
+                    $date->toDateString().' '.$businessHour->break_end,
                     'Pacific/Auckland'
                 );
 
                 if ($start->lt($breakEnd) && $end->gt($breakStart)) {
                     continue;
                 }
+            }
+
+            // Skip slots that overlap a part-day closure.
+            $isClosed = $closures->contains(function ($closure) use ($date, $start, $end) {
+                $closedFrom = Carbon::parse($date->toDateString().' '.$closure->start_time, 'Pacific/Auckland');
+                $closedTo = Carbon::parse($date->toDateString().' '.$closure->end_time, 'Pacific/Auckland');
+
+                return $start->lt($closedTo) && $end->gt($closedFrom);
+            });
+
+            if ($isClosed) {
+                continue;
             }
 
             $availableStaff = $staffMembers->filter(
@@ -181,17 +194,17 @@ class SlotService
             ->where('day_of_week', $date->dayOfWeek)
             ->first();
 
-        if (!$schedule || !$schedule->is_working) {
+        if (! $schedule || ! $schedule->is_working) {
             return false;
         }
 
         $workStart = Carbon::parse(
-            $date->toDateString() . ' ' . $schedule->start_time,
+            $date->toDateString().' '.$schedule->start_time,
             'Pacific/Auckland'
         );
 
         $workEnd = Carbon::parse(
-            $date->toDateString() . ' ' . $schedule->end_time,
+            $date->toDateString().' '.$schedule->end_time,
             'Pacific/Auckland'
         );
 
@@ -217,7 +230,7 @@ class SlotService
             ->where('end_time', '>', $start->format('H:i:s'))
             ->exists();
 
-        return !$hasConflict;
+        return ! $hasConflict;
     }
 
     public function isSlotAvailable(
@@ -250,7 +263,9 @@ class SlotService
         $maxDays = (int) $this->settings->get('max_days_ahead', 60);
 
         $openDays = BusinessHour::where('is_open', true)->pluck('day_of_week')->all();
+        // Only whole-day closures remove a date; part-day closures just hide some slots.
         $closedDates = ClosedDate::whereBetween('date', [$today->toDateString(), $today->copy()->addDays($maxDays)->toDateString()])
+            ->where(fn ($query) => $query->whereNull('start_time')->orWhereNull('end_time'))
             ->pluck('date')
             ->map(fn ($date) => Carbon::parse($date)->toDateString())
             ->all();
