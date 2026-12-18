@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Staff;
 use App\Models\Service;
+use App\Models\Staff;
+use App\Services\ActivityLogger;
 use App\Services\StaffService;
+use App\Support\ImageOptimizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -60,12 +62,11 @@ class StaffController extends Controller
         $data['is_active'] = $request->boolean('is_active');
 
         if ($request->hasFile('photo')) {
-            $data['photo'] = $request->file('photo')
-                ->store('staff', 'public');
+            $data['photo'] = app(ImageOptimizer::class)->store($request->file('photo'), 'staff');
         }
 
         $staff = $this->staffService->createStaff($data);
-        app(\App\Services\ActivityLogger::class)->log('staff_create', $staff);
+        app(ActivityLogger::class)->log('staff_create', $staff);
 
         return redirect()
             ->route('admin.staff.index')
@@ -110,14 +111,15 @@ class StaffController extends Controller
 
         if ($request->hasFile('photo')) {
 
-            $data['photo'] = $request->file('photo')
-                ->store('staff', 'public');
+            $data['photo'] = app(ImageOptimizer::class)->store($request->file('photo'), 'staff');
         }
 
         $oldPhoto = $staff->photo;
         $this->staffService->updateStaff($staff, $data);
-        app(\App\Services\ActivityLogger::class)->log('staff_update', $staff);
-        if ($request->hasFile('photo') && $oldPhoto) Storage::disk('public')->delete($oldPhoto);
+        app(ActivityLogger::class)->log('staff_update', $staff);
+        if ($request->hasFile('photo') && $oldPhoto) {
+            Storage::disk('public')->delete($oldPhoto);
+        }
 
         return redirect()
             ->route('admin.staff.index')
@@ -126,11 +128,11 @@ class StaffController extends Controller
 
     public function destroy(Staff $staff)
     {
-        if ($staff->bookings()->whereDate('booking_date','>=',today())->whereIn('status',['pending','confirmed'])->exists()) {
-            return back()->with('error','Reschedule or cancel upcoming appointments before deleting this staff member.');
+        if ($staff->bookings()->whereDate('booking_date', '>=', today())->whereIn('status', ['pending', 'confirmed'])->exists()) {
+            return back()->with('error', 'Reschedule or cancel upcoming appointments before deleting this staff member.');
         }
         $this->staffService->deleteStaff($staff);
-        app(\App\Services\ActivityLogger::class)->log('staff_delete', $staff);
+        app(ActivityLogger::class)->log('staff_delete', $staff);
 
         return redirect()
             ->route('admin.staff.index')

@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Package;
 use App\Models\Service;
+use App\Services\ActivityLogger;
 use App\Services\PackageService;
+use App\Support\ImageOptimizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -51,7 +53,7 @@ class PackageController extends Controller
             'valid_from' => ['nullable', 'date'],
             'valid_until' => ['nullable', 'date', 'after_or_equal:valid_from'],
             'service_ids' => ['required', 'array', 'min:1'],
-            'service_ids.*' => ['required', 'integer', 'distinct', Rule::exists('services','id')->whereNull('deleted_at')->where('is_active',true)],
+            'service_ids.*' => ['required', 'integer', 'distinct', Rule::exists('services', 'id')->whereNull('deleted_at')->where('is_active', true)],
             'sort_order' => ['nullable', 'integer', 'min:0'],
         ]);
 
@@ -60,12 +62,11 @@ class PackageController extends Controller
         $validated['sort_order'] = $validated['sort_order'] ?? 0;
 
         if ($request->hasFile('image')) {
-            $validated['image'] = $request->file('image')
-                ->store('packages', 'public');
+            $validated['image'] = app(ImageOptimizer::class)->store($request->file('image'), 'packages');
         }
 
         $package = $this->packageService->createPackage($validated);
-        app(\App\Services\ActivityLogger::class)->log('package_create', $package);
+        app(ActivityLogger::class)->log('package_create', $package);
 
         return redirect()
             ->route('admin.packages.index')
@@ -98,7 +99,7 @@ class PackageController extends Controller
             'valid_from' => ['nullable', 'date'],
             'valid_until' => ['nullable', 'date', 'after_or_equal:valid_from'],
             'service_ids' => ['required', 'array', 'min:1'],
-            'service_ids.*' => ['required', 'integer', 'distinct', Rule::exists('services','id')->whereNull('deleted_at')->where('is_active',true)],
+            'service_ids.*' => ['required', 'integer', 'distinct', Rule::exists('services', 'id')->whereNull('deleted_at')->where('is_active', true)],
             'sort_order' => ['nullable', 'integer', 'min:0'],
         ]);
 
@@ -109,12 +110,11 @@ class PackageController extends Controller
         $oldImage = $package->image;
 
         if ($request->hasFile('image')) {
-            $validated['image'] = $request->file('image')
-                ->store('packages', 'public');
+            $validated['image'] = app(ImageOptimizer::class)->store($request->file('image'), 'packages');
         }
 
         $this->packageService->updatePackage($package, $validated);
-        app(\App\Services\ActivityLogger::class)->log('package_update', $package);
+        app(ActivityLogger::class)->log('package_update', $package);
 
         if (isset($validated['image']) && $oldImage) {
             Storage::disk('public')->delete($oldImage);
@@ -129,7 +129,7 @@ class PackageController extends Controller
     public function destroy(Package $package)
     {
         $this->packageService->deletePackage($package);
-        app(\App\Services\ActivityLogger::class)->log('package_delete', $package);
+        app(ActivityLogger::class)->log('package_delete', $package);
 
         return redirect()
             ->route('admin.packages.index')

@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Booking;
 use App\Models\Offer;
-use App\Models\Service;
 use App\Models\Package;
+use App\Models\Service;
+use App\Services\ActivityLogger;
 use App\Services\OfferService;
+use App\Support\ImageOptimizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -59,9 +62,9 @@ class OfferController extends Controller
             'starts_at' => ['required', 'date'],
             'ends_at' => ['required', 'date', 'after:starts_at'],
             'service_ids' => ['nullable', 'array'],
-            'service_ids.*' => ['integer', 'distinct', Rule::exists('services','id')->whereNull('deleted_at')->where('is_active',true)],
+            'service_ids.*' => ['integer', 'distinct', Rule::exists('services', 'id')->whereNull('deleted_at')->where('is_active', true)],
             'package_ids' => ['nullable', 'array'],
-            'package_ids.*' => ['integer', 'distinct', Rule::exists('packages','id')->whereNull('deleted_at')->where('is_active',true)],
+            'package_ids.*' => ['integer', 'distinct', Rule::exists('packages', 'id')->whereNull('deleted_at')->where('is_active', true)],
         ]);
 
         if (
@@ -95,14 +98,17 @@ class OfferController extends Controller
         $validated['used_count'] = 0;
 
         if ($request->hasFile('banner_image')) {
-            $validated['banner_image'] = $request->file('banner_image')
-                ->store('offers', 'public');
+            $validated['banner_image'] = app(ImageOptimizer::class)->store($request->file('banner_image'), 'offers');
         }
 
-        if ($validated['applies_to'] !== 'services') $validated['service_ids'] = [];
-        if ($validated['applies_to'] !== 'packages') $validated['package_ids'] = [];
+        if ($validated['applies_to'] !== 'services') {
+            $validated['service_ids'] = [];
+        }
+        if ($validated['applies_to'] !== 'packages') {
+            $validated['package_ids'] = [];
+        }
         $offer = $this->offerService->createOffer($validated);
-        app(\App\Services\ActivityLogger::class)->log('offer_create', $offer);
+        app(ActivityLogger::class)->log('offer_create', $offer);
 
         return redirect()
             ->route('admin.offers.index')
@@ -154,9 +160,9 @@ class OfferController extends Controller
             'starts_at' => ['required', 'date'],
             'ends_at' => ['required', 'date', 'after:starts_at'],
             'service_ids' => ['nullable', 'array'],
-            'service_ids.*' => ['integer', 'distinct', Rule::exists('services','id')->whereNull('deleted_at')->where('is_active',true)],
+            'service_ids.*' => ['integer', 'distinct', Rule::exists('services', 'id')->whereNull('deleted_at')->where('is_active', true)],
             'package_ids' => ['nullable', 'array'],
-            'package_ids.*' => ['integer', 'distinct', Rule::exists('packages','id')->whereNull('deleted_at')->where('is_active',true)],
+            'package_ids.*' => ['integer', 'distinct', Rule::exists('packages', 'id')->whereNull('deleted_at')->where('is_active', true)],
         ]);
 
         if (
@@ -190,14 +196,17 @@ class OfferController extends Controller
         $oldImage = $offer->banner_image;
 
         if ($request->hasFile('banner_image')) {
-            $validated['banner_image'] = $request->file('banner_image')
-                ->store('offers', 'public');
+            $validated['banner_image'] = app(ImageOptimizer::class)->store($request->file('banner_image'), 'offers');
         }
 
-        if ($validated['applies_to'] !== 'services') $validated['service_ids'] = [];
-        if ($validated['applies_to'] !== 'packages') $validated['package_ids'] = [];
+        if ($validated['applies_to'] !== 'services') {
+            $validated['service_ids'] = [];
+        }
+        if ($validated['applies_to'] !== 'packages') {
+            $validated['package_ids'] = [];
+        }
         $this->offerService->updateOffer($offer, $validated);
-        app(\App\Services\ActivityLogger::class)->log('offer_update', $offer);
+        app(ActivityLogger::class)->log('offer_update', $offer);
 
         if (isset($validated['banner_image']) && $oldImage) {
             Storage::disk('public')->delete($oldImage);
@@ -213,14 +222,17 @@ class OfferController extends Controller
     {
         $oldImage = $offer->banner_image;
         // Keep offers referenced by booking history; deactivate them instead.
-        if (\App\Models\Booking::withTrashed()->where('offer_id', $offer->id)->exists()) {
+        if (Booking::withTrashed()->where('offer_id', $offer->id)->exists()) {
             $offer->update(['is_active' => false]);
-            app(\App\Services\ActivityLogger::class)->log('offer_deactivated', $offer);
+            app(ActivityLogger::class)->log('offer_deactivated', $offer);
+
             return back()->with('success', 'Offer deactivated to preserve booking history.');
         }
         $this->offerService->deleteOffer($offer);
-        app(\App\Services\ActivityLogger::class)->log('offer_delete', $offer);
-        if ($oldImage) Storage::disk('public')->delete($oldImage);
+        app(ActivityLogger::class)->log('offer_delete', $offer);
+        if ($oldImage) {
+            Storage::disk('public')->delete($oldImage);
+        }
 
         return redirect()
             ->route('admin.offers.index')

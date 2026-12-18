@@ -5,10 +5,11 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Service;
+use App\Services\ActivityLogger;
 use App\Services\ServiceService;
+use App\Support\ImageOptimizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\Rule;
 
 class ServiceController extends Controller
 {
@@ -17,16 +18,17 @@ class ServiceController extends Controller
     ) {}
 
     // Display services with search and filters.
-   public function index(Request $request)
-{
-    $services = $this->serviceService->getAllServices(
-        $request->only(['search', 'category_id', 'status'])
-    );
+    public function index(Request $request)
+    {
+        $services = $this->serviceService->getAllServices(
+            $request->only(['search', 'category_id', 'status'])
+        );
 
-    $categories = Category::orderBy('name')->get();
+        $categories = Category::orderBy('name')->get();
 
-    return view('admin.services.index', compact('services', 'categories'));
-}
+        return view('admin.services.index', compact('services', 'categories'));
+    }
+
     // Show the form for creating a service.
     public function create()
     {
@@ -52,7 +54,7 @@ class ServiceController extends Controller
         ]);
 
         if ($request->hasFile('image')) {
-            $data['image'] = $request->file('image')->store('services', 'public');
+            $data['image'] = app(ImageOptimizer::class)->store($request->file('image'), 'services');
         }
 
         $data['is_featured'] = $request->boolean('is_featured');
@@ -60,7 +62,7 @@ class ServiceController extends Controller
         $data['sort_order'] = $data['sort_order'] ?? 0;
 
         $service = $this->serviceService->createService($data);
-        app(\App\Services\ActivityLogger::class)->log('service_create', $service);
+        app(ActivityLogger::class)->log('service_create', $service);
 
         return redirect()->route('admin.services.index')
             ->with('success', 'Service created successfully.');
@@ -91,7 +93,7 @@ class ServiceController extends Controller
         ]);
 
         if ($request->hasFile('image')) {
-            $data['image'] = $request->file('image')->store('services', 'public');
+            $data['image'] = app(ImageOptimizer::class)->store($request->file('image'), 'services');
 
         }
 
@@ -101,8 +103,10 @@ class ServiceController extends Controller
 
         $oldImage = $service->image;
         $this->serviceService->updateService($service, $data);
-        app(\App\Services\ActivityLogger::class)->log('service_update', $service);
-        if ($request->hasFile('image') && $oldImage) Storage::disk('public')->delete($oldImage);
+        app(ActivityLogger::class)->log('service_update', $service);
+        if ($request->hasFile('image') && $oldImage) {
+            Storage::disk('public')->delete($oldImage);
+        }
 
         return redirect()->route('admin.services.index')
             ->with('success', 'Service updated successfully.');
@@ -112,7 +116,7 @@ class ServiceController extends Controller
     public function destroy(Service $service)
     {
         $this->serviceService->deleteService($service);
-        app(\App\Services\ActivityLogger::class)->log('service_delete', $service);
+        app(ActivityLogger::class)->log('service_delete', $service);
 
         return redirect()->route('admin.services.index')
             ->with('success', 'Service deleted successfully.');
