@@ -1,5 +1,5 @@
 {{-- One package: included services, old price, package price and "You save $X".
-     $package has: name, slug, description, service_names, original_price, price, savings. --}}
+     $package is a Package model with its services loaded; original_price and savings are model accessors. --}}
 @props(['package'])
 
 <article class="card package-card card-hover h-100">
@@ -13,10 +13,10 @@
 
         <p class="package-includes">Includes</p>
         <ul class="check-list list-unstyled">
-            @foreach ($package->service_names as $serviceName)
+            @foreach ($package->services as $includedService)
                 <li>
                     <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
-                    {{ $serviceName }}
+                    {{ $includedService->name }}
                 </li>
             @endforeach
         </ul>

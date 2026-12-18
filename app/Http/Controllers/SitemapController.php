@@ -2,12 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Service;
 use Illuminate\Http\Response;
 
 class SitemapController extends Controller
 {
-    use DummyData;
-
     // Return sitemap.xml: every public page and every service page, for search engines.
     public function index(): Response
     {
@@ -26,7 +25,8 @@ class SitemapController extends Controller
             route('booking.create'),
         ];
 
-        foreach ($this->services() as $service) {
+        // Only active services: a switched-off service page gives 404, so it must not be listed.
+        foreach (Service::active()->orderBy('sort_order')->get(['slug']) as $service) {
             $urls[] = route('services.show', $service->slug);
         }
 

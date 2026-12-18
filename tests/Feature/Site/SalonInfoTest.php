@@ -6,6 +6,8 @@ use Tests\TestCase;
 
 class SalonInfoTest extends TestCase
 {
+    use SeedsSiteData;
+
     // Contact details on the page come from config/salon.php.
     public function test_contact_details_come_from_config(): void
     {

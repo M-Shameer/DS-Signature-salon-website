@@ -2,15 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Package;
 use Illuminate\View\View;
 
 class PackageController extends Controller
 {
-    use DummyData;
-
-    // Show all packages with their savings.
+    // Show all active packages with their services (the model works out the savings).
     public function index(): View
     {
-        return view('pages.packages', ['packages' => $this->packages()]);
+        $packages = Package::active()->with('services')->orderBy('sort_order')->get();
+
+        return view('pages.packages', ['packages' => $packages]);
     }
 }
