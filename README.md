@@ -1,11 +1,115 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# DIS Signature Hair & Beauty Salon – Website
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Web Technologies semester project: a booking website for a hair & beauty salon in Auckland, New Zealand.
+One Laravel app with two parts:
+
+- **Customer website** – services, packages, offers, team, gallery, FAQ, contact form, online booking, "manage my booking" and customer reviews.
+- **Admin panel** (`/admin`) – manage services, staff, opening hours, bookings, customers, messages, reviews, settings and site photos.
+
+Built with HTML, CSS, vanilla JavaScript, Bootstrap 5 (stored locally), PHP 8.3+, Laravel 13 (Blade) and MySQL.
+No front-end framework and no build step: CSS and JS are plain files in `public/`.
+
+## Team
+
+| Name | Part |
+|---|---|
+| Muhammad Shameer | Customer website (public pages, booking flow, contact form, site tests) |
+| Team partner | Admin panel, database (migrations, models, seeders) and shared services |
+
+## Setup (Windows + XAMPP)
+
+1. Install **XAMPP** (Apache + MySQL, PHP 8.3 or newer) and **Composer**. Start **Apache** and **MySQL** in the XAMPP Control Panel.
+2. Create an empty database called `salon_db` in phpMyAdmin (collation `utf8mb4_unicode_ci`).
+3. Get the code and install the PHP packages:
+   ```bash
+   git clone https://github.com/M-Shameer/DS-Signature-salon-website.git
+   cd DS-Signature-salon-website
+   composer install
+   ```
+4. Make your own `.env` and an app key:
+   ```bash
+   copy .env.example .env
+   php artisan key:generate
+   ```
+5. Edit `.env` (it is never committed to Git):
+   ```dotenv
+   APP_URL=http://localhost:8000
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=salon_db
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ADMIN_NAME="Salon Administrator"
+   ADMIN_EMAIL=your-admin@example.com
+   ADMIN_PASSWORD=choose-12-or-more-characters
+   ```
+6. Create the tables, the first admin user and the demo content:
+   ```bash
+   php artisan migrate
+   php artisan db:seed --class=AdminUserSeeder
+   php artisan db:seed --class=SiteDemoSeeder
+   ```
+   `SiteDemoSeeder` fills services, packages, offers, staff, gallery, testimonials, FAQs, settings and opening hours.
+   Run it only on a fresh database: rows with the same slug are overwritten.
+7. Make uploaded images (logo, staff photos, gallery) visible on the website:
+   ```bash
+   php artisan storage:link
+   ```
+8. Start the app and open it:
+   ```bash
+   php artisan serve
+   ```
+   - Website: <http://localhost:8000>
+   - Admin panel: <http://localhost:8000/admin> (log in with `ADMIN_EMAIL` / `ADMIN_PASSWORD`)
+
+### Tests and code style
+
+```bash
+php artisan test          # feature tests (they use their own test database, your data is safe)
+./vendor/bin/pint         # PSR-12 code style
+```
+
+## Project structure
+
+```
+salon/
+├── app/
+│   ├── Http/
+│   │   ├── Controllers/          customer site: Home, Service, Booking, Contact, Page, Sitemap
+│   │   ├── Controllers/Admin/    admin panel controllers
+│   │   ├── Requests/             form validation (booking, contact, booking lookup)
+│   │   └── Middleware/           admin check, security headers, site settings
+│   ├── Models/                   Service, Package, Offer, Staff, Booking, Customer, ContactMessage, …
+│   ├── Services/                 BookingService, SlotService, PricingService, SettingService, ActivityLogger
+│   ├── Support/Site/             small helpers for the website (NZ phone format, salon links, photos)
+│   └── View/Components/Site/     Blade component classes (logo, footer, social links, JSON-LD)
+├── database/
+│   ├── migrations/               table definitions
+│   └── seeders/                  AdminUserSeeder, SiteDemoSeeder, …
+├── public/
+│   ├── css/style.css             all website styles
+│   ├── js/app.js, booking.js     website JavaScript (menu, filters, lightbox, booking steps)
+│   ├── images/site/, fonts/      logos, demo photos, local fonts
+│   └── vendor/                   Bootstrap 5 + Bootstrap Icons (no CDN)
+├── resources/views/
+│   ├── layouts/                  app (website) and admin layouts
+│   ├── pages/, booking/          website pages
+│   ├── components/site/          reusable website components
+│   ├── admin/                    admin panel pages
+│   └── errors/                   404 / 419 / 429 / 500 pages
+├── routes/
+│   ├── web.php                   website routes
+│   └── admin.php                 admin routes (/admin/*)
+├── tests/Feature/
+│   ├── Site/                     website tests
+│   └── Admin/                    admin tests
+└── docs/                         guides, security checklist, partner requests
+```
+
+Request flow example (booking): `POST /book` → `routes/web.php` → `StoreBookingRequest` (validation)
+→ `BookingController@store` → `BookingService::create()` (slot check + server price in a transaction)
+→ `Booking` model → redirect to the confirmation page.
 
 ## Booking emails (project note)
 
@@ -14,52 +118,23 @@
 - Emails are sent after the booking is saved. If sending fails, the error is written to `storage/logs/laravel.log` and the booking still works.
 - **Local development keeps `MAIL_MAILER=log`** in `.env`: no real email is sent, the full message is written to `storage/logs/laravel.log`. Set real SMTP details only on the live server.
 
-## About Laravel
+## Security
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+The main protections (full list with files in [docs/security-checklist.md](docs/security-checklist.md)):
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **CSRF** tokens on every form and `fetch()` POST; GET requests never change data.
+- **Validation** with Form Requests; only validated fields are saved.
+- **XSS**: all output escaped with `{{ }}`; strict **Content-Security-Policy** (no inline scripts or styles).
+- **SQL injection**: Eloquent / Query Builder only.
+- **Prices** are always calculated on the server; slots are re-checked inside a database transaction (no double bookings).
+- **Rate limits** on booking, slot/price lookups, booking lookup, contact form and admin login; **honeypot** fields against spam bots.
+- **Privacy**: a booking is shown only for the correct reference **and** phone number; no personal data in URLs.
+- **Admin panel** only for active admin users; passwords hashed; uploads limited to images.
+- Live server: `APP_DEBUG=false`, HTTPS, strong admin password, secrets only in `.env`.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## More documentation
 
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
-```
-
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- [docs/customer-side-guide.md](docs/customer-side-guide.md) – how the customer website works (request flows, design system, viva notes)
+- [docs/security-checklist.md](docs/security-checklist.md) – security table for the whole app
+- [docs/partner-requests.md](docs/partner-requests.md) – what the customer side asked from the admin side, and status
+- [docs/photo-credits.md](docs/photo-credits.md) – credits for the demo photos
