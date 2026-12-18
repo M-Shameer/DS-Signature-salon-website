@@ -9,6 +9,7 @@ use App\Models\Staff;
 use App\Models\Testimonial;
 use App\Support\Site\SalonLinks;
 use App\Support\Site\SitePhotos;
+use App\Support\Site\SiteText;
 use Illuminate\View\View;
 
 class PageController extends Controller
@@ -44,6 +45,7 @@ class PageController extends Controller
             'testimonials' => Testimonial::approved()->orderBy('sort_order')->get(),
             'aboutImage' => SitePhotos::fromSetting('about_image', 'about'),
             'logoUrl' => SitePhotos::logoUrl(),
+            'aboutText' => SiteText::get('about_text'), // null = the built-in story text
         ]);
     }
 
@@ -67,6 +69,17 @@ class PageController extends Controller
     // Show the booking and privacy policies page.
     public function policies(): View
     {
-        return view('pages.policies');
+        // Each policy from Admin → Settings; null = the built-in draft wording for that part.
+        $bookingPolicy = SiteText::get('booking_policy');
+        $cancellationPolicy = SiteText::get('cancellation_policy');
+        $privacyPolicy = SiteText::get('privacy_policy');
+
+        return view('pages.policies', [
+            'bookingPolicy' => $bookingPolicy,
+            'cancellationPolicy' => $cancellationPolicy,
+            'privacyPolicy' => $privacyPolicy,
+            // The "draft wording" note shows while any part still uses the built-in text.
+            'showDraftNote' => ! ($bookingPolicy && $cancellationPolicy && $privacyPolicy),
+        ]);
     }
 }
