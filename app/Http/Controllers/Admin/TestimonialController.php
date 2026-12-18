@@ -4,23 +4,29 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Testimonial;
-use Illuminate\Http\Request;
-use Illuminate\Validation\ValidationException;
 use App\Services\ActivityLogger;
+use Illuminate\Http\Request;
 
 class TestimonialController extends Controller
 {
     // List records in the admin panel.
-    public function index()
+    // ?status=pending shows only reviews still waiting for approval.
+    public function index(Request $request)
     {
-        $records = Testimonial::query()->orderBy('id')->paginate(15);
-        return view('admin.testimonials.index', compact('records'));
+        $status = $request->query('status') === 'pending' ? 'pending' : 'all';
+        $records = Testimonial::query()->with('booking:id,reference')
+            ->when($status === 'pending', fn ($query) => $query->pending())
+            ->orderByDesc('id')->paginate(15)->withQueryString();
+        $pendingCount = Testimonial::pending()->count();
+
+        return view('admin.testimonials.index', compact('records', 'status', 'pendingCount'));
     }
 
     // Display a blank form.
     public function create()
     {
         $record = new Testimonial;
+
         return view('admin.testimonials.form', compact('record'));
     }
 
@@ -55,6 +61,7 @@ class TestimonialController extends Controller
         $action = $record->exists ? 'updated' : 'created';
         $record->fill($data)->save();
         app(ActivityLogger::class)->log($action, $record);
+
         return redirect()->route('admin.testimonials.index')->with('success', 'Record saved.');
     }
 
@@ -63,6 +70,7 @@ class TestimonialController extends Controller
     {
         app(ActivityLogger::class)->log('deleted', $record);
         $record->delete();
+
         return redirect()->route('admin.testimonials.index')->with('success', 'Record deleted.');
     }
 }
