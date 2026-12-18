@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Testimonial extends Model
 {
     protected $fillable = [
+        'booking_id',
         'customer_name',
         'rating',
         'message',
@@ -21,6 +22,16 @@ class Testimonial extends Model
             'is_approved' => 'boolean',
             'sort_order' => 'integer',
         ];
+    }
+
+    public function booking()
+    {
+        return $this->belongsTo(Booking::class);
+    }
+
+    public function scopePending($query)
+    {
+        return $query->where('is_approved', false);
     }
 
     public function scopeApproved($query)
