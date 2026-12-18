@@ -8,6 +8,7 @@ use App\Models\Booking;
 use App\Models\Package;
 use App\Models\Service;
 use App\Models\Staff;
+use App\Services\BookingMailer;
 use App\Services\BookingService;
 use App\Services\PricingService;
 use App\Services\SlotService;
@@ -36,6 +37,7 @@ class BookingController extends Controller
         private SlotService $slots,
         private PricingService $pricing,
         private BookingService $bookings,
+        private BookingMailer $mailer,
     ) {}
 
     // Show the multi-step booking form, preselecting ?service=, ?package= or ?staff=.
@@ -167,6 +169,9 @@ class BookingController extends Controller
                 ->withErrors($this->formErrors($e))
                 ->withInput();
         }
+
+        // The transaction is finished now, so a mail problem can't undo the booking.
+        $this->mailer->newBooking($booking);
 
         // Only this browser session may open the confirmation page for this booking.
         $request->session()->put('booking_id', $booking->id);
