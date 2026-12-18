@@ -24,11 +24,9 @@ Only customer-side files are listed. Admin-side files belong to my partner (see 
 | `app/View/Components/Site/SalonSchema.php` + `components/site/salon-schema.blade.php` | schema.org `HairSalon` data in every page | Search engines can show hours and phone |
 | `app/Http/Controllers/ContactController.php` | `store()` checks and "saves" a contact message, then redirects back | Thin controller: validation is in the Form Request |
 | `app/Http/Requests/StoreContactRequest.php` | Rules for the contact form (incl. honeypot) | Validation in one class, not in the controller |
-| `app/Http/Controllers/BookingController.php` | Booking form, `slots()` and `price()` JSON, `store()`, confirmation page | Thin: rules in `StoreBookingRequest`, logic in the (demo) services |
-| `app/Http/Requests/StoreBookingRequest.php` | Booking rules; maps `item` to `service_id` / `package_id` | Exactly one item; no price accepted |
-| `app/Support/Site/DemoSlotService.php`, `DemoPricingService.php` | Demo copies of the partner's `SlotService` / `PricingService` (same methods) | Booking works before the database; in C3 only the class name changes |
-| `app/Http/Requests/LookupBookingRequest.php` | Reference + phone rules for lookup and cancel | Same rules for both forms |
-| `app/Support/Site/DemoBookingStore.php` | Demo bookings in the session | C3: replaced by the `Booking` model |
+| `app/Http/Controllers/BookingController.php` | Booking form, `slots()` and `price()` JSON, `store()`, confirmation page, lookup + cancel | Thin: rules in `StoreBookingRequest`, logic in the partner's `SlotService`, `PricingService`, `BookingService` |
+| `app/Http/Requests/StoreBookingRequest.php` | Booking rules; maps `item` to `service_id` / `package_id` (`exists` + active) | Exactly one item; no price accepted |
+| `app/Http/Requests/LookupBookingRequest.php` | Reference (`DS-` + 12) + phone rules for lookup and cancel | Same rules for both forms |
 | `app/Support/Site/NzPhone.php` | NZ phone regex + `normalize()` | Same phone rule in every form |
 | `app/Support/Site/SitePhotos.php` | Finds a real photo (WebP first) and its size, or `null` | Views never check files |
 | `app/Console/Commands/OptimizePhotos.php` | `php artisan site:optimize-photos`: WebP copies, max 1600/1000 px | Faster pages without a new package |
@@ -524,7 +522,7 @@ Browser `POST /contact` → middleware (CSRF check, `throttle`) → `routes/web.
 - **Images from the admin panel** (`SitePhotos`): `fromSetting('hero_image', 'hero')` and `fromSetting('about_image', 'about')` use the image uploaded in Admin → Settings, otherwise the website's own WebP file, otherwise the gradient placeholder. `logoUrl()` / `badgeUrl()` do the same for `setting('logo')` / `setting('logo_badge')` (navbar, footer, About sign, home hero placeholder, JSON-LD). `fromStorage()` returns `{url, width, height}` so the `<img>` still has its real size (no layout shift). Error pages keep the fixed badge file on purpose: they must work even when the database is down.
 - New class component `App\View\Components\Site\Logo` gives the navbar its badge URL (the view stays plain HTML).
 - `package-card` lists `$package->services` (no more `service_names`); the gallery tile uses `$image->category`, the photo from the public disk and a `tone` (gradient colour) set in the controller.
-- **Still on demo data until C3 part 2:** the booking page (`BookingController`, `StoreBookingRequest`, `Demo*` classes) – so `DummyData` is not deleted yet.
+- The booking page moved to the database in C3 part 2 (below); `DummyData` and the `Demo*` classes are deleted.
 
 **Request flow (service detail)**
 `GET /services/balayage` → route `services.show` → `ServiceController@show('balayage')` → `Service::active()->with([...])->where('slug', 'balayage')->firstOrFail()` (not found / inactive → 404 page) → `pages/service-show.blade.php` gets `$service`, `$category`, `$stylists`, `$related`.
@@ -534,6 +532,30 @@ Browser `POST /contact` → middleware (CSRF check, `throttle`) → `routes/web.
 - New `CatalogueFromDatabaseTest`: price changed **through the real admin form** shows on `/services` and the detail page; inactive / deleted service → hidden + 404 + not in sitemap; inactive category hides its services; inactive package, stylist, FAQ, gallery picture hidden; expired offer hidden; package card uses model values; gallery pagination.
 - `SitePhotosTest`: admin hero/badge images win over the files; missing setting file falls back to the logo files; staff and gallery photos come from the public disk.
 - **Local setup note:** uploaded images use `APP_URL` (`/storage/...`). Set `APP_URL` in `.env` to the address you open (e.g. `http://127.0.0.1:8000`), otherwise the browser asks a different host and the CSP blocks the image.
+
+### Phase C3 part 2 – Real booking (done, branch `feature/customer-real-booking`)
+
+**What was built**
+- `BookingController` uses the partner's shared services instead of the demo ones:
+
+| Step | Now |
+|---|---|
+| Form lists | `Service::active()`, `Package::active()->with('services')`, `Staff::active()->with('services:id')`; `staff_list` = stylists who can do every service of the choice |
+| Dates | `SlotService::getBookableDates()` (admin `max_days_ahead`, open days, closed dates); days in between are shown disabled |
+| `GET /book/slots` | `SlotService::getAvailableSlots()` → only `substr(start_time, 0, 5)`, e.g. `["09:00"]` (no staff ids) |
+| `GET /book/price` | `PricingService::calculate()`; unknown service/package → 422 JSON |
+| `POST /book` | `BookingService::create([...], 'online')`: transaction + locks, slot re-check, server price, blocked customer check, promo `used_count`, reference `DS-` + 12 characters |
+| Errors | `BookingService` throws `ValidationException` (taken time → `start_time`, blocked → `phone`, bad code → `offer_code`, renamed to our `promo_code`) → back to the form with old input |
+| Confirmation | `store()` saves the booking **id** in the session; `confirmed()` only finds `id = session id AND reference = URL` (else 404) |
+| Lookup / cancel | `BookingService::findForCustomer()`, `canCustomerCancel()`, `cancelByCustomer()` |
+
+- `StoreBookingRequest`: `Rule::exists(...)->where('is_active', true)->whereNull('deleted_at')` for service, package, stylist. Days too far ahead / closed days are refused by `BookingService` (no free time).
+- Route pattern and lookup rule: `DS-[A-Z0-9]{12}`. Throttles, honeypot and Post/Redirect/Get are unchanged.
+
+**Request flow (save a booking)**
+`POST /book` → CSRF + `throttle:5,1,booking` → `StoreBookingRequest` (fails → form + errors) → `BookingController@store` → `BookingService::create()` (`DB::transaction` → lock staff/offers → `SlotService` → `PricingService` → `Customer::firstOrCreate` by `+64…` phone → blocked? → `Booking::create` → `increment('used_count')`) → session `booking_id` → redirect `booking.confirmed` → `booking/confirmed.blade.php`.
+
+**Tests** (`BookingFlowTest`, `ManageBookingTest`, now on the database with the opening hours seeded): double booking (same time, chosen stylist, overlap), tampered price/offer/status ignored, blocked customer refused (other phone format too), online booking appears in Admin → Appointments, inactive service not bookable, slots JSON has only times, lookup from another device, admin cancel shows on Manage booking.
 
 ---
 
@@ -546,12 +568,13 @@ Browser `POST /contact` → middleware (CSRF check, `throttle`) → `routes/web.
 | **Content-Security-Policy** | **XSS**: even if a script gets into the page, the browser refuses to run it | No inline `<script>`, `onclick=""` or `style=""` anywhere; all JS/CSS in our own files. The CSP header itself is in the partner's middleware (see `partner-requests.md` #14) | Our side **done (C1)**; header: partner |
 | **Eloquent / Query Builder only** | **SQL injection**: input like `' OR 1=1 --` changes the SQL query | Eloquent uses prepared statements (bindings), so input is always treated as data, never as SQL. The `{slug}` from the URL only goes into `where('slug', $slug)` | **Done (C3 part 1)** |
 | **Hide switched-off data** | **Information leak / URL guessing**: opening `/services/old-service` for a service the admin turned off | Every public query uses the `active()` / `approved()` / `currentlyValid()` scopes; the detail page uses `firstOrFail()` → 404 (tested) | **Done (C3 part 1)** |
-| **Form Requests + `validated()`** | Bad or extra data, **mass assignment** (sending fields we did not ask for, like `status=confirmed`) | `StoreBookingRequest`, `StoreContactRequest`; controllers use `$request->validated()` / `$request->safe()`, never `$request->all()` | Contact **done**; booking C4 |
-| **Server-side prices** | **Price tampering**: the user edits the price in DevTools before submitting | Price is calculated only by `DemoPricingService` (C3: `PricingService`) on the server; the form has no price field and any price sent is not in the rules, so it is ignored (tested) | **Done (demo)** |
-| **Slot re-check in a transaction** | **Double booking** / race condition (two people book the same slot at the same moment) | `saveBooking()` asks `isSlotAvailable()` again just before saving (tested). C3: inside `DB::transaction()` with `lockForUpdate()` | **Done (demo)**; transaction in C3 |
+| **Form Requests + `validated()`** | Bad or extra data, **mass assignment** (sending fields we did not ask for, like `status=confirmed`) | `StoreBookingRequest`, `StoreContactRequest`; controllers use `$request->validated()` / `$request->safe()`, never `$request->all()` | **Done** |
+| **Server-side prices** | **Price tampering**: the user edits the price in DevTools before submitting | Price is calculated only by `PricingService` inside `BookingService::create()`; the form has no price field and any price, offer id or status sent is not in the rules, so it is ignored (tested) | **Done (C3 part 2)** |
+| **Slot re-check in a transaction** | **Double booking** / race condition (two people book the same slot at the same moment) | `BookingService::create()` locks the staff rows (`lockForUpdate()`) inside `DB::transaction()` and checks the slot again before `Booking::create()` (tested) | **Done (C3 part 2)** |
+| **Blocked customers** | Abuse by a customer the salon has blocked | `BookingService::create()` finds the customer by normalised phone and refuses `is_blocked` (tested) | **Done (C3 part 2)** |
 | **Rate limiting** | **Brute force / spam / abuse** (guessing booking references, flooding the contact form) | `throttle:max,minutes,prefix` on booking submit (5/min), slot/price JSON (60/min), booking lookup (5/min), contact form (3/min). The prefix keeps each counter separate | **Done** |
 | **Honeypot field** | **Spam bots** filling every field | Hidden field `website` that humans never fill; rule `prohibited` rejects the form if it has a value | **Done** (booking + contact) |
-| **Privacy in booking lookup** | **Data leak / enumeration** (finding out which references exist) | Lookup and cancel need reference **and** phone (`findOwnBooking()`); same error message for both mistakes; POST only, so no phone in URLs; the confirmation page shows only bookings from the same session | **Done (demo)** |
+| **Privacy in booking lookup** | **Data leak / enumeration** (finding out which references exist) | Lookup and cancel need reference **and** phone (`BookingService::findForCustomer()`); same error message for both mistakes; POST only, so no phone in URLs; references are `DS-` + 12 random characters; the confirmation page shows only the booking id saved in this session | **Done (C3 part 2)** |
 | **External links** | **Tabnabbing** (the opened site controls our tab via `window.opener`) | `rel="noopener noreferrer"` on social links (`social-links.blade.php`) and the WhatsApp button | **Done (C1)** |
 | **Safe link addresses** | **XSS through `href`**: a link like `javascript:alert(1)` runs code when clicked (`{{ }}` does not stop this) | `SocialLinks::visibleLinks()` keeps only `https://` links; `SalonLinks` accepts only Google Maps for the map and directions links and `https://wa.me/` for WhatsApp | **Done** |
 | **Error pages** | **Information leak** (stack traces, file paths, database names) | Custom 404/419/429/500/503 pages in `resources/views/errors/`; no exception message is printed. Live server needs `APP_DEBUG=false` | **Done** |
@@ -624,6 +647,13 @@ Full rules: `CLAUDE.md`, Section 11.
 ---
 
 ## 6. Viva questions
+
+### Phase C3 part 2 – Real booking
+1. **Why does the controller not save the booking itself?** All booking writers (website and admin) must follow the same rules, so `BookingService::create()` is the only place: transaction, slot re-check, server price, blocked check, promo count.
+2. **How are two people stopped from booking the same time?** Inside `DB::transaction()` the staff rows are locked with `lockForUpdate()`, so the second request waits; then it re-checks the slot, finds it taken and gets a `ValidationException` on `start_time`.
+3. **How do the service's errors reach the form?** `store()` catches `ValidationException` and redirects to the form with `withErrors()` + `withInput()`; only `offer_code` is renamed to our field `promo_code`.
+4. **Why save the booking id in the session for the confirmation page?** The reference is in the URL; anyone could copy it. The page only shows the booking when the id in *this* session matches, otherwise 404.
+5. **Why does `/book/slots` return only `"09:00"`?** `SlotService` also returns staff ids and end times; the page does not need them, and JSON routes return only what the page needs.
 
 ### Phase C3 part 1 – Catalogue from the database
 1. **What is eager loading and where do you use it?** Loading the related rows in one extra query with `with()`, e.g. `Package::active()->with('services')`. Without it every package card would run its own query for its services (the N+1 problem).
