@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    {{-- Sets light/dark before the page is drawn (no flash). No defer on purpose. --}}
+    <script src="{{ asset('js/theme.js') }}"></script>
+
     <title>Admin Login | Salon Admin Panel</title>
 
     <link rel="stylesheet"
@@ -17,6 +20,12 @@
 </head>
 
 <body class="admin-login-page">
+
+    <button type="button" class="theme-toggle admin-login-toggle" id="themeToggle"
+            aria-label="Dark mode" aria-pressed="false" hidden>
+        <i class="bi bi-moon-stars theme-icon-moon" aria-hidden="true"></i>
+        <i class="bi bi-sun theme-icon-sun" aria-hidden="true"></i>
+    </button>
 
     <main class="container min-vh-100 d-flex align-items-center justify-content-center">
 
@@ -114,6 +123,7 @@
     </main>
 
     <script src="{{ asset('vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ asset('js/admin.js') }}"></script>
 
 </body>
 </html>
