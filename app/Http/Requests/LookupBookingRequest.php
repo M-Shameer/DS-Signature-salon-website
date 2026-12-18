@@ -17,7 +17,7 @@ class LookupBookingRequest extends FormRequest
         return true;
     }
 
-    // "ds-7k4q2m " → "DS-7K4Q2M", so small letters and spaces still match.
+    // "ds-7k4q2m8p3xwz " → "DS-7K4Q2M8P3XWZ", so small letters and spaces still match.
     protected function prepareForValidation(): void
     {
         $this->merge(['reference' => strtoupper(trim((string) $this->input('reference')))]);
@@ -26,7 +26,8 @@ class LookupBookingRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'reference' => ['required', 'string', 'max:20', 'regex:/^[A-Z0-9-]+$/'],
+            // "DS-" + 12 capital letters/digits (BookingService makes them like this).
+            'reference' => ['required', 'string', 'regex:/^DS-[A-Z0-9]{12}$/'],
             'phone' => ['required', 'string', 'max:20', 'regex:'.NzPhone::REGEX],
         ];
     }
@@ -35,7 +36,7 @@ class LookupBookingRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'reference.regex' => 'A booking reference looks like DS-7K4Q2M.',
+            'reference.regex' => 'A booking reference looks like DS-7K4Q2M8P3XWZ.',
             'phone.regex' => 'Please enter a New Zealand phone number, for example 021 123 4567.',
         ];
     }

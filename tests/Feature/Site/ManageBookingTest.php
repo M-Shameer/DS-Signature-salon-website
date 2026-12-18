@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Site;
 
+use App\Models\Booking;
+use Database\Seeders\BusinessHourSeeder;
 use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
@@ -22,6 +24,9 @@ class ManageBookingTest extends TestCase
     {
         parent::setUp();
 
+        // SeedsSiteData removes the opening hours; the free times need them.
+        $this->seed(BusinessHourSeeder::class);
+
         $this->travelTo(Carbon::create(2026, 12, 7, 8, 0, 0, 'Pacific/Auckland'));
 
         $this->post('/book', [
@@ -36,12 +41,12 @@ class ManageBookingTest extends TestCase
             'website' => '',
         ])->assertRedirect();
 
-        $this->reference = array_key_first(session('demo_bookings'));
+        $this->reference = Booking::sole()->reference;
     }
 
     private function bookingStatus(): string
     {
-        return session('demo_bookings')[$this->reference]['status'];
+        return Booking::sole()->status->value;
     }
 
     // ---------- Lookup ----------
@@ -66,7 +71,7 @@ class ManageBookingTest extends TestCase
             ->assertRedirect(route('booking.manage'))
             ->assertSessionHasErrors(['reference' => self::NOT_FOUND]);
 
-        $this->post('/my-booking', ['reference' => 'DS-AAAAAA', 'phone' => '021 123 4567'])
+        $this->post('/my-booking', ['reference' => 'DS-AAAAAAAAAAAA', 'phone' => '021 123 4567'])
             ->assertRedirect(route('booking.manage'))
             ->assertSessionHasErrors(['reference' => self::NOT_FOUND]);
 
@@ -77,13 +82,24 @@ class ManageBookingTest extends TestCase
             ->assertDontSee('Cancel this booking');
     }
 
-    // A booking from another session (another visitor) is not found.
-    public function test_booking_from_another_session_is_not_found(): void
+    // Bookings live in the database now: reference + phone work from any device (a new session).
+    public function test_booking_is_found_from_another_device(): void
     {
         $this->flushSession();
 
         $this->post('/my-booking', ['reference' => $this->reference, 'phone' => '021 123 4567'])
-            ->assertSessionHasErrors(['reference' => self::NOT_FOUND]);
+            ->assertOk()
+            ->assertSee($this->reference);
+    }
+
+    // The salon cancels in the admin panel: the customer sees it on Manage booking.
+    public function test_admin_cancel_shows_on_manage_booking(): void
+    {
+        Booking::sole()->update(['status' => 'cancelled']);
+
+        $this->post('/my-booking', ['reference' => $this->reference, 'phone' => '021 123 4567'])
+            ->assertSee('Cancelled')
+            ->assertDontSee('Cancel this booking');
     }
 
     public function test_lookup_validation(): void
@@ -99,7 +115,7 @@ class ManageBookingTest extends TestCase
     public function test_lookup_is_rate_limited(): void
     {
         for ($i = 0; $i < 5; $i++) {
-            $this->post('/my-booking', ['reference' => 'DS-AAAAA'.$i, 'phone' => '021 123 4567']);
+            $this->post('/my-booking', ['reference' => 'DS-AAAAAAAAAAA'.$i, 'phone' => '021 123 4567']);
         }
 
         $this->post('/my-booking', ['reference' => $this->reference, 'phone' => '021 123 4567'])

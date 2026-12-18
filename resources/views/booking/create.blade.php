@@ -32,7 +32,7 @@
 
         {{-- method="post" keeps personal details out of the URL.
              Without JavaScript all steps are shown one under the other; booking.js shows one at a time.
-             No price is sent: the server works it out again (DemoPricingService, C3: PricingService). --}}
+             No price is sent: the server works it out again (PricingService). --}}
         <form action="{{ route('booking.store') }}" method="post" id="booking-form" class="card mt-3">
             @csrf
             {{-- Honeypot: real people never see or fill this field (checked in StoreBookingRequest) --}}

@@ -60,7 +60,7 @@
                             <label for="reference" class="form-label">Booking reference</label>
                             <input type="text" class="form-control @error('reference') is-invalid @enderror" id="reference" name="reference"
                                    value="{{ old('reference') }}" maxlength="20" autocomplete="off" required aria-describedby="reference-help">
-                            <div id="reference-help" class="form-text">You received it when you booked, for example DS-7K4Q2M.</div>
+                            <div id="reference-help" class="form-text">You received it when you booked, for example DS-7K4Q2M8P3XWZ.</div>
                         </div>
                         <div class="mb-3">
                             <label for="phone" class="form-label">Phone number used for the booking</label>
