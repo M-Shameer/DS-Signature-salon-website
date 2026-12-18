@@ -67,7 +67,7 @@
                 <a href="{{ route('admin.business-hours.index') }}" class="sidebar-link {{ request()->routeIs('admin.business-hours.*') ? 'active' : '' }}"><i class="bi bi-chevron-right"></i><span>Business hours</span></a>
                 <a href="{{ route('admin.closed-dates.index') }}" class="sidebar-link {{ request()->routeIs('admin.closed-dates.*') ? 'active' : '' }}"><i class="bi bi-chevron-right"></i><span>Closed dates</span></a>
                 <a href="{{ route('admin.gallery.index') }}" class="sidebar-link {{ request()->routeIs('admin.gallery.*') ? 'active' : '' }}"><i class="bi bi-chevron-right"></i><span>Gallery</span></a>
-                <a href="{{ route('admin.testimonials.index') }}" class="sidebar-link {{ request()->routeIs('admin.testimonials.*') ? 'active' : '' }}"><i class="bi bi-chevron-right"></i><span>Testimonials</span></a>
+                <a href="{{ route('admin.testimonials.index') }}" class="sidebar-link {{ request()->routeIs('admin.testimonials.*') ? 'active' : '' }}"><i class="bi bi-chevron-right"></i><span>Reviews</span></a>
                 <a href="{{ route('admin.faqs.index') }}" class="sidebar-link {{ request()->routeIs('admin.faqs.*') ? 'active' : '' }}"><i class="bi bi-chevron-right"></i><span>FAQs</span></a>
                 <a href="{{ route('admin.appointments.index') }}" class="sidebar-link {{ request()->routeIs('admin.appointments.*') ? 'active' : '' }}"><i class="bi bi-chevron-right"></i><span>Appointments</span></a>
                 <a href="{{ route('admin.customers.index') }}" class="sidebar-link {{ request()->routeIs('admin.customers.*') ? 'active' : '' }}"><i class="bi bi-chevron-right"></i><span>Customers</span></a>

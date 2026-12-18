@@ -115,4 +115,7 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    // New booking emails go to setting('salon_email'); if that is empty, to ADMIN_EMAIL from .env.
+    'admin_address' => env('ADMIN_EMAIL'),
+
 ];

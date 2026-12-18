@@ -3,8 +3,8 @@
 Web Technologies semester project: a booking website for a hair & beauty salon in Auckland, New Zealand.
 One Laravel app with two parts:
 
-- **Customer website** – services, packages, offers, team, gallery, FAQ, contact form, online booking and "manage my booking".
-- **Admin panel** (`/admin`) – manage services, staff, opening hours, bookings, customers, messages, settings and site photos.
+- **Customer website** – services, packages, offers, team, gallery, FAQ, contact form, online booking, "manage my booking" and customer reviews.
+- **Admin panel** (`/admin`) – manage services, staff, opening hours, bookings, customers, messages, reviews, settings and site photos.
 
 Built with HTML, CSS, vanilla JavaScript, Bootstrap 5 (stored locally), PHP 8.3+, Laravel 13 (Blade) and MySQL.
 No front-end framework and no build step: CSS and JS are plain files in `public/`.
@@ -110,6 +110,13 @@ salon/
 Request flow example (booking): `POST /book` → `routes/web.php` → `StoreBookingRequest` (validation)
 → `BookingController@store` → `BookingService::create()` (slot check + server price in a transaction)
 → `Booking` model → redirect to the confirmation page.
+
+## Booking emails (project note)
+
+- A new booking (online, phone or walk-in) emails the salon: `salon_email` from the admin settings, or `ADMIN_EMAIL` from `.env` if that is empty.
+- When the admin sets a booking to **cancelled**, a reason is required and the customer gets an email with that reason (only if they gave an email).
+- Emails are sent after the booking is saved. If sending fails, the error is written to `storage/logs/laravel.log` and the booking still works.
+- **Local development keeps `MAIL_MAILER=log`** in `.env`: no real email is sent, the full message is written to `storage/logs/laravel.log`. Set real SMTP details only on the live server.
 
 ## Security
 

@@ -7,6 +7,7 @@ use App\Models\Booking;
 use App\Models\Service;
 use App\Models\Package;
 use App\Models\Staff;
+use App\Services\BookingMailer;
 use App\Services\BookingService;
 use App\Services\SlotService;
 use App\Services\ActivityLogger;
@@ -37,7 +38,7 @@ class AppointmentController extends Controller
     }
 
     // Save an admin booking through the shared service.
-    public function store(Request $request, BookingService $service)
+    public function store(Request $request, BookingService $service, BookingMailer $mailer)
     {
         $data = $request->validate([
             'name'=>'required|string|max:255','phone'=>'required|string|max:32','email'=>'nullable|email|max:255',
@@ -48,6 +49,7 @@ class AppointmentController extends Controller
         ]);
         $booking = $service->create($data, $data['source']);
         app(ActivityLogger::class)->log('booking_created',$booking);
+        $mailer->newBooking($booking); // after the transaction, so a mail error can't undo the booking
         return redirect()->route('admin.appointments.show',$booking)->with('success','Appointment created.');
     }
 
@@ -60,12 +62,17 @@ class AppointmentController extends Controller
     }
 
     // Update status without deleting historical bookings.
-    public function status(Request $request, Booking $booking, BookingService $service)
+    public function status(Request $request, Booking $booking, BookingService $service, BookingMailer $mailer)
     {
-        $data = $request->validate(['status'=>'required|in:pending,confirmed,completed,cancelled,no_show','cancel_reason'=>'nullable|string|max:500','admin_notes'=>'nullable|string|max:2000']);
+        $data = $request->validate(['status'=>'required|in:pending,confirmed,completed,cancelled,no_show','cancel_reason'=>'nullable|required_if:status,cancelled|string|max:500','admin_notes'=>'nullable|string|max:2000']);
+        $wasCancelled = $booking->status->value === 'cancelled';
         $service->changeStatus($booking,$data['status'],$data['cancel_reason'] ?? null);
         $booking->update(['admin_notes'=>$data['admin_notes'] ?? null]);
         app(ActivityLogger::class)->log('booking_updated',$booking);
+        // Email the customer only when the booking has just become cancelled (transaction already finished).
+        if (! $wasCancelled && $data['status'] === 'cancelled') {
+            $mailer->cancelled($booking->refresh());
+        }
         return back()->with('success','Appointment updated.');
     }
 

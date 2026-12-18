@@ -31,6 +31,7 @@
                     <x-site.nav-link route="team.index">Team</x-site.nav-link>
                     <x-site.nav-link route="gallery.index">Gallery</x-site.nav-link>
                     <x-site.nav-link route="contact">Contact</x-site.nav-link>
+                    <x-site.nav-link route="booking.manage">Manage My Booking</x-site.nav-link>
                 </ul>
                 <a href="{{ route('booking.create') }}" class="btn btn-primary ms-xl-2">
                     <i class="bi bi-calendar-heart" aria-hidden="true"></i>

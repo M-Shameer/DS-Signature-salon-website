@@ -1,7 +1,7 @@
 @extends('layouts.admin')
-@section('title', 'Testimonials')
+@section('title', 'Reviews')
 @section('content')
-<h2 class="mb-3">Testimonials</h2>
+<h2 class="mb-3">Review</h2>
 <form class="card card-body" method="POST" enctype="multipart/form-data" action="{{ $record->exists ? route('admin.testimonials.update', $record) : route('admin.testimonials.store') }}">
     @csrf
     @if($record->exists) @method('PUT') @endif
