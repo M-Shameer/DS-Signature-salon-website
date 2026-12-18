@@ -7,6 +7,13 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## Booking emails (project note)
+
+- A new booking (online, phone or walk-in) emails the salon: `salon_email` from the admin settings, or `ADMIN_EMAIL` from `.env` if that is empty.
+- When the admin sets a booking to **cancelled**, a reason is required and the customer gets an email with that reason (only if they gave an email).
+- Emails are sent after the booking is saved. If sending fails, the error is written to `storage/logs/laravel.log` and the booking still works.
+- **Local development keeps `MAIL_MAILER=log`** in `.env`: no real email is sent, the full message is written to `storage/logs/laravel.log`. Set real SMTP details only on the live server.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
