@@ -1,16 +1,59 @@
+/* =====================================
+   FONTS (local, same files as the website)
+===================================== */
+
+@font-face {
+    font-family: "Playfair Display";
+    src: url("../fonts/playfair-display-variable.woff2") format("woff2");
+    font-weight: 400 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Montserrat";
+    src: url("../fonts/montserrat-variable.woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
 
 /* =====================================
-   GENERAL SETTINGS
+   BRAND VARIABLES (same values as style.css :root)
+   Contrast checked (WCAG AA):
+   - #111013 on #F8F4EF  17:1     - white on #C02A66  5.6:1
+   - #51433F on white    10:1     - #C02A66 on white  5.6:1
+   - #C99A72 on #111013  7.3:1    - #E9DDD6 on #111013 14:1
 ===================================== */
 
 :root {
-    --admin-dark: #20242c;
-    --admin-sidebar: #171a21;
-    --admin-accent: #c69b72;
-    --admin-background: #f5f6f8;
-    --admin-text: #30343b;
-    --admin-muted: #89909b;
-    --admin-white: #ffffff;
+    --primary: #111013;
+    --background: #F8F4EF;
+    --rose-gold: #C99A72;
+    --signature-pink-dark: #C02A66;
+    --soft-blush: #EADBD5;
+    --text-primary: #111013;
+    --text-secondary: #51433F;
+    --white: #FFFFFF;
+    --field-border: #8C7A74;
+
+    --font-heading: "Playfair Display", Georgia, serif;
+    --font-body: "Montserrat", system-ui, sans-serif;
+
+    --bs-body-font-family: var(--font-body);
+    --bs-body-color: var(--text-primary);
+    --bs-body-bg: var(--background);
+    --bs-heading-color: var(--text-primary);
+    --bs-secondary-color: var(--text-secondary);
+    --bs-secondary-rgb: 81, 67, 63;
+    --bs-primary: #C02A66;
+    --bs-primary-rgb: 192, 42, 102;
+    --bs-link-color: #C02A66;
+    --bs-link-color-rgb: 192, 42, 102;
+    --bs-link-hover-color: #111013;
+    --bs-link-hover-color-rgb: 17, 16, 19;
+    --bs-border-color: var(--soft-blush);
+    --bs-focus-ring-color: rgba(192, 42, 102, 0.35);
 }
 
 * {
@@ -19,12 +62,46 @@
 
 body {
     margin: 0;
-    font-family: Arial, sans-serif;
-    color: var(--admin-text);
+    font-family: var(--font-body);
+    color: var(--text-primary);
+    background: var(--background);
+}
+
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6 {
+    font-family: var(--font-heading);
+    color: var(--text-primary);
+}
+
+/* Muted text must stay readable (Bootstrap's grey is too weak) */
+.text-muted,
+.text-body-secondary {
+    color: var(--text-secondary) !important;
+}
+
+a {
+    color: var(--signature-pink-dark);
+}
+
+a:hover {
+    color: var(--primary);
+}
+
+/* Visible keyboard focus everywhere */
+a:focus-visible,
+button:focus-visible,
+.btn:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible,
+.form-check-input:focus-visible,
+summary:focus-visible {
+    outline: 3px solid var(--signature-pink-dark);
+    outline-offset: 2px;
+    box-shadow: none;
 }
 
 .admin-body {
-    background: var(--admin-background);
+    background: var(--background);
 }
 
 /* =====================================
@@ -43,23 +120,30 @@ body {
 .admin-sidebar {
     width: 250px;
     min-width: 250px;
-    background: var(--admin-sidebar);
-    color: var(--admin-white);
+    background: var(--primary);
+    color: var(--white);
     display: flex;
     flex-direction: column;
     min-height: 100vh;
 }
 
 .sidebar-brand {
-    padding: 25px 20px;
-    font-size: 21px;
-    font-weight: bold;
-    border-bottom: 1px solid #343943;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 20px;
+    font-family: var(--font-heading);
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--white);
+    border-bottom: 1px solid #3A3439;
 }
 
-.sidebar-brand i {
-    color: var(--admin-accent);
-    margin-right: 10px;
+.sidebar-logo {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+    flex-shrink: 0;
 }
 
 .sidebar-nav {
@@ -71,18 +155,32 @@ body {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 13px 15px;
-    margin-bottom: 5px;
-    border-radius: 7px;
+    padding: 12px 15px;
+    margin-bottom: 4px;
+    border-radius: 8px;
+    border-left: 3px solid transparent;
     text-decoration: none;
-    color: #c7cbd2;
+    color: #E9DDD6;
     font-size: 14px;
-    transition: 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .sidebar-link:hover {
-    background: #303540;
-    color: var(--admin-white);
+    background: #2A252B;
+    color: var(--white);
+}
+
+.sidebar-link.active {
+    background: #2A252B;
+    color: var(--rose-gold);
+    border-left-color: var(--rose-gold);
+    font-weight: 600;
+}
+
+.sidebar-link:focus-visible,
+.sidebar-logout:focus-visible {
+    outline: 3px solid var(--rose-gold);
+    outline-offset: -3px;
 }
 
 .sidebar-link i {
@@ -91,18 +189,24 @@ body {
 
 .sidebar-footer {
     padding: 15px;
-    border-top: 1px solid #343943;
+    border-top: 1px solid #3A3439;
 }
 
 .sidebar-logout {
     width: 100%;
     background: transparent;
     border: none;
-    color: #ff9999;
+    border-radius: 8px;
+    color: #F2B3C9;
     text-align: left;
     padding: 12px;
     cursor: pointer;
     font-size: 14px;
+}
+
+.sidebar-logout:hover {
+    background: #2A252B;
+    color: var(--white);
 }
 
 .sidebar-logout i {
@@ -120,12 +224,17 @@ body {
 
 .admin-topbar {
     min-height: 75px;
-    background: var(--admin-white);
+    background: var(--white);
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding: 15px 30px;
-    border-bottom: 1px solid #e8e9ec;
+    border-bottom: 1px solid var(--soft-blush);
+}
+
+.admin-topbar h5 {
+    font-family: var(--font-heading);
+    font-size: 22px;
 }
 
 .admin-user {
@@ -133,11 +242,12 @@ body {
     align-items: center;
     gap: 10px;
     font-size: 14px;
+    color: var(--text-secondary);
 }
 
 .admin-user i {
     font-size: 23px;
-    color: var(--admin-accent);
+    color: var(--signature-pink-dark);
 }
 
 .admin-content {
@@ -145,14 +255,97 @@ body {
 }
 
 /* =====================================
+   CARDS, TABLES, FORMS, BUTTONS
+===================================== */
+
+.card {
+    background: var(--white);
+    border: 1px solid var(--soft-blush);
+    border-radius: 16px;
+    box-shadow: 0 3px 15px rgba(17, 16, 19, 0.05);
+}
+
+.card-header {
+    background: transparent;
+    border-bottom: 1px solid var(--soft-blush);
+    font-family: var(--font-heading);
+}
+
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-border-color: var(--soft-blush);
+    --bs-table-color: var(--text-primary);
+}
+
+.table > thead th {
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+
+.form-label {
+    font-weight: 600;
+}
+
+.form-control,
+.form-select {
+    border: 1px solid var(--field-border);
+    border-radius: 10px;
+    color: var(--text-primary);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--signature-pink-dark);
+    outline: 3px solid var(--signature-pink-dark);
+    outline-offset: 1px;
+    box-shadow: none;
+}
+
+.btn {
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+.btn-primary,
+.btn-dark {
+    --bs-btn-color: #FFFFFF;
+    --bs-btn-bg: #C02A66;
+    --bs-btn-border-color: #C02A66;
+    --bs-btn-hover-color: #FFFFFF;
+    --bs-btn-hover-bg: #111013;
+    --bs-btn-hover-border-color: #111013;
+    --bs-btn-active-color: #FFFFFF;
+    --bs-btn-active-bg: #111013;
+    --bs-btn-active-border-color: #111013;
+    --bs-btn-disabled-bg: #C02A66;
+    --bs-btn-disabled-border-color: #C02A66;
+    --bs-btn-focus-shadow-rgb: 192, 42, 102;
+}
+
+.btn-outline-primary,
+.btn-outline-dark,
+.btn-outline-secondary {
+    --bs-btn-color: #C02A66;
+    --bs-btn-border-color: #C02A66;
+    --bs-btn-hover-color: #FFFFFF;
+    --bs-btn-hover-bg: #C02A66;
+    --bs-btn-hover-border-color: #C02A66;
+    --bs-btn-active-color: #FFFFFF;
+    --bs-btn-active-bg: #A0215A;
+    --bs-btn-active-border-color: #A0215A;
+}
+
+.btn:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+}
+
+/* =====================================
    DASHBOARD CARDS
 ===================================== */
 
 .dashboard-card {
-    border: none;
-    border-radius: 12px;
-    background: var(--admin-white);
-    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.04);
+    border-radius: 16px;
     transition: transform 0.2s ease;
 }
 
@@ -165,19 +358,31 @@ body {
 }
 
 .dashboard-card h6 {
-    color: var(--admin-muted);
+    color: var(--text-secondary);
     margin-top: 15px;
+    font-family: var(--font-body);
     font-size: 14px;
 }
 
 .dashboard-card h3 {
-    font-weight: bold;
+    font-weight: 700;
     margin-top: 8px;
 }
 
 .dashboard-icon {
     font-size: 27px;
-    color: var(--admin-accent);
+    color: var(--signature-pink-dark);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dashboard-card,
+    .sidebar-link {
+        transition: none;
+    }
+
+    .dashboard-card:hover {
+        transform: none;
+    }
 }
 
 /* =====================================
@@ -185,23 +390,19 @@ body {
 ===================================== */
 
 .admin-login-page {
-    background: linear-gradient(135deg, #20242c, #414957);
+    background: var(--primary);
+    background: radial-gradient(circle at top, #2A252B, var(--primary) 70%);
 }
 
 .admin-login-page .card {
-    border-radius: 16px !important;
+    border-radius: 20px !important;
+    border: 1px solid var(--rose-gold);
 }
 
-.admin-login-page .bi-scissors {
-    color: var(--admin-accent);
-}
-
-.admin-login-page .btn-dark {
-    background: var(--admin-dark);
-}
-
-.admin-login-page .btn-dark:hover {
-    background: #343b48;
+.admin-login-logo {
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
 }
 
 /* =====================================
@@ -216,9 +417,8 @@ body {
     }
 
     .sidebar-brand {
-        text-align: center;
-        padding: 20px 5px;
-        font-size: 20px;
+        justify-content: center;
+        padding: 14px 5px;
     }
 
     .sidebar-brand span,
