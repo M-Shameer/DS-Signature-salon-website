@@ -353,11 +353,11 @@ Any page → `layouts/app.blade.php` → `<x-site.footer />` → `Footer` class 
 - `app/Http/Requests/StoreContactRequest.php`: name (max 100), email (`email:rfc`, max 150), phone (optional, NZ format), subject (max 150), message (10–2000), and the honeypot `website` must be empty (`prohibited`).
 - Success: **Post/Redirect/Get** back to `/contact#contact-form` with a green "Thank you" alert; the fields are empty again. Error: Laravel sends the visitor back with the errors under each field (`<x-site.field-error>`) and their typed input (`old()`).
 - `app/Support/Site/NzPhone.php`: the NZ phone rule (`REGEX`) and `normalize()`, written once for the contact, booking and manage-booking forms.
-- Saving: `ContactController::saveMessage()` is the **one place** where C3 adds `ContactMessage::create($data)`. For now nothing is stored and nothing personal is written to the log.
+- Saving: `ContactController@store` calls `ContactMessage::create($request->safe()->only([...]))`; the message lands in `contact_messages` (`is_read` = false) and shows in the admin list at `/admin/contact-messages`. The honeypot field is never saved.
 - The "coming soon" alert and `js-coming-soon` class were removed from the contact form.
 
 **Request flow**
-Browser `POST /contact` → middleware (CSRF check, `throttle`) → `routes/web.php` → `StoreContactRequest` validates (fails → redirect back with errors + old input) → `ContactController@store` takes `$request->safe()->only([...])` → `saveMessage()` → redirect to `contact` with `success` → `GET /contact` shows the alert.
+Browser `POST /contact` → middleware (CSRF check, `throttle`) → `routes/web.php` → `StoreContactRequest` validates (fails → redirect back with errors + old input) → `ContactController@store` takes `$request->safe()->only([...])` → `ContactMessage::create()` → redirect to `contact` with `success` → `GET /contact` shows the alert.
 
 ### Booking flow with demo slots and pricing (done, C4 with demo data)
 
