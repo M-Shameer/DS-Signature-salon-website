@@ -7,7 +7,7 @@ use App\Models\User;
 use Tests\TestCase;
 
 /**
- * Navbar "Manage My Booking" link, and the clickable admin dashboard summary cards.
+ * Navbar "My Booking" pill/link, logo text from config('salon.name'), and the clickable admin dashboard summary cards.
  */
 class NavAndDashboardCardsTest extends TestCase
 {
@@ -24,21 +24,54 @@ class NavAndDashboardCardsTest extends TestCase
         ]);
     }
 
-    public function test_navbar_has_manage_my_booking_link(): void
+    // Only the <header> part of a page (the footer has its own "Manage My Booking" link).
+    private function header(string $url): string
     {
-        // The same <ul> is the desktop menu and the mobile (collapsed) menu.
-        $this->get(route('home'))
-            ->assertOk()
-            ->assertSee('<a href="'.route('booking.manage').'"', false)
-            ->assertSee('Manage My Booking');
+        $html = $this->get($url)->assertOk()->getContent();
+        $start = strpos($html, '<header class="site-header');
+
+        return substr($html, $start, strpos($html, '</header>') - $start);
     }
 
-    public function test_manage_my_booking_link_is_active_on_its_page(): void
+    public function test_navbar_has_no_manage_my_booking_link(): void
     {
-        $this->get(route('booking.manage'))
-            ->assertOk()
-            ->assertSee('class="nav-link active"', false)
-            ->assertSee('aria-current="page" >Manage My Booking</a>', false);
+        $this->assertStringNotContainsString('Manage My Booking', $this->header(route('home')));
+    }
+
+    public function test_desktop_navbar_has_my_booking_pill(): void
+    {
+        $this->assertStringContainsString(
+            'class="btn btn-outline-primary btn-sm rounded-pill nav-booking-pill d-none d-xl-inline-block ms-xl-2"',
+            $this->header(route('home'))
+        );
+    }
+
+    public function test_mobile_menu_has_my_booking_link(): void
+    {
+        $header = $this->header(route('home'));
+
+        $this->assertStringContainsString('<li class="nav-item d-xl-none">', $header);
+        $this->assertStringContainsString('<a href="'.route('booking.manage').'"', $header);
+        $this->assertSame(2, substr_count($header, '>My Booking</a>'));
+    }
+
+    public function test_my_booking_link_and_pill_are_active_on_its_page(): void
+    {
+        $header = $this->header(route('booking.manage'));
+
+        $this->assertStringContainsString('class="nav-link active"', $header);
+        $this->assertStringContainsString('nav-booking-pill d-none d-xl-inline-block ms-xl-2 active"', $header);
+        $this->assertSame(2, substr_count($header, 'aria-current="page" >My Booking</a>'));
+    }
+
+    public function test_logo_text_comes_from_salon_name(): void
+    {
+        config(['salon.name' => 'Test Studio Hair & Nails']);
+        $header = $this->header(route('home'));
+
+        $this->assertStringContainsString('<span class="site-logo-name">Test Studio</span>', $header);
+        $this->assertStringContainsString('<span class="site-logo-sub">Hair &amp; Nails</span>', $header);
+        $this->assertStringNotContainsString('DS Signature', $header);
     }
 
     public function test_dashboard_shows_unread_and_total_messages(): void

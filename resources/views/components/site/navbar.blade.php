@@ -31,8 +31,13 @@
                     <x-site.nav-link route="team.index">Team</x-site.nav-link>
                     <x-site.nav-link route="gallery.index">Gallery</x-site.nav-link>
                     <x-site.nav-link route="contact">Contact</x-site.nav-link>
-                    <x-site.nav-link route="booking.manage">Manage My Booking</x-site.nav-link>
+                    {{-- Phones/tablets: a normal menu link. Wide screens show the "My Booking" pill instead. --}}
+                    <x-site.nav-link route="booking.manage" class="d-xl-none">My Booking</x-site.nav-link>
                 </ul>
+                {{-- Wide screens only: small outline pill next to "Book Appointment" --}}
+                <a href="{{ route('booking.manage') }}"
+                   @class(['btn btn-outline-primary btn-sm rounded-pill nav-booking-pill d-none d-xl-inline-block ms-xl-2', 'active' => request()->routeIs('booking.manage')])
+                   @if (request()->routeIs('booking.manage')) aria-current="page" @endif>My Booking</a>
                 <a href="{{ route('booking.create') }}" class="btn btn-primary ms-xl-2">
                     <i class="bi bi-calendar-heart" aria-hidden="true"></i>
                     Book Appointment

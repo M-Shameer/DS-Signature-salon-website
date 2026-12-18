@@ -145,7 +145,7 @@
 
                 <div class="col-lg-6">
                     <x-site.section-title eyebrow="About us" title="Your Signature Look Starts Here" align="left"
-                        text="At DIS Signature we take time to listen, then create a look that suits you and your lifestyle." />
+                        text="At DS Signature we take time to listen, then create a look that suits you and your lifestyle." />
 
                     <ul class="feature-list list-unstyled">
                         <li>

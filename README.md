@@ -1,4 +1,4 @@
-# DIS Signature Hair & Beauty Salon – Website
+# DS Signature Hair & Beauty Salon – Website
 
 Web Technologies semester project: a booking website for a hair & beauty salon in Auckland, New Zealand.
 One Laravel app with two parts:
