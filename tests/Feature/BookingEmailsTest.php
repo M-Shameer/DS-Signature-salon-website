@@ -3,9 +3,11 @@
 namespace Tests\Feature;
 
 use App\Mail\BookingCancelled;
+use App\Mail\BookingReceived;
 use App\Mail\NewBookingAdmin;
 use App\Models\Booking;
 use App\Models\User;
+use App\Services\BookingMailer;
 use App\Services\SettingService;
 use Database\Seeders\BusinessHourSeeder;
 use Illuminate\Support\Carbon;
@@ -68,6 +70,45 @@ class BookingEmailsTest extends TestCase
         Mail::assertSent(NewBookingAdmin::class, fn ($mail) => $mail->hasTo('salon@example.test') && ! $mail->hasTo('owner@example.test'));
     }
 
+    public function test_online_booking_emails_the_customer_a_received_message(): void
+    {
+        Mail::fake();
+
+        $booking = $this->bookOnline();
+
+        Mail::assertSent(BookingReceived::class, function ($mail) use ($booking) {
+            $html = $mail->render();
+
+            return $mail->hasTo('emma@example.co.nz') && $mail->booking->is($booking)
+                && str_contains($html, $booking->reference) && str_contains($html, '08/12/2026 at 10:00 am');
+        });
+    }
+
+    public function test_no_received_email_when_customer_has_no_email(): void
+    {
+        Mail::fake();
+        $booking = $this->bookOnline();
+        Mail::assertSent(BookingReceived::class, 1);
+
+        // Same rule the mailer uses: no address, no mail.
+        $booking->customer->update(['email' => null]);
+        app(BookingMailer::class)->received($booking->fresh());
+
+        Mail::assertSent(BookingReceived::class, 1);
+    }
+
+    public function test_admin_phone_booking_does_not_send_a_received_email(): void
+    {
+        Mail::fake();
+
+        $this->actingAs($this->admin())->post('/admin/appointments', [
+            'name' => 'Walk In', 'phone' => '021 555 0000', 'email' => 'walk@example.test', 'service_id' => 1,
+            'booking_date' => '2026-12-08', 'start_time' => '11:00', 'source' => 'phone',
+        ])->assertRedirect();
+
+        Mail::assertNotSent(BookingReceived::class);
+    }
+
     public function test_admin_phone_booking_also_emails_the_salon(): void
     {
         Mail::fake();
@@ -95,7 +136,7 @@ class BookingEmailsTest extends TestCase
     public function test_mail_failure_does_not_break_the_booking(): void
     {
         Mail::shouldReceive('to')->andThrow(new RuntimeException('SMTP down'));
-        Log::shouldReceive('error')->once();
+        Log::shouldReceive('error')->twice(); // salon mail + customer mail
 
         $booking = $this->bookOnline();
 

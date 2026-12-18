@@ -172,6 +172,7 @@ class BookingController extends Controller
 
         // The transaction is finished now, so a mail problem can't undo the booking.
         $this->mailer->newBooking($booking);
+        $this->mailer->received($booking);
 
         // Only this browser session may open the confirmation page for this booking.
         $request->session()->put('booking_id', $booking->id);
