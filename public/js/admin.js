@@ -1,4 +1,37 @@
+// Light/dark switch. js/theme.js already set the starting theme in <head>; here we only react to clicks.
+function setupThemeToggle() {
+    var button = document.getElementById('themeToggle');
+    var root = document.documentElement;
+
+    if (!button) {
+        return;
+    }
+
+    // aria-pressed="true" tells screen readers that dark mode is on.
+    function showState() {
+        var isDark = root.getAttribute('data-bs-theme') === 'dark';
+        button.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+    }
+
+    button.addEventListener('click', function () {
+        var newTheme = root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-bs-theme', newTheme);
+        showState();
+
+        try {
+            localStorage.setItem('theme', newTheme);
+        } catch (error) {
+            // Storage blocked: the theme still changes, it is just not remembered.
+        }
+    });
+
+    showState();
+    button.hidden = false;
+}
+
 document.addEventListener('DOMContentLoaded', function () {
+
+setupThemeToggle();
 
 document.querySelectorAll('[data-confirm]').forEach(function (button) {
     button.addEventListener('click', function (event) {
