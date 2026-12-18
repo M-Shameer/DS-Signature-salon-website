@@ -16,14 +16,24 @@
             <div class="row align-items-center g-5">
                 <div class="col-lg-6">
                     <p class="eyebrow">Premium Hair &amp; Beauty Salon · Manurewa, Auckland</p>
-                    <h1 class="hero-title">
-                        Look Good,
-                        <span class="hero-script">Feel Beautiful</span>
-                    </h1>
-                    <p class="hero-text">
-                        Expert care, premium products and a calm, welcoming space.
-                        Book your next appointment online in under a minute.
-                    </p>
+                    {{-- Hero title and text from Admin → Settings, otherwise the built-in wording --}}
+                    @if ($heroTitle)
+                        <h1 class="hero-title">{{ $heroTitle }}</h1>
+                    @else
+                        <h1 class="hero-title">
+                            Look Good,
+                            <span class="hero-script">Feel Beautiful</span>
+                        </h1>
+                    @endif
+                    @if ($heroText)
+                        {{-- e() escapes the text first, then nl2br only adds <br> tags, so this is safe --}}
+                        <p class="hero-text">{!! nl2br(e($heroText)) !!}</p>
+                    @else
+                        <p class="hero-text">
+                            Expert care, premium products and a calm, welcoming space.
+                            Book your next appointment online in under a minute.
+                        </p>
+                    @endif
                     <div class="d-flex flex-wrap gap-3">
                         <a href="{{ route('booking.create') }}" class="btn btn-primary btn-lg btn-arrow">
                             Book Appointment

@@ -8,6 +8,7 @@ use App\Models\Service;
 use App\Models\Staff;
 use App\Models\Testimonial;
 use App\Support\Site\SitePhotos;
+use App\Support\Site\SiteText;
 use Illuminate\View\View;
 
 class HomeController extends Controller
@@ -20,6 +21,9 @@ class HomeController extends Controller
             'heroImage' => SitePhotos::fromSetting('hero_image', 'hero'),
             'aboutImage' => SitePhotos::fromSetting('about_image', 'about'),
             'badgeUrl' => SitePhotos::badgeUrl(),
+            // Hero text from Admin → Settings; null = the view shows its built-in text.
+            'heroTitle' => SiteText::custom('hero_title'),
+            'heroText' => SiteText::custom('hero_text'),
             'categories' => Category::active()->orderBy('sort_order')->get(),
             'featuredServices' => Service::active()->featured()->orderBy('sort_order')->get(),
             'offers' => Offer::currentlyValid()->orderBy('ends_at')->get(),
