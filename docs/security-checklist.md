@@ -10,7 +10,7 @@ Tests are in `tests/Feature/Site/` (customer) and `tests/Feature/Admin/` (admin)
 |---|---|---|---|---|
 | C1 | CSRF | `@csrf` in every form; `fetch()` sends `X-CSRF-TOKEN` from the `<meta>` tag; GET routes never change data | `resources/views/**`, `public/js/booking.js`, `routes/web.php` | Done |
 | C2 | Validation | One Form Request per form with strict rules; controllers use `$request->safe()` / `validated()`, never `all()` | `app/Http/Requests/StoreBookingRequest.php`, `StoreContactRequest.php`, `LookupBookingRequest.php` | Done |
-| C3 | XSS | Only `{{ }}` in views (no `{!! !!}` anywhere); map iframe uses the validated `map_url` setting only | `resources/views/**` | Done |
+| C3 | XSS | Only `{{ }}` in views (no `{!! !!}` except the escaped `nl2br(e())` text in C19); map iframe uses the validated `map_url` setting only | `resources/views/**` | Done |
 | C4 | SQL injection | Eloquent and Query Builder only; no raw SQL with user input | `app/Http/Controllers/*.php`, `app/Services/**` | Done |
 | C5 | Price integrity | Price, discount and total come from `PricingService::calculate()` on the server; any price sent by the browser is ignored | `app/Services/PricingService.php`, `BookingService::create()` | Done |
 | C6 | No double bookings | Slot re-checked inside a DB transaction with `lockForUpdate()` before the booking is saved | `app/Services/BookingService.php` | Done |
@@ -25,6 +25,8 @@ Tests are in `tests/Feature/Site/` (customer) and `tests/Feature/Admin/` (admin)
 | C15 | External links | `target="_blank"` links use `rel="noopener noreferrer"` | `resources/views/layouts/app.blade.php`, `components/site/**` | Done |
 | C16 | Error pages | Custom 404/419/429/500 pages in the site style, nothing technical shown | `resources/views/errors/**` | Done |
 | C17 | No secrets in code | Settings and credentials come from `.env` (not in Git); `.env.example` has empty values | `.env.example`, `.gitignore` | Done |
+| C18 | Customer reviews | Only for a **completed** booking, proved by reference **and** phone; one review per booking (unique `booking_id`); one generic error for every refusal; honeypot; `throttle:3,1`; saved as not approved until the admin approves it; only first name + initial is published | `ReviewController.php`, `StoreReviewRequest.php`, `routes/web.php`, `CustomerReviewTest.php` | Done |
+| C19 | Content settings (hero, about, policy text) | Admin text is escaped with `e()` first, then `nl2br()` adds line breaks: the only `{!! !!}` in the site, and it never prints raw input; empty settings fall back to built-in text | `app/Support/Site/SiteText.php`, `pages/home`, `about`, `policies` views, `ContentSettingsTest.php` | Done (branch `feature/content-settings`, not yet in `develop`) |
 
 ## Admin panel
 
@@ -39,6 +41,9 @@ Tests are in `tests/Feature/Site/` (customer) and `tests/Feature/Admin/` (admin)
 | A7 | Audit trail | Important actions (deletes, online cancellations) are written to `activity_logs` | `app/Services/ActivityLogger.php` | Done |
 | A8 | Headers | Strict CSP on `/admin`, `nosniff`, `X-Frame-Options: DENY`, `Cache-Control: no-store` | `app/Http/Middleware/AdminSecurityHeaders.php` | Done |
 | A9 | Mark-as-read / delete | Only by explicit POST/PATCH/DELETE with CSRF, never by opening a page | `ContactMessageController.php` | Done |
+| A10 | Booking emails | Sent only after the booking transaction; a mail error is logged (reference only) and never breaks the booking; cancel reason required and max 500 chars; email views use `{{ }}` only; SMTP details only in `.env`; local `MAIL_MAILER=log` writes full messages to `storage/logs/laravel.log`, so that log stays out of Git and off the live server | `app/Services/BookingMailer.php`, `app/Mail/**`, `resources/views/emails/**`, `AppointmentController.php`, `BookingEmailsTest.php` | Done |
+| A11 | Dashboard cards | Behind `auth` + `admin`; cards show counts only (no customer details); each card is a plain GET link whose `date`/`status` filters are validated by `AppointmentController@index` | `DashboardController.php`, `resources/views/admin/dashboard.blade.php`, `NavAndDashboardCardsTest.php` | Done |
+| A12 | Review moderation | New reviews start unapproved; only approved ones show on the site (`Testimonial::approved()`); approve (edit form), update and delete only through resource routes (PUT/DELETE with CSRF) | `TestimonialController.php` | Done |
 
 ## Live server
 
