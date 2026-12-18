@@ -4,9 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ClosedDate;
+use App\Services\ActivityLogger;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
-use App\Services\ActivityLogger;
 
 class ClosedDateController extends Controller
 {
@@ -14,6 +14,7 @@ class ClosedDateController extends Controller
     public function index()
     {
         $records = ClosedDate::query()->orderBy('id')->paginate(15);
+
         return view('admin.closed-dates.index', compact('records'));
     }
 
@@ -21,6 +22,7 @@ class ClosedDateController extends Controller
     public function create()
     {
         $record = new ClosedDate;
+
         return view('admin.closed-dates.form', compact('record'));
     }
 
@@ -47,6 +49,8 @@ class ClosedDateController extends Controller
     {
         $data = $request->validate([
             'date' => 'required|date_format:Y-m-d',
+            'start_time' => 'nullable|date_format:H:i|required_with:end_time',
+            'end_time' => 'nullable|date_format:H:i|required_with:start_time|after:start_time',
             'reason' => 'nullable|string|max:255',
         ]);
         $duplicate = ClosedDate::where('date', $data['date']);
@@ -59,6 +63,7 @@ class ClosedDateController extends Controller
         $action = $record->exists ? 'updated' : 'created';
         $record->fill($data)->save();
         app(ActivityLogger::class)->log($action, $record);
+
         return redirect()->route('admin.closed-dates.index')->with('success', 'Record saved.');
     }
 
@@ -67,6 +72,7 @@ class ClosedDateController extends Controller
     {
         app(ActivityLogger::class)->log('deleted', $record);
         $record->delete();
+
         return redirect()->route('admin.closed-dates.index')->with('success', 'Record deleted.');
     }
 }

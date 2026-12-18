@@ -24,7 +24,7 @@ class HomeController extends Controller
             // Hero text from Admin → Settings; null = the view shows its built-in text.
             'heroTitle' => SiteText::custom('hero_title'),
             'heroText' => SiteText::custom('hero_text'),
-            'categories' => Category::active()->orderBy('sort_order')->get(),
+            'categories' => Category::active()->whereHas('services', fn ($query) => $query->active())->orderBy('sort_order')->get(),
             'featuredServices' => Service::active()->featured()->orderBy('sort_order')->get(),
             'offers' => Offer::currentlyValid()->orderBy('ends_at')->get(),
             'team' => Staff::active()->orderBy('sort_order')->get(),
