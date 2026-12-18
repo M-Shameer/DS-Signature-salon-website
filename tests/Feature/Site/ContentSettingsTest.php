@@ -42,7 +42,7 @@ class ContentSettingsTest extends TestCase
         $this->get('/about')->assertOk()
             ->assertSee('Family run since 2010 &lt;script&gt;', false)
             ->assertDontSee('<script>alert(1)</script>', false)
-            ->assertDontSee('DIS Signature began with a simple idea');
+            ->assertDontSee('DS Signature began with a simple idea');
 
         $this->get('/policies')->assertOk()
             ->assertSee('Book at least a day ahead.')
@@ -61,7 +61,7 @@ class ContentSettingsTest extends TestCase
             ->assertSee('<span class="hero-script">Feel Beautiful</span>', false)
             ->assertSee('Book your next appointment online in under a minute.');
 
-        $this->get('/about')->assertOk()->assertSee('DIS Signature began with a simple idea');
+        $this->get('/about')->assertOk()->assertSee('DS Signature began with a simple idea');
 
         $this->get('/policies')->assertOk()
             ->assertSee('Draft wording, to be confirmed by the salon.')

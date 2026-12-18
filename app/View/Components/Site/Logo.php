@@ -14,10 +14,22 @@ class Logo extends Component
 {
     public string $badgeUrl;
 
+    // Big top line of the text logo, e.g. "DS Signature".
+    public string $name;
+
+    // Small line below it, e.g. "Hair & Beauty Salon" (empty for a short name).
+    public string $sub;
+
     // Badge: uploaded in Admin → Settings, otherwise the badge file that ships with the site.
+    // Text: config('salon.name') split after the first two words:
+    // "DS Signature Hair & Beauty Salon" → "DS Signature" + "Hair & Beauty Salon".
     public function __construct()
     {
         $this->badgeUrl = SitePhotos::badgeUrl();
+
+        $words = preg_split('/\s+/', trim((string) config('salon.name')), -1, PREG_SPLIT_NO_EMPTY);
+        $this->name = implode(' ', array_slice($words, 0, 2));
+        $this->sub = implode(' ', array_slice($words, 2));
     }
 
     // The view that prints the logo.

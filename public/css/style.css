@@ -1,5 +1,5 @@
 /* =========================================================
-   DIS Signature Hair & Beauty Salon – customer site styles
+   DS Signature Hair & Beauty Salon – customer site styles
    Mobile-first: base styles are for phones, media queries add
    changes for bigger screens. Design rules: CLAUDE.md section 11.
    ========================================================= */
@@ -302,9 +302,15 @@ textarea:focus-visible,
     text-underline-offset: 8px;
 }
 
-/* Keep "Book Appointment" on one line in the wide navbar */
+/* Keep "Book Appointment" and "My Booking" on one line in the wide navbar */
 .navbar .btn {
     white-space: nowrap;
+}
+
+/* Small "My Booking" outline pill next to "Book Appointment" (wide screens only) */
+.nav-booking-pill {
+    padding: 0.3rem 0.85rem;
+    font-size: 0.85rem;
 }
 
 .navbar-toggler {
@@ -1441,8 +1447,46 @@ textarea:focus-visible,
         padding-right: 0.75rem;
     }
 
+    /* The wide menu never wraps to a second line */
+    .navbar-nav {
+        flex-wrap: nowrap;
+    }
+
     .page-header {
         padding: 5rem 0;
+    }
+}
+
+/* 1200–1399px: a little less space everywhere, so logo, links, both buttons
+   and the theme button still fit on ONE line */
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+    .site-logo {
+        gap: 0.5rem;
+    }
+
+    .site-logo-img {
+        width: 48px;
+        height: 48px;
+    }
+
+    .site-logo-name {
+        font-size: 1.25rem;
+    }
+
+    .site-logo-sub {
+        font-size: 0.6rem;
+        letter-spacing: 0.15em;
+    }
+
+    .navbar .nav-link {
+        padding-left: 0.375rem;
+        padding-right: 0.375rem;
+        font-size: 0.92rem;
+    }
+
+    .navbar .btn-primary {
+        padding-left: 0.875rem;
+        padding-right: 0.875rem;
     }
 }
 
