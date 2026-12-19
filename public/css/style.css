@@ -1,7 +1,7 @@
 /* =========================================================
    DS Signature Hair & Beauty Salon – customer site styles
    Mobile-first: base styles are for phones, media queries add
-   changes for bigger screens. Design rules: CLAUDE.md section 11.
+   changes for bigger screens. Design rules: AI assistant guide, section 11.
    ========================================================= */
 
 /* ---------- 1. Local fonts (no CDN) ---------- */
@@ -538,7 +538,7 @@ textarea:focus-visible,
     margin-bottom: 2rem;
 }
 
-/* "Feel Beautiful" in the script font, on its own line. Large pink text is allowed (CLAUDE.md 11). */
+/* "Feel Beautiful" in the script font, on its own line. Large pink text is allowed (AI assistant guide 11). */
 .hero-script {
     display: block;
     font-family: var(--font-script);

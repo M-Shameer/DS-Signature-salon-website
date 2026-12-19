@@ -3,14 +3,14 @@
 This guide explains the **customer (public) side** of the salon website: what every file does, how a request travels, what each phase built, how the site is kept secure, and likely viva questions.
 
 - Written in simple English, with Roman Urdu where it helps.
-- **Updated at the end of every phase** (rule in `CLAUDE.md`, Section 2).
+- **Updated at the end of every phase** (rule in the AI assistant guide, Section 2).
 - **Last updated:** forms branch (`feature/customer-forms`): address and map, working contact form, booking flow with demo slots and pricing, booking lookup and cancel.
 
 ---
 
 ## 1. Folder structure
 
-Only customer-side files are listed. Admin-side files belong to my partner (see `CLAUDE.md`, Section 4).
+Only customer-side files are listed. Admin-side files belong to my partner (see the AI assistant guide, Section 4).
 
 ### Routes and controllers
 
@@ -134,14 +134,14 @@ What happens when someone opens `https://site/about`:
 - 12 named GET routes and `PageController` with one method per page.
 - Master layout with navbar, footer, skip link, CSRF meta tag, title + meta description per page.
 - Placeholder views for all pages.
-- Design system (`CLAUDE.md`, Section 11): colours, local fonts, Bootstrap overrides, pill buttons, cards, dark footer.
+- Design system (the AI assistant guide, Section 11): colours, local fonts, Bootstrap overrides, pill buttons, cards, dark footer.
 - Logo: round badge + text in the navbar, full logo in the footer; favicon and Apple touch icon.
 - Sticky footer: `<body class="d-flex flex-column min-vh-100">` and `<main class="flex-grow-1">`, so short pages have no empty space under the footer.
 - Image sizes: `width`/`height` attributes and CSS `aspect-ratio` on the footer logo.
 - Docs: `docs/partner-requests.md`, this guide; editor settings.
 
 **Files created or changed**
-`routes/web.php`, `PageController.php`, `layouts/app.blade.php`, `components/site/{navbar,nav-link,logo,footer}.blade.php`, `pages/*.blade.php`, `booking/{create,manage}.blade.php`, `public/css/style.css`, `public/js/app.js`, `public/vendor/**`, `public/fonts/**`, `public/images/site/**`, `public/favicon.ico`, `public/apple-touch-icon.png`, `CLAUDE.md`, `docs/*`, `.vscode/settings.json`. Deleted: `resources/views/welcome.blade.php`.
+`routes/web.php`, `PageController.php`, `layouts/app.blade.php`, `components/site/{navbar,nav-link,logo,footer}.blade.php`, `pages/*.blade.php`, `booking/{create,manage}.blade.php`, `public/css/style.css`, `public/js/app.js`, `public/vendor/**`, `public/fonts/**`, `public/images/site/**`, `public/favicon.ico`, `public/apple-touch-icon.png`, the AI assistant guide, `docs/*`, `.vscode/settings.json`. Deleted: `resources/views/welcome.blade.php`.
 
 **Why these choices**
 - **Local files, not CDN:** the CSP allows only our own domain; no third party sees our visitors; the site works without the CDN.
@@ -163,7 +163,7 @@ What happens when someone opens `https://site/about`:
 - `docs/partner-requests.md`: added `summary`, `photo_url`, `valid_until` date cast, `about_image`.
 
 **Files created or changed**
-New: `HomeController.php`, `components/site/{section-title,service-card,offer-card,staff-card}.blade.php`. Changed: `routes/web.php`, `PageController.php` (removed `home()`), `pages/home.blade.php`, `public/css/style.css`, `public/js/app.js`, `docs/partner-requests.md`, `CLAUDE.md` (`@for` allowed for star loops).
+New: `HomeController.php`, `components/site/{section-title,service-card,offer-card,staff-card}.blade.php`. Changed: `routes/web.php`, `PageController.php` (removed `home()`), `pages/home.blade.php`, `public/css/style.css`, `public/js/app.js`, `docs/partner-requests.md`, the AI assistant guide (`@for` allowed for star loops).
 
 **Why these choices**
 - **Dummy data as objects, not arrays:** `(object) ['name' => ...]` lets views write `$service->name`, exactly like an Eloquent model. In C3 only the controller changes; the views and components stay the same.
@@ -591,7 +591,7 @@ Browser `POST /contact` → middleware (CSRF check, `throttle`) → `routes/web.
 
 ## 5. Design system
 
-Full rules: `CLAUDE.md`, Section 11.
+Full rules: the AI assistant guide, Section 11.
 
 ### Colours (`public/css/style.css`, `:root`)
 
