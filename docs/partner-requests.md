@@ -54,6 +54,7 @@ Done with the names in `SettingService::DEFAULTS` (e.g. `salon_phone`, `salon_em
 | 13d | Address as separate settings: `street_address`, `suburb`, `city`, `postcode`, `country` (plus the one-line `address`), `latitude`, `longitude`, `map_url` (Google Maps embed link), and a new `directions_url` (short Google Maps link for "Get directions"). Please validate `map_url` as `https://www.google.com/maps/…` or `https://www.google.com/maps?…`, and `directions_url` as `https://maps.app.goo.gl/…` or `https://www.google.com/maps…` when saving | Contact page map + directions button, footer link, JSON-LD `PostalAddress` + `geo`. Real values are in `config/salon.php` until C3 | Done |
 | 19 | Admin uploads for photos: `hero_image` and `about_image` settings, a `photo` on each staff member, and gallery images (`gallery_images`) | Demo photos (Pexels) sit in `public/images/site/photos/` as WebP until C3; in C3 the pages read the uploaded files instead (see `docs/photo-credits.md`) | Done |
 | 13a | Salon owner confirms the wording of booking, cancellation and privacy policies and FAQ answers | Current text is a draft written by the developer | Policies, FAQ | Pending |
+| 20 | Settings for `slogan`, an appointments note ("Appointments & Walk-ins Welcome"), a TikTok display name and a mobile number (WhatsApp is only a link today); a "from price" flag on `services` | Real salon content; `SalonContentSeeder` had to skip these | Footer, contact page, service cards | Pending |
 
 ## 3. Security / config
 
