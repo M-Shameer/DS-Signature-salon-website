@@ -42,6 +42,7 @@ class SiteConfigService
             'address' => 'salon_address', 'street_address' => 'street_address', 'suburb' => 'suburb',
             'city' => 'city', 'postcode' => 'postcode', 'map_url' => 'map_url', 'directions_url' => 'directions_url',
             'whatsapp_url' => 'whatsapp_url',
+            'slogan' => 'slogan', 'walk_ins_note' => 'walk_ins_note',
         ];
         foreach ($text as $configKey => $settingKey) {
             $value = trim((string) $get($settingKey));

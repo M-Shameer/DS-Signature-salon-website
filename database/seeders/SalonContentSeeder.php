@@ -42,7 +42,11 @@ class SalonContentSeeder extends Seeder
                 'salon_phone' => '09 214 9628',
                 'salon_address' => '19 Station Road, Manurewa, Auckland',
             ],
-            'content' => ['hero_text' => 'Your Beauty, Our Priority'],
+            'content' => [
+                'hero_text' => 'Your Beauty, Our Priority',
+                'slogan' => 'Look Good • Feel Good • Be You',
+                'walk_ins_note' => 'Appointments & Walk-ins Welcome',
+            ],
             'social' => [
                 'whatsapp_url' => 'https://wa.me/64210647348',
                 'tiktok_url' => '',
@@ -137,6 +141,9 @@ class SalonContentSeeder extends Seeder
         // Shown in the "featured services" section of the home page.
         $featured = ['Hair Style Cut', 'Full Hair Colour', 'Full Facial', 'Makeup'];
 
+        // The listed price is only the starting price ("From $45.00").
+        $startingPrice = ['Hair Style Cut', 'Full Hair Colour', 'Full Head Highlights + Toner', 'Half Head Highlights + Toner', 'Makeup'];
+
         $interval = (int) setting('slot_interval', 30);
         $staff = Staff::active()->get();
         $services = [];
@@ -149,6 +156,7 @@ class SalonContentSeeder extends Seeder
                         'category_id' => $categories[$categoryName]->id,
                         'name' => $name,
                         'price' => $price,
+                        'price_is_from' => in_array($name, $startingPrice, true),
                         'duration_minutes' => (int) ceil(($minutes + self::BUFFER_MINUTES) / $interval) * $interval,
                         'is_featured' => in_array($name, $featured, true),
                         'is_active' => true,

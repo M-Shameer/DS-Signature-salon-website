@@ -8,6 +8,9 @@
                 <img src="{{ $logoUrl }}"
                      alt="{{ config('salon.name') }} logo"
                      class="footer-logo" width="220" height="150" loading="lazy">
+                @if (config('salon.slogan'))
+                    <p>{{ config('salon.slogan') }}</p>
+                @endif
                 <x-site.social-links />
             </div>
 
@@ -48,6 +51,9 @@
                         <li><span class="hours-day">{{ $row['short_label'] }}</span> {{ $row['hours'] }}</li>
                     @endforeach
                 </ul>
+                @if (config('salon.walk_ins_note'))
+                    <p>{{ config('salon.walk_ins_note') }}</p>
+                @endif
             </div>
 
             <div class="col-12 col-md-6 col-xl-3">

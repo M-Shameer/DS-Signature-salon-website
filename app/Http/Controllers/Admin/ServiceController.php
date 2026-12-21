@@ -48,6 +48,7 @@ class ServiceController extends Controller
             'price' => ['required', 'numeric', 'min:0', 'max:99999999.99'],
             'duration_minutes' => ['required', 'integer', 'min:1', 'max:1440'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'price_is_from' => ['nullable', 'boolean'],
             'is_featured' => ['nullable', 'boolean'],
             'is_active' => ['nullable', 'boolean'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
@@ -57,6 +58,7 @@ class ServiceController extends Controller
             $data['image'] = app(ImageOptimizer::class)->store($request->file('image'), 'services');
         }
 
+        $data['price_is_from'] = $request->boolean('price_is_from');
         $data['is_featured'] = $request->boolean('is_featured');
         $data['is_active'] = $request->boolean('is_active');
         $data['sort_order'] = $data['sort_order'] ?? 0;
@@ -87,6 +89,7 @@ class ServiceController extends Controller
             'price' => ['required', 'numeric', 'min:0', 'max:99999999.99'],
             'duration_minutes' => ['required', 'integer', 'min:1', 'max:1440'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'price_is_from' => ['nullable', 'boolean'],
             'is_featured' => ['nullable', 'boolean'],
             'is_active' => ['nullable', 'boolean'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
@@ -97,6 +100,7 @@ class ServiceController extends Controller
 
         }
 
+        $data['price_is_from'] = $request->boolean('price_is_from');
         $data['is_featured'] = $request->boolean('is_featured');
         $data['is_active'] = $request->boolean('is_active');
         $data['sort_order'] = $data['sort_order'] ?? 0;

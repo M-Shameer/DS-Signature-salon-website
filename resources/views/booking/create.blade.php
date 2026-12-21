@@ -52,12 +52,13 @@
                     @foreach ($services as $service)
                         <label class="choice">
                             <input type="radio" class="form-check-input" name="item" value="service:{{ $service->id }}" required
-                                   data-name="{{ $service->name }}" data-price="${{ number_format($service->price, 2) }}"
+                                   data-name="{{ $service->name }}" data-price="{{ $service->price_label }}"
+                                   data-price-from="{{ $service->price_is_from ? 'From ' : '' }}"
                                    data-staff="{{ $service->staff_list }}"
                                    @if ($selectedItem === 'service:'.$service->id) checked @endif>
                             <span class="flex-grow-1">{{ $service->name }}
                                 <span class="d-block small text-secondary">{{ $service->formatted_duration }}</span></span>
-                            <span class="fw-semibold">${{ number_format($service->price, 2) }}</span>
+                            <span class="fw-semibold">{{ $service->price_label }}</span>
                         </label>
                     @endforeach
 

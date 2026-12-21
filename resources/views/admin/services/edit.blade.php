@@ -84,6 +84,13 @@
                         @error('price')
                             <div class="text-danger">{{ $message }}</div>
                         @enderror
+
+                        <div class="form-check mt-2">
+                            <input type="hidden" name="price_is_from" value="0">
+                            <input type="checkbox" name="price_is_from" value="1" class="form-check-input" id="price_is_from"
+                                   @checked(old('price_is_from', $service->price_is_from))>
+                            <label class="form-check-label" for="price_is_from">Price starts from</label>
+                        </div>
                     </div>
 
                     <!-- Duration -->

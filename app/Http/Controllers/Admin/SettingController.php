@@ -34,6 +34,7 @@ class SettingController extends Controller
             // Only a Google Maps embed link may go into the contact page iframe.
             'map_url' => ['nullable', 'url:https', 'max:2000', 'regex:#^https://www\\.google\\.com/maps(/embed)?[/?]#'], 'longitude' => 'nullable|numeric|between:-180,180',
             'hero_title' => 'nullable|string|max:255', 'hero_text' => 'nullable|string|max:3000',
+            'slogan' => 'nullable|string|max:255', 'walk_ins_note' => 'nullable|string|max:255',
         ];
         foreach (['whatsapp_url', 'instagram_url', 'tiktok_url', 'facebook_url', 'directions_url'] as $key) {
             $rules[$key] = 'nullable|url:https|max:2000';
