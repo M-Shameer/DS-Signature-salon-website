@@ -21,8 +21,10 @@ use Illuminate\Support\Str;
 class SalonContentSeeder extends Seeder
 {
     // Appointments can run 15-20 minutes over. SlotService has no gap setting,
-    // so this is added to every service and rounded up to the slot interval.
+    // so this is added to every service and rounded up to the 15-minute slot interval.
     private const BUFFER_MINUTES = 15;
+
+    private const SLOT_MINUTES = 15;
 
     public function run(): void
     {
@@ -43,6 +45,7 @@ class SalonContentSeeder extends Seeder
                 'salon_address' => '19 Station Road, Manurewa, Auckland',
             ],
             'content' => ['hero_text' => 'Your Beauty, Our Priority'],
+            'booking' => ['slot_interval' => (string) self::SLOT_MINUTES],
             'social' => [
                 'whatsapp_url' => 'https://wa.me/64210647348',
                 'tiktok_url' => '',
@@ -137,7 +140,6 @@ class SalonContentSeeder extends Seeder
         // Shown in the "featured services" section of the home page.
         $featured = ['Hair Style Cut', 'Full Hair Colour', 'Full Facial', 'Makeup'];
 
-        $interval = (int) setting('slot_interval', 30);
         $staff = Staff::active()->get();
         $services = [];
 
@@ -149,7 +151,7 @@ class SalonContentSeeder extends Seeder
                         'category_id' => $categories[$categoryName]->id,
                         'name' => $name,
                         'price' => $price,
-                        'duration_minutes' => (int) ceil(($minutes + self::BUFFER_MINUTES) / $interval) * $interval,
+                        'duration_minutes' => (int) ceil(($minutes + self::BUFFER_MINUTES) / self::SLOT_MINUTES) * self::SLOT_MINUTES,
                         'is_featured' => in_array($name, $featured, true),
                         'is_active' => true,
                         'sort_order' => count($services) + 1,
