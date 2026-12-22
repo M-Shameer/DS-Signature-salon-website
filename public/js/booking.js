@@ -411,6 +411,11 @@ document.addEventListener('DOMContentLoaded', function () {
         goTo(current - 1);
     });
 
+    // "Change" next to the preselected service or package: back to step 1.
+    form.querySelector('.js-change-item').addEventListener('click', function () {
+        goTo(0);
+    });
+
     applyButton.addEventListener('click', applyCode);
 
     // Enter inside the promo code box checks the code (instead of going to the next step).
@@ -484,6 +489,10 @@ document.addEventListener('DOMContentLoaded', function () {
     // Back from the server with errors: open the step with the first error.
     if (document.querySelector('.js-booking-errors')) {
         showStep(firstStepWithError());
+    } else if (chosenItem()) {
+        // Opened from "Book this" (?service= or ?package=): the choice is made, so start on the stylist step.
+        form.querySelector('.js-selected-item').hidden = false;
+        showStep(1);
     } else {
         showStep(0);
     }
