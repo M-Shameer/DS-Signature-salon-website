@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\BusinessHour;
 use App\Models\Category;
 use App\Models\Offer;
 use App\Models\Package;
@@ -13,7 +14,7 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
 /**
- * The salon's real content: contact details, categories, services and packages.
+ * The salon's real content: contact details, opening hours, categories, services and packages.
  * Demo rows are switched off, never deleted. Safe to run more than once.
  *
  * Not part of DatabaseSeeder. Run it yourself:  php artisan db:seed --class=SalonContentSeeder
@@ -29,6 +30,7 @@ class SalonContentSeeder extends Seeder
     public function run(): void
     {
         $this->settings();
+        $this->businessHours();
         $services = $this->services($this->categories());
         $this->packages($services);
         $this->hideDemoContent();
@@ -60,6 +62,23 @@ class SalonContentSeeder extends Seeder
             foreach ($values as $key => $value) {
                 Setting::updateOrCreate(['key' => $key], ['value' => $value, 'group' => $group]);
             }
+        }
+    }
+
+    // Open every day, 9 am to 5 pm, no break (day_of_week: 0 = Sunday).
+    private function businessHours(): void
+    {
+        foreach (range(0, 6) as $day) {
+            BusinessHour::updateOrCreate(
+                ['day_of_week' => $day],
+                [
+                    'is_open' => true,
+                    'open_time' => '09:00:00',
+                    'close_time' => '17:00:00',
+                    'break_start' => null,
+                    'break_end' => null,
+                ]
+            );
         }
     }
 
