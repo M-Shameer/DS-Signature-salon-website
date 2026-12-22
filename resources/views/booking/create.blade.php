@@ -73,10 +73,15 @@
                             <span class="fw-semibold">${{ number_format($package->price, 2) }}</span>
                         </label>
                     @endforeach
+
+                    <p class="small text-secondary mt-3 mb-0">Want more than one service? Choose a package, or mention it in the notes.</p>
                 </fieldset>
 
                 <fieldset class="booking-step" data-title="Stylist">
                     <legend tabindex="-1">2. Choose a stylist</legend>
+                    {{-- Shown by booking.js when the page opened with ?service= or ?package= --}}
+                    <p class="js-selected-item" hidden>Selected: <strong data-summary="item"></strong> —
+                        <button type="button" class="btn btn-link p-0 align-baseline js-change-item">Change</button></p>
                     <x-site.field-error name="staff_id" class="d-block mb-2" />
                     <x-site.alert type="warning" class="js-staff-note" role="status" hidden>
                         Your chosen stylist does not do this one, so "Any stylist" is selected.
