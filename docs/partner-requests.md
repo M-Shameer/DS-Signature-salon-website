@@ -55,7 +55,7 @@ Done with the names in `SettingService::DEFAULTS` (e.g. `salon_phone`, `salon_em
 | 19 | Admin uploads for photos: `hero_image` and `about_image` settings, a `photo` on each staff member, and gallery images (`gallery_images`) | Demo photos (Pexels) sit in `public/images/site/photos/` as WebP until C3; in C3 the pages read the uploaded files instead (see `docs/photo-credits.md`) | Done |
 | 13a | Salon owner confirms the wording of booking, cancellation and privacy policies and FAQ answers | Current text is a draft written by the developer | Policies, FAQ | Pending |
 | 20 | Settings for a TikTok display name and a mobile number (WhatsApp is only a link today) | Real salon content | Footer, contact page | Pending |
-| 21 | One buffer per **booking**, not per service: package duration should be the sum of base service minutes + 15, rounded to 15 (a duration column or setting used by `Package` and `SlotService`) | `Package` and `SlotService` add up the service durations, so each included service carries its own buffer | Booking slots for packages | Pending |
+| 21 | One buffer per **booking**, not per service: package duration should be the sum of base service minutes + 15, rounded to 15 (a duration column or setting used by `Package` and `SlotService`) | `Package` and `SlotService` add up the service durations, so each included service carries its own buffer | Booking slots for packages | Partly done: nullable `packages.duration_minutes` added (fix/booking-staff-preselect-and-package-time); `Package` and `SlotService` use it when > 0, else the sum. Admin package form field still needed |
 
 ## 3. Security / config
 

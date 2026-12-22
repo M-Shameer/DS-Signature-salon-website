@@ -3,8 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
 
 class Package extends Model
@@ -16,6 +16,7 @@ class Package extends Model
         'slug',
         'description',
         'price',
+        'duration_minutes',
         'image',
         'valid_from',
         'valid_until',
@@ -67,9 +68,14 @@ class Package extends Model
         return round(max(0, $this->original_price - (float) $this->price), 2);
     }
 
-    // Total time of all included services.
-    public function getDurationMinutesAttribute(): int
+    // Booking length: the package's own duration_minutes when set (> 0),
+    // otherwise the total time of all included services.
+    public function getDurationMinutesAttribute(mixed $value): int
     {
+        if ((int) $value > 0) {
+            return (int) $value;
+        }
+
         return (int) $this->services->sum('duration_minutes');
     }
 

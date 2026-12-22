@@ -28,6 +28,9 @@ document.addEventListener('DOMContentLoaded', function () {
     // true only when "Apply" accepted the code that is in the box right now.
     var codeAccepted = false;
     var current = 0;
+    // true when the stylist came from "Book with {name}" (?staff=) and can do the chosen item:
+    // then the stylist step is skipped and the date step shows "Stylist: {name} — Change".
+    var skipStaffStep = !errorBox && staffChosen();
 
     // We check one step at a time ourselves, so hidden steps do not block the form.
     form.noValidate = true;
@@ -119,6 +122,16 @@ document.addEventListener('DOMContentLoaded', function () {
         return true;
     }
 
+    // Step 1 → step 3 when the stylist step is skipped, otherwise the next step.
+    function nextIndex() {
+        return current === 0 && skipStaffStep ? 2 : current + 1;
+    }
+
+    // Step 3 → step 1 when the stylist step was skipped, otherwise the step before.
+    function previousIndex() {
+        return current === 2 && skipStaffStep ? 0 : current - 1;
+    }
+
     function goTo(index) {
         showStep(index);
         // Move keyboard and screen reader users to the new step.
@@ -140,6 +153,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function checked(name) {
         return form.querySelector('input[name="' + name + '"]:checked');
+    }
+
+    // A real stylist is chosen (not "Any stylist").
+    function staffChosen() {
+        var radio = checked('staff_id');
+        return radio !== null && radio.value !== '';
     }
 
     function checkedData(name, key) {
@@ -212,9 +231,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (wasReset) {
             form.querySelector('input[name="staff_id"][value=""]').checked = true;
+            // The chosen stylist cannot do it, so the visitor must see the stylist step.
+            skipStaffStep = false;
         }
 
         form.querySelector('.js-staff-note').hidden = !wasReset;
+        form.querySelector('.js-selected-staff').hidden = !skipStaffStep;
     }
 
     // ---------- Step 4: free times ----------
@@ -403,17 +425,24 @@ document.addEventListener('DOMContentLoaded', function () {
 
     nextButton.addEventListener('click', function () {
         if (stepIsValid()) {
-            goTo(current + 1);
+            goTo(nextIndex());
         }
     });
 
     backButton.addEventListener('click', function () {
-        goTo(current - 1);
+        goTo(previousIndex());
     });
 
     // "Change" next to the preselected service or package: back to step 1.
     form.querySelector('.js-change-item').addEventListener('click', function () {
         goTo(0);
+    });
+
+    // "Change" next to the preselected stylist: show the stylist step again (no more skipping).
+    form.querySelector('.js-change-staff').addEventListener('click', function () {
+        skipStaffStep = false;
+        form.querySelector('.js-selected-staff').hidden = true;
+        goTo(1);
     });
 
     applyButton.addEventListener('click', applyCode);
@@ -468,7 +497,7 @@ document.addEventListener('DOMContentLoaded', function () {
         // Pressing Enter on an earlier step moves forward instead of sending the form.
         if (current < steps.length - 1) {
             event.preventDefault();
-            goTo(current + 1);
+            goTo(nextIndex());
             return;
         }
 
@@ -490,9 +519,10 @@ document.addEventListener('DOMContentLoaded', function () {
     if (document.querySelector('.js-booking-errors')) {
         showStep(firstStepWithError());
     } else if (chosenItem()) {
-        // Opened from "Book this" (?service= or ?package=): the choice is made, so start on the stylist step.
+        // Opened from "Book this" (?service= or ?package=): the choice is made, so start on the stylist step,
+        // or on the date step when "?staff=" also chose a stylist who can do it.
         form.querySelector('.js-selected-item').hidden = false;
-        showStep(1);
+        showStep(skipStaffStep ? 2 : 1);
     } else {
         showStep(0);
     }
