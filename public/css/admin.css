@@ -531,46 +531,118 @@ summary:focus-visible {
    RESPONSIVE DESIGN
 ===================================== */
 
-@media (max-width: 768px) {
+/* Tablets and phones (under 992px): the sidebar becomes a top bar.
+   Row 1: logo + Logout. Row 2: every menu link WITH its label, scrolling sideways inside the bar. */
+@media (max-width: 991.98px) {
+    .admin-wrapper {
+        display: block;
+    }
 
     .admin-sidebar {
-        width: 75px;
-        min-width: 75px;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        grid-template-areas:
+            "brand footer"
+            "nav nav";
+        align-items: center;
+        width: 100%;
+        min-width: 0;
+        min-height: 0;
+        overflow: visible;
     }
 
     .sidebar-brand {
-        justify-content: center;
-        padding: 14px 5px;
+        grid-area: brand;
+        padding: 10px 16px;
+        border-bottom: 0;
     }
 
-    .sidebar-brand span,
-    .sidebar-link span {
-        display: none;
-    }
-
-    .sidebar-link {
-        justify-content: center;
-        padding: 15px 5px;
-    }
-
-    .sidebar-link i {
-        font-size: 20px;
+    .sidebar-footer {
+        grid-area: footer;
+        padding: 6px 12px;
+        border-top: 0;
     }
 
     .sidebar-logout {
-        text-align: center;
+        width: auto;
+        min-height: 2.75rem;
+        padding: 10px 14px;
+        white-space: nowrap;
     }
 
-    .sidebar-logout i {
+    .sidebar-nav {
+        grid-area: nav;
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 4px;
+        padding: 8px 12px;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        border-top: 1px solid #3A3439;
+        scrollbar-width: thin;
+    }
+
+    .sidebar-link {
+        flex: 0 0 auto;
+        min-height: 2.75rem;
         margin: 0;
+        padding: 10px 14px;
+        white-space: nowrap;
     }
 
     .admin-topbar {
-        padding: 15px;
+        padding: 12px 16px;
     }
 
     .admin-content {
-        padding: 18px;
+        padding: 18px 16px;
+    }
+
+    /* Touch sizes: fields, small buttons and checkboxes are at least 40-44 px */
+    .form-control:not(textarea),
+    .form-select {
+        min-height: 2.75rem;
+    }
+
+    .btn,
+    .btn-sm {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 2.5rem;
+    }
+
+    .form-check {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        min-height: 2.75rem;
+        padding-left: 0;
+    }
+
+    .form-check .form-check-input {
+        flex-shrink: 0;
+        float: none;
+        width: 1.25rem;
+        height: 1.25rem;
+        margin: 0;
+    }
+
+    .form-check .form-check-label {
+        display: flex;
+        align-items: center;
+        align-self: stretch;
+        min-height: 2.75rem;
+    }
+
+    /* Search / filter forms (field + checkbox + button in one row) wrap instead of overflowing */
+    .admin-content form.d-flex {
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .admin-content form.d-flex .form-control {
+        flex: 1 1 12rem;
     }
 }
 
@@ -578,12 +650,3 @@ summary:focus-visible {
 #admin-login-card {width:100%;max-width:430px;}
 .admin-sidebar {overflow-y:auto;}
 .admin-prewrap {white-space:pre-wrap; overflow-wrap:anywhere;}
-@media (max-width: 767px) {
-  .admin-wrapper {display:block;}
-  .admin-sidebar {width:100%;min-width:0;min-height:0;}
-  .sidebar-nav {display:flex;flex-wrap:wrap;padding:8px;gap:2px;}
-  .sidebar-link {padding:8px;margin:0;}
-  .sidebar-brand,.sidebar-footer {padding:10px;}
-  .admin-topbar {padding:12px;}
-  .admin-content {padding:12px;}
-}

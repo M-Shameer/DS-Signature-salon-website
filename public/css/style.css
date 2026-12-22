@@ -1637,3 +1637,54 @@ textarea:focus-visible,
         scroll-behavior: auto !important;
     }
 }
+
+/* ---------- 12. Touch sizes and fixed-button clearance (responsive audit) ---------- */
+/* Phones and tablets (the hamburger menu range): every field, chip and link is at least 44 px tall. */
+@media (max-width: 1199.98px) {
+    .form-control:not(textarea),
+    .form-select {
+        min-height: 2.75rem;
+    }
+
+    .filter-btn {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.75rem;
+    }
+
+    /* The title link grows its tap area without moving the card text (padding and margin cancel out) */
+    .card-title-link {
+        display: inline-block;
+        padding-block: 0.6rem;
+        margin-block: -0.6rem;
+    }
+
+    /* Phone and email links on the contact page: bigger tap area, same line spacing */
+    .check-list a {
+        display: inline-block;
+        padding-block: 0.6rem;
+        margin-block: -0.6rem;
+    }
+
+    /* ".modal-header .btn-close" is Bootstrap's own rule, so it is named here to win */
+    .btn-close,
+    .modal-header .btn-close {
+        padding: 0.75rem;
+        background-position: center;
+    }
+
+    /* "Book Appointment" and "My Booking" inside the opened menu */
+    .navbar .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 2.75rem;
+    }
+}
+
+/* From 768px the round WhatsApp button floats bottom right: leave room under the footer so it never covers the last links */
+@media (min-width: 768px) {
+    .site-footer {
+        padding-bottom: 5.5rem;
+    }
+}
