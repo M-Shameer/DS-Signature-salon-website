@@ -3,19 +3,19 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
 
 class Service extends Model
 {
+    // Get all packages containing this service.
+    public function packages(): BelongsToMany
+    {
+        return $this->belongsToMany(Package::class);
+    }
 
-// Get all packages containing this service.
-public function packages(): BelongsToMany
-{
-    return $this->belongsToMany(Package::class);
-}
     use SoftDeletes;
 
     protected $fillable = [
@@ -25,6 +25,7 @@ public function packages(): BelongsToMany
         'description',
         'summary',
         'price',
+        'price_is_from',
         'duration_minutes',
         'image',
         'is_featured',
@@ -36,6 +37,7 @@ public function packages(): BelongsToMany
     {
         return [
             'price' => 'decimal:2',
+            'price_is_from' => 'boolean',
             'duration_minutes' => 'integer',
             'is_featured' => 'boolean',
             'is_active' => 'boolean',
@@ -62,6 +64,12 @@ public function packages(): BelongsToMany
     public function staff(): BelongsToMany
     {
         return $this->belongsToMany(Staff::class);
+    }
+
+    // "$45.00", or "From $45.00" when the price is only the starting price.
+    public function getPriceLabelAttribute(): string
+    {
+        return ($this->price_is_from ? 'From ' : '').'$'.number_format((float) $this->price, 2);
     }
 
     // "45 min", "1 hr", "1 hr 30 min" for cards (views must not calculate).

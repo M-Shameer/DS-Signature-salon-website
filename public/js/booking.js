@@ -352,8 +352,10 @@ document.addEventListener('DOMContentLoaded', function () {
         getJson(applyButton.dataset.url, params)
             .then(function (data) {
                 codeAccepted = data.code_applied;
-                setSummary('original', money(data.original), '');
-                setSummary('final', money(data.final), '');
+                // Keep the word "From" for a starting price.
+                var from = checkedData('item', 'priceFrom') || '';
+                setSummary('original', from + money(data.original), '');
+                setSummary('final', from + money(data.final), '');
                 setDiscount(data.discount);
 
                 if (codeAccepted) {

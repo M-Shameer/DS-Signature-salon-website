@@ -21,7 +21,7 @@
                     {{ $service->formatted_duration }}
                 </p>
                 <p class="service-price mb-0">
-                    ${{ number_format($service->price, 2) }}
+                    {{ $service->price_label }}
                     <span class="price-note">GST incl.</span>
                 </p>
             </div>

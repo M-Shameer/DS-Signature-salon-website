@@ -14,6 +14,9 @@ $whatsappUrl = 'https://wa.me/64210647348';
 return [
     'name' => 'DS Signature Hair & Beauty Salon',
     'tagline' => 'Look Good, Feel Beautiful',
+    // Shown in the footer. Empty = hidden.
+    'slogan' => '',
+    'walk_ins_note' => '',
 
     // "phone" is what people read; "phone_link" is what the phone dials (no spaces).
     'phone' => '+64 210 647 348',

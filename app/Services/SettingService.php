@@ -41,6 +41,8 @@ class SettingService
         'hero_title' => 'Look Good, Feel Beautiful',
         'hero_text' => 'Expert care, premium products and a calm, welcoming space. Book your next appointment online in under a minute.',
         'about_text' => '',
+        'slogan' => '',
+        'walk_ins_note' => '',
         'booking_policy' => '',
         'cancellation_policy' => '',
         'privacy_policy' => '',
