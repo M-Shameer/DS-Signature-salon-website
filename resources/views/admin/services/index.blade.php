@@ -111,7 +111,7 @@
 
                                 <td>{{ $service->category?->name ?? '—' }}</td>
 
-                                <td>NZ${{ number_format((float) $service->price, 2) }}</td>
+                                <td>{{ $service->price_label }}</td>
 
                                 <td>{{ $service->formatted_duration }}</td>
 
@@ -142,7 +142,7 @@
 
                                         <form action="{{ route('admin.services.destroy', $service) }}"
                                               method="POST"
-                                              data-confirm="Are you sure you want to delete this service?">
+                                              data-form-confirm="Are you sure you want to delete this service?">
                                             @csrf
                                             @method('DELETE')
 
