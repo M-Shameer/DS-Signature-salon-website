@@ -1,0 +1,589 @@
+/* =====================================
+   FONTS (local, same files as the website)
+===================================== */
+
+@font-face {
+    font-family: "Playfair Display";
+    src: url("../fonts/playfair-display-variable.woff2") format("woff2");
+    font-weight: 400 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Montserrat";
+    src: url("../fonts/montserrat-variable.woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* =====================================
+   BRAND VARIABLES (same values as style.css :root)
+   Contrast checked (WCAG AA):
+   - #111013 on #F8F4EF  17:1     - white on #C02A66  5.6:1
+   - #51433F on white    10:1     - #C02A66 on white  5.6:1
+   - #C99A72 on #111013  7.3:1    - #E9DDD6 on #111013 14:1
+===================================== */
+
+:root {
+    --primary: #111013;
+    --background: #F8F4EF;
+    --rose-gold: #C99A72;
+    --signature-pink-dark: #C02A66;
+    --soft-blush: #EADBD5;
+    --text-primary: #111013;
+    --text-secondary: #51433F;
+    --white: #FFFFFF;
+    --field-border: #8C7A74;
+    --surface: #FFFFFF;
+    --line: #EADBD5;
+    --link: #C02A66;
+    --link-hover: #111013;
+    --btn-hover-bg: #111013;
+    --outline-text: #C02A66;
+
+    --font-heading: "Playfair Display", Georgia, serif;
+    --font-body: "Montserrat", system-ui, sans-serif;
+
+    --bs-body-font-family: var(--font-body);
+    --bs-body-color: var(--text-primary);
+    --bs-body-bg: var(--background);
+    --bs-heading-color: var(--text-primary);
+    --bs-secondary-color: var(--text-secondary);
+    --bs-secondary-rgb: 81, 67, 63;
+    --bs-primary: #C02A66;
+    --bs-primary-rgb: 192, 42, 102;
+    --bs-link-color: var(--link);
+    --bs-link-color-rgb: 192, 42, 102;
+    --bs-link-hover-color: #111013;
+    --bs-link-hover-color-rgb: 17, 16, 19;
+    --bs-border-color: var(--line);
+    --bs-focus-ring-color: rgba(192, 42, 102, 0.35);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: var(--font-body);
+    color: var(--text-primary);
+    background: var(--background);
+}
+
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6 {
+    font-family: var(--font-heading);
+    color: var(--text-primary);
+}
+
+/* Muted text must stay readable (Bootstrap's grey is too weak) */
+.text-muted,
+.text-body-secondary {
+    color: var(--text-secondary) !important;
+}
+
+a {
+    color: var(--link);
+}
+
+a:hover {
+    color: var(--link-hover);
+}
+
+/* Visible keyboard focus everywhere */
+a:focus-visible,
+button:focus-visible,
+.btn:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible,
+.form-check-input:focus-visible,
+summary:focus-visible {
+    outline: 3px solid var(--link);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+.admin-body {
+    background: var(--background);
+}
+
+/* =====================================
+   ADMIN LAYOUT
+===================================== */
+
+.admin-wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* =====================================
+   SIDEBAR
+===================================== */
+
+.admin-sidebar {
+    width: 250px;
+    min-width: 250px;
+    background: var(--primary);
+    color: var(--white);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 20px;
+    font-family: var(--font-heading);
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--white);
+    border-bottom: 1px solid #3A3439;
+}
+
+.sidebar-logo {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.sidebar-nav {
+    padding: 20px 12px;
+    flex: 1;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 15px;
+    margin-bottom: 4px;
+    border-radius: 8px;
+    border-left: 3px solid transparent;
+    text-decoration: none;
+    color: #E9DDD6;
+    font-size: 14px;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.sidebar-link:hover {
+    background: #2A252B;
+    color: var(--white);
+}
+
+.sidebar-link.active {
+    background: #2A252B;
+    color: var(--rose-gold);
+    border-left-color: var(--rose-gold);
+    font-weight: 600;
+}
+
+.sidebar-link:focus-visible,
+.sidebar-logout:focus-visible {
+    outline: 3px solid var(--rose-gold);
+    outline-offset: -3px;
+}
+
+.sidebar-link i {
+    font-size: 17px;
+}
+
+.sidebar-footer {
+    padding: 15px;
+    border-top: 1px solid #3A3439;
+}
+
+.sidebar-logout {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    color: #F2B3C9;
+    text-align: left;
+    padding: 12px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.sidebar-logout:hover {
+    background: #2A252B;
+    color: var(--white);
+}
+
+.sidebar-logout i {
+    margin-right: 10px;
+}
+
+/* =====================================
+   MAIN CONTENT
+===================================== */
+
+.admin-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.admin-topbar {
+    min-height: 75px;
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 15px 30px;
+    border-bottom: 1px solid var(--line);
+}
+
+.admin-topbar h5 {
+    font-family: var(--font-heading);
+    font-size: 22px;
+}
+
+.admin-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.admin-user i {
+    font-size: 23px;
+    color: var(--link);
+}
+
+.admin-content {
+    padding: 30px;
+}
+
+/* =====================================
+   CARDS, TABLES, FORMS, BUTTONS
+===================================== */
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 3px 15px rgba(17, 16, 19, 0.05);
+}
+
+.card-header {
+    background: transparent;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--font-heading);
+}
+
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-border-color: var(--line);
+    --bs-table-color: var(--text-primary);
+}
+
+.table > thead th {
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+
+.form-label {
+    font-weight: 600;
+}
+
+.form-control,
+.form-select {
+    background-color: var(--surface);
+    border: 1px solid var(--field-border);
+    border-radius: 10px;
+    color: var(--text-primary);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--link);
+    outline: 3px solid var(--link);
+    outline-offset: 1px;
+    box-shadow: none;
+}
+
+.btn {
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+.btn-primary,
+.btn-dark {
+    --bs-btn-color: #FFFFFF;
+    --bs-btn-bg: #C02A66;
+    --bs-btn-border-color: #C02A66;
+    --bs-btn-hover-color: #FFFFFF;
+    --bs-btn-hover-bg: var(--btn-hover-bg);
+    --bs-btn-hover-border-color: var(--btn-hover-bg);
+    --bs-btn-active-color: #FFFFFF;
+    --bs-btn-active-bg: var(--btn-hover-bg);
+    --bs-btn-active-border-color: var(--btn-hover-bg);
+    --bs-btn-disabled-bg: #C02A66;
+    --bs-btn-disabled-border-color: #C02A66;
+    --bs-btn-focus-shadow-rgb: 192, 42, 102;
+}
+
+.btn-outline-primary,
+.btn-outline-dark,
+.btn-outline-secondary {
+    --bs-btn-color: var(--outline-text);
+    --bs-btn-border-color: var(--outline-text);
+    --bs-btn-hover-color: #FFFFFF;
+    --bs-btn-hover-bg: #C02A66;
+    --bs-btn-hover-border-color: #C02A66;
+    --bs-btn-active-color: #FFFFFF;
+    --bs-btn-active-bg: #A0215A;
+    --bs-btn-active-border-color: #A0215A;
+}
+
+.btn:focus-visible {
+    outline: 3px solid var(--link-hover);
+    outline-offset: 2px;
+}
+
+/* =====================================
+   DASHBOARD CARDS
+===================================== */
+
+.dashboard-card {
+    border-radius: 16px;
+    transition: transform 0.2s ease;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-3px);
+}
+
+.dashboard-card .card-body {
+    padding: 24px;
+}
+
+.dashboard-card h6 {
+    color: var(--text-secondary);
+    margin-top: 15px;
+    font-family: var(--font-body);
+    font-size: 14px;
+}
+
+.dashboard-card h3 {
+    font-weight: 700;
+    margin-top: 8px;
+}
+
+.dashboard-icon {
+    font-size: 27px;
+    color: var(--link);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dashboard-card,
+    .sidebar-link {
+        transition: none;
+    }
+
+    .dashboard-card:hover {
+        transform: none;
+    }
+}
+
+/* =====================================
+   LOGIN PAGE
+===================================== */
+
+.admin-login-page {
+    background: var(--primary);
+    background: radial-gradient(circle at top, #2A252B, var(--primary) 70%);
+}
+
+.admin-login-page .card {
+    border-radius: 20px !important;
+    border: 1px solid var(--rose-gold);
+}
+
+/* The login page has no top bar, so its toggle sits in the corner */
+.admin-login-toggle {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+}
+
+.admin-login-logo {
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+}
+
+/* =====================================
+   DARK MODE (html data-bs-theme="dark", set by js/theme.js)
+   Same colours as the website. Contrast (WCAG AA, all 4.5:1 or more):
+   - #F3ECE8 on #151317 15.6:1     - #CDBFB9 on #1F1B21 10:1
+   - #F27BAA on #151317 7.3:1      - #F27BAA on #1F1B21 6.6:1
+   - white on #A0215A   7.7:1      - #9C8A84 field border on #1F1B21 4.7:1
+===================================== */
+
+:root[data-bs-theme="dark"] {
+    --background: #151317;
+    --surface: #1F1B21;
+    --line: #3B3237;
+    --text-primary: #F3ECE8;
+    --text-secondary: #CDBFB9;
+    --field-border: #9C8A84;
+    --link: #F27BAA;
+    --link-hover: #F3ECE8;
+    --btn-hover-bg: #A0215A;
+    --outline-text: #F27BAA;
+
+    --bs-body-color: #F3ECE8;
+    --bs-body-bg: #151317;
+    --bs-emphasis-color: #F3ECE8;
+    --bs-secondary-rgb: 205, 191, 185;
+    --bs-link-color-rgb: 242, 123, 170;
+    --bs-link-hover-color-rgb: 243, 236, 232;
+    --bs-focus-ring-color: rgba(242, 123, 170, 0.4);
+    --bs-secondary-bg: var(--line);
+    --bs-tertiary-bg: var(--surface);
+}
+
+[data-bs-theme="dark"] .card {
+    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.4);
+}
+
+[data-bs-theme="dark"] .form-control::placeholder {
+    color: var(--text-secondary);
+    opacity: 1;
+}
+
+/* Disabled / read-only fields keep readable text */
+[data-bs-theme="dark"] .form-control:disabled,
+[data-bs-theme="dark"] .form-select:disabled,
+[data-bs-theme="dark"] .form-control[readonly] {
+    background-color: var(--line);
+    color: var(--text-primary);
+}
+
+/* The sidebar is already dark; a line separates it from the page */
+[data-bs-theme="dark"] .admin-sidebar {
+    border-right: 1px solid var(--line);
+}
+
+/* Bootstrap's info badge uses white text on light cyan; dark text is readable */
+.badge.bg-info {
+    color: #111013 !important;
+}
+
+/* =====================================
+   THEME TOGGLE (sun / moon button)
+   Moon shows in light mode, sun shows in dark mode.
+===================================== */
+
+.admin-topbar-tools {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.theme-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 1px solid var(--field-border);
+    border-radius: 50%;
+    background-color: var(--surface);
+    color: var(--text-primary);
+    font-size: 1.1rem;
+    cursor: pointer;
+}
+
+.theme-toggle[hidden] {
+    display: none;
+}
+
+.theme-toggle:hover {
+    color: var(--link);
+    border-color: var(--link);
+}
+
+.theme-toggle:focus-visible {
+    outline: 3px solid var(--link);
+    outline-offset: 3px;
+}
+
+.theme-icon-sun,
+[data-bs-theme="dark"] .theme-icon-moon {
+    display: none;
+}
+
+[data-bs-theme="dark"] .theme-icon-sun {
+    display: inline-block;
+}
+
+/* =====================================
+   RESPONSIVE DESIGN
+===================================== */
+
+@media (max-width: 768px) {
+
+    .admin-sidebar {
+        width: 75px;
+        min-width: 75px;
+    }
+
+    .sidebar-brand {
+        justify-content: center;
+        padding: 14px 5px;
+    }
+
+    .sidebar-brand span,
+    .sidebar-link span {
+        display: none;
+    }
+
+    .sidebar-link {
+        justify-content: center;
+        padding: 15px 5px;
+    }
+
+    .sidebar-link i {
+        font-size: 20px;
+    }
+
+    .sidebar-logout {
+        text-align: center;
+    }
+
+    .sidebar-logout i {
+        margin: 0;
+    }
+
+    .admin-topbar {
+        padding: 15px;
+    }
+
+    .admin-content {
+        padding: 18px;
+    }
+}
+
+.admin-thumb {max-width:150px; max-height:100px; object-fit:contain;}
+#admin-login-card {width:100%;max-width:430px;}
+.admin-sidebar {overflow-y:auto;}
+.admin-prewrap {white-space:pre-wrap; overflow-wrap:anywhere;}
+@media (max-width: 767px) {
+  .admin-wrapper {display:block;}
+  .admin-sidebar {width:100%;min-width:0;min-height:0;}
+  .sidebar-nav {display:flex;flex-wrap:wrap;padding:8px;gap:2px;}
+  .sidebar-link {padding:8px;margin:0;}
+  .sidebar-brand,.sidebar-footer {padding:10px;}
+  .admin-topbar {padding:12px;}
+  .admin-content {padding:12px;}
+}
