@@ -448,6 +448,12 @@ textarea:focus-visible,
     font-size: 1.4rem;
 }
 
+.footer-staff-link {
+    margin-left: 0.75rem;
+    font-size: 0.8rem;
+    opacity: 0.8;
+}
+
 .footer-bottom {
     border-top: 1px solid rgba(201, 154, 114, 0.3);
     margin: 3rem 0 0;
@@ -1572,9 +1578,15 @@ textarea:focus-visible,
     }
 
     .navbar .nav-link {
-        padding-left: 0.375rem;
-        padding-right: 0.375rem;
-        font-size: 0.92rem;
+        padding-left: 0.3rem;
+        padding-right: 0.3rem;
+        font-size: 0.9rem;
+    }
+
+    /* Root cause of the overflow: the 1140px container is too narrow for logo + 8 links + 2 buttons + theme button,
+       so the theme button stuck out of it. Here the navbar container may use the full width instead. */
+    .navbar > .container {
+        max-width: 100%;
     }
 
     .navbar .btn-primary {

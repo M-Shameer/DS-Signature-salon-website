@@ -68,6 +68,6 @@
             </div>
         </div>
 
-        <p class="footer-bottom">&copy; {{ date('Y') }} {{ config('salon.name') }}. All prices in NZD, GST incl.</p>
+        <p class="footer-bottom">&copy; {{ date('Y') }} {{ config('salon.name') }}. All prices in NZD, GST incl. <a href="{{ route('login.redirect') }}" class="footer-staff-link">Staff Login</a></p>
     </div>
 </footer>

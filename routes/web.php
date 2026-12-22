@@ -58,3 +58,5 @@ Route::post('/review', [ReviewController::class, 'store'])
     ->name('review.store');
 Route::get('/policies', [PageController::class, 'policies'])->name('policies');
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+// Short staff address: sends to the existing admin login page (admin auth is unchanged).
+Route::get('/login', fn () => redirect()->route('admin.login'))->name('login.redirect');

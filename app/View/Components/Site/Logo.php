@@ -21,15 +21,29 @@ class Logo extends Component
     public string $sub;
 
     // Badge: uploaded in Admin → Settings, otherwise the badge file that ships with the site.
-    // Text: config('salon.name') split after the first two words:
-    // "DS Signature Hair & Beauty Salon" → "DS Signature" + "Hair & Beauty Salon".
+    // Text: config('salon.name') split in two lines (see splitName()).
     public function __construct()
     {
         $this->badgeUrl = SitePhotos::badgeUrl();
 
-        $words = preg_split('/\s+/', trim((string) config('salon.name')), -1, PREG_SPLIT_NO_EMPTY);
-        $this->name = implode(' ', array_slice($words, 0, 2));
-        $this->sub = implode(' ', array_slice($words, 2));
+        [$this->name, $this->sub] = self::splitName((string) config('salon.name'));
+    }
+
+    // Line 1 = text before the first "Hair", line 2 = the rest:
+    // "D | S Signature Hair & Beauty Salon" → "D | S Signature" + "Hair & Beauty Salon".
+    // Without a "Hair" word after other text, it falls back to the old rule:
+    // first two words on line 1, the rest on line 2.
+    public static function splitName(string $name): array
+    {
+        $name = trim($name);
+
+        if (preg_match('/^(.+?)\s+(Hair\b.*)$/su', $name, $m)) {
+            return [trim($m[1]), trim($m[2])];
+        }
+
+        $words = preg_split('/\s+/', $name, -1, PREG_SPLIT_NO_EMPTY);
+
+        return [implode(' ', array_slice($words, 0, 2)), implode(' ', array_slice($words, 2))];
     }
 
     // The view that prints the logo.
