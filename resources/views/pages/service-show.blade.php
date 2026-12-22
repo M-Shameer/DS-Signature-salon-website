@@ -37,7 +37,7 @@
                             {{ $service->formatted_duration }}
                         </p>
                         <p class="service-price">
-                            ${{ number_format($service->price, 2) }}
+                            {{ $service->price_label }}
                             <span class="small text-secondary fw-normal">GST incl.</span>
                         </p>
                         <a href="{{ route('booking.create', ['service' => $service->slug]) }}" class="btn btn-primary btn-lg w-100">Book this</a>

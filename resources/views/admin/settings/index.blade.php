@@ -36,6 +36,8 @@
 <section class="card card-body mb-3"><h4>Website content</h4><div class="row g-3">
 <div class="col-md-6"><label for="hero_title" class="form-label">Hero title</label><input class="form-control" type="text" id="hero_title" name="hero_title" value="{{ old('hero_title', $settings['hero_title']) }}"></div>
 <div class="col-md-6"><label for="hero_text" class="form-label">Hero text</label><textarea class="form-control" id="hero_text" name="hero_text" rows="4">{{ old('hero_text', $settings['hero_text']) }}</textarea></div>
+<div class="col-md-6"><label for="slogan" class="form-label">Slogan</label><input class="form-control" type="text" id="slogan" name="slogan" maxlength="255" value="{{ old('slogan', $settings['slogan']) }}"></div>
+<div class="col-md-6"><label for="walk_ins_note" class="form-label">Walk-ins note</label><input class="form-control" type="text" id="walk_ins_note" name="walk_ins_note" maxlength="255" value="{{ old('walk_ins_note', $settings['walk_ins_note']) }}"></div>
 <div class="col-md-6"><label for="about_text" class="form-label">About text</label><textarea class="form-control" id="about_text" name="about_text" rows="4">{{ old('about_text', $settings['about_text']) }}</textarea></div>
 <div class="col-md-6"><label for="booking_policy" class="form-label">Booking policy</label><textarea class="form-control" id="booking_policy" name="booking_policy" rows="4">{{ old('booking_policy', $settings['booking_policy']) }}</textarea></div>
 <div class="col-md-6"><label for="cancellation_policy" class="form-label">Cancellation policy</label><textarea class="form-control" id="cancellation_policy" name="cancellation_policy" rows="4">{{ old('cancellation_policy', $settings['cancellation_policy']) }}</textarea></div>
