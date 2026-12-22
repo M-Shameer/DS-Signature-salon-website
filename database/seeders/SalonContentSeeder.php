@@ -21,8 +21,10 @@ use Illuminate\Support\Str;
 class SalonContentSeeder extends Seeder
 {
     // Appointments can run 15-20 minutes over. SlotService has no gap setting,
-    // so this is added to every service and rounded up to the slot interval.
+    // so this is added to every service and rounded up to the 15-minute slot interval.
     private const BUFFER_MINUTES = 15;
+
+    private const SLOT_MINUTES = 15;
 
     public function run(): void
     {
@@ -47,6 +49,7 @@ class SalonContentSeeder extends Seeder
                 'slogan' => 'Look Good • Feel Good • Be You',
                 'walk_ins_note' => 'Appointments & Walk-ins Welcome',
             ],
+            'booking' => ['slot_interval' => (string) self::SLOT_MINUTES],
             'social' => [
                 'whatsapp_url' => 'https://wa.me/64210647348',
                 'tiktok_url' => '',
@@ -144,7 +147,6 @@ class SalonContentSeeder extends Seeder
         // The listed price is only the starting price ("From $45.00").
         $startingPrice = ['Hair Style Cut', 'Full Hair Colour', 'Full Head Highlights + Toner', 'Half Head Highlights + Toner', 'Makeup'];
 
-        $interval = (int) setting('slot_interval', 30);
         $staff = Staff::active()->get();
         $services = [];
 
@@ -157,7 +159,7 @@ class SalonContentSeeder extends Seeder
                         'name' => $name,
                         'price' => $price,
                         'price_is_from' => in_array($name, $startingPrice, true),
-                        'duration_minutes' => (int) ceil(($minutes + self::BUFFER_MINUTES) / $interval) * $interval,
+                        'duration_minutes' => (int) ceil(($minutes + self::BUFFER_MINUTES) / self::SLOT_MINUTES) * self::SLOT_MINUTES,
                         'is_featured' => in_array($name, $featured, true),
                         'is_active' => true,
                         'sort_order' => count($services) + 1,
