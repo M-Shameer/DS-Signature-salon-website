@@ -1151,6 +1151,13 @@ textarea:focus-visible,
     font-weight: 600;
 }
 
+/* Bootstrap reboot floats legends and clears only the next sibling (legend + *).
+   When that sibling is hidden (e.g. .js-selected-staff in step 3) the grid sat beside
+   the floated legend, so every element after a step legend starts below it. */
+.booking-step > legend ~ * {
+    clear: left;
+}
+
 /* booking.js moves focus to the step heading (tabindex="-1") so screen readers start there.
    The heading is not a control, so it needs no outline. Buttons and inputs keep their
    focus outline from the "keyboard users" rule at the top of this file. */
