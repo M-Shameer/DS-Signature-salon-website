@@ -76,7 +76,8 @@ class SlotService
             }
 
             $serviceIds = $package->services->pluck('id')->all();
-            $duration = (int) $package->services->sum('duration_minutes');
+            // packages.duration_minutes when set (> 0), else the sum of its services (see Package model).
+            $duration = $package->duration_minutes;
         }
 
         // Find staff qualified for all selected services.

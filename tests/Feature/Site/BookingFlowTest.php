@@ -65,6 +65,17 @@ class BookingFlowTest extends TestCase
             ->assertDontSee('coming soon');
     }
 
+    // "Book this" on a service: that service is already selected, with a "Change" line for booking.js.
+    public function test_preselected_service_is_marked_selected(): void
+    {
+        $response = $this->get('/book?service=balayage')->assertOk();
+
+        $this->assertMatchesRegularExpression('/value="service:6"[^>]*checked\s*>/', $response->getContent());
+        $this->assertDoesNotMatchRegularExpression('/value="service:1"[^>]*checked\s*>/', $response->getContent());
+        $response->assertSee('js-selected-item', false)
+            ->assertSee('Want more than one service? Choose a package, or mention it in the notes.');
+    }
+
     // Step 5 has a place for the promo message and a (hidden) discount line for booking.js.
     public function test_details_step_has_promo_message_and_discount_line(): void
     {

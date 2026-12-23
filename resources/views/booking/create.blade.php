@@ -73,13 +73,18 @@
                             <span class="fw-semibold">${{ number_format($package->price, 2) }}</span>
                         </label>
                     @endforeach
+
+                    <p class="small text-secondary mt-3 mb-0">Want more than one service? Choose a package, or mention it in the notes.</p>
                 </fieldset>
 
                 <fieldset class="booking-step" data-title="Stylist">
                     <legend tabindex="-1">2. Choose a stylist</legend>
+                    {{-- Shown by booking.js when the page opened with ?service= or ?package= --}}
+                    <p class="js-selected-item" hidden>Selected: <strong data-summary="item"></strong> —
+                        <button type="button" class="btn btn-link p-0 align-baseline js-change-item">Change</button></p>
                     <x-site.field-error name="staff_id" class="d-block mb-2" />
                     <x-site.alert type="warning" class="js-staff-note" role="status" hidden>
-                        Your chosen stylist does not do this one, so "Any stylist" is selected.
+                        Your chosen stylist does not do this one, so "Any stylist" is selected. You can choose another stylist below.
                     </x-site.alert>
                     <label class="choice">
                         <input type="radio" class="form-check-input" name="staff_id" value="" data-name="Any stylist"
@@ -97,6 +102,9 @@
 
                 <fieldset class="booking-step" data-title="Date">
                     <legend tabindex="-1">3. Choose a date</legend>
+                    {{-- Shown by booking.js when "Book with {name}" (?staff=) chose the stylist, so step 2 was skipped --}}
+                    <p class="js-selected-staff" hidden>Stylist: <strong data-summary="staff"></strong> —
+                        <button type="button" class="btn btn-link p-0 align-baseline js-change-staff">Change</button></p>
                     <x-site.field-error name="booking_date" class="d-block mb-2" />
                     <div class="choice-grid">
                         @foreach ($dates as $date)
