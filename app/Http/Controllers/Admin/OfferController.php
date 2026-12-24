@@ -51,8 +51,8 @@ class OfferController extends Controller
 
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255', 'unique:offers,title'],
-            'description' => ['nullable', 'string'],
-            'banner_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'description' => ['nullable', 'string', 'max:5000'],
+            'banner_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:max_width=6000,max_height=6000'],
             'discount_type' => ['required', Rule::in(['percent', 'fixed'])],
             'discount_value' => ['required', 'numeric', 'gt:0', 'max:99999999.99'],
             'applies_to' => ['required', Rule::in(['all', 'services', 'packages'])],
@@ -143,8 +143,8 @@ class OfferController extends Controller
                 'max:255',
                 Rule::unique('offers', 'title')->ignore($offer->id),
             ],
-            'description' => ['nullable', 'string'],
-            'banner_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'description' => ['nullable', 'string', 'max:5000'],
+            'banner_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:max_width=6000,max_height=6000'],
             'discount_type' => ['required', Rule::in(['percent', 'fixed'])],
             'discount_value' => ['required', 'numeric', 'gt:0', 'max:99999999.99'],
             'applies_to' => ['required', Rule::in(['all', 'services', 'packages'])],

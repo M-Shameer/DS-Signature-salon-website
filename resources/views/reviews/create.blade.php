@@ -24,7 +24,7 @@
 
                 <p class="text-secondary">Reviews are for completed appointments. Use the booking reference and phone number from your booking.</p>
 
-                <form action="{{ route('review.store') }}" method="post">
+                <form action="{{ route('review.store') }}" method="post" class="js-submit-once">
                     @csrf
                     {{-- Honeypot: real people never see or fill this field (checked in StoreReviewRequest) --}}
                     <div class="hp-field" aria-hidden="true">

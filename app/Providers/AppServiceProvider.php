@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Services\SettingService;
+use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -12,7 +15,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         // One SettingService per request, so its small cache is shared by every setting() call.
-        $this->app->scoped(\App\Services\SettingService::class);
+        $this->app->scoped(SettingService::class);
     }
 
     /**
@@ -20,6 +23,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        \Illuminate\Pagination\Paginator::useBootstrapFive();
+        Paginator::useBootstrapFive();
+
+        // On the live server every generated link and redirect uses https://.
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
     }
 }

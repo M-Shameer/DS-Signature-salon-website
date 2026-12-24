@@ -33,7 +33,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/admin/login', [
         AdminAuthController::class,
         'login',
-    ])->middleware('throttle:5,1')
+    ])->middleware('throttle:20,1') // per-IP backstop; the 5/min email+IP lockout is in the controller
         ->name('admin.login.submit');
 
 });

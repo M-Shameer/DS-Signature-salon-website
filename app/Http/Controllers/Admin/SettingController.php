@@ -43,7 +43,7 @@ class SettingController extends Controller
             $rules[$key] = 'nullable|string|max:20000';
         }
         foreach (['logo', 'logo_badge', 'hero_image', 'about_image'] as $key) {
-            $rules[$key] = 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120';
+            $rules[$key] = 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120|dimensions:max_width=6000,max_height=6000';
         }
         $data = $request->validate($rules);
         foreach ($data as $key => $value) {
