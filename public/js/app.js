@@ -7,6 +7,7 @@ document.addEventListener('DOMContentLoaded', function () {
     setupCopyButtons();
     setupCategoryFilter();
     setupConfirmForms();
+    setupSubmitOnce();
     setupLightbox();
     setupScrollReveal();
 });
@@ -165,6 +166,24 @@ function setupConfirmForms() {
             if (!window.confirm(form.dataset.confirm)) {
                 event.preventDefault();
             }
+        });
+    });
+}
+
+// Contact and review forms: disable the submit button after the first click,
+// so a double click cannot send the same message or review twice.
+function setupSubmitOnce() {
+    document.querySelectorAll('.js-submit-once').forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+            // A form stopped by another handler (e.g. a confirm box) stays usable.
+            if (event.defaultPrevented) {
+                return;
+            }
+
+            form.querySelectorAll('button[type="submit"]').forEach(function (button) {
+                button.disabled = true;
+                button.setAttribute('aria-disabled', 'true');
+            });
         });
     });
 }

@@ -58,7 +58,7 @@ class GalleryImageController extends Controller
             'title' => 'required|string|max:255',
             // Stores a category slug, so the website gallery filter can match it.
             'category' => ['nullable', 'string', Rule::exists('categories', 'slug')],
-            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120|dimensions:max_width=6000,max_height=6000',
             'sort_order' => 'required|integer|min:0|max:100000',
             'is_active' => 'required|boolean',
         ]);

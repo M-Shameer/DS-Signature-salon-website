@@ -25,8 +25,8 @@ class AccountTest extends TestCase
             'name' => 'Changed',
             'email' => 'changed@example.test',
             'current_password' => 'wrong-password-value',
-            'password' => 'brand-new-password-123',
-            'password_confirmation' => 'brand-new-password-123',
+            'password' => 'Brand-New-Password-123',
+            'password_confirmation' => 'Brand-New-Password-123',
         ])->assertSessionHasErrors('current_password');
 
         $user->refresh();
@@ -42,14 +42,14 @@ class AccountTest extends TestCase
             'name' => 'Changed',
             'email' => 'changed@example.test',
             'current_password' => 'local-test-only-password',
-            'password' => 'brand-new-password-123',
-            'password_confirmation' => 'brand-new-password-123',
+            'password' => 'Brand-New-Password-123',
+            'password_confirmation' => 'Brand-New-Password-123',
         ])->assertRedirect('/admin/account')->assertSessionHasNoErrors();
 
         $user->refresh();
         $this->assertSame('Changed', $user->name);
         $this->assertSame('changed@example.test', $user->email);
-        $this->assertTrue(Hash::check('brand-new-password-123', $user->password));
+        $this->assertTrue(Hash::check('Brand-New-Password-123', $user->password));
         $this->assertTrue(ActivityLog::where('action', 'admin_account_updated')->exists());
     }
 

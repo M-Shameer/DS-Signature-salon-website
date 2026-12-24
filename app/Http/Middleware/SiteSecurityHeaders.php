@@ -41,6 +41,11 @@ class SiteSecurityHeaders
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
 
+        // HSTS only over HTTPS on the live server, so local http:// keeps working.
+        if (app()->environment('production') && $request->secure()) {
+            $response->headers->set('Strict-Transport-Security', 'max-age=31536000');
+        }
+
         return $response;
     }
 }
