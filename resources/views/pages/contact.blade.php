@@ -78,7 +78,7 @@
 
                         {{-- method="post" so personal details never end up in the URL.
                              Errors come back from StoreContactRequest; old() refills the fields. --}}
-                        <form action="{{ route('contact.store') }}" method="post">
+                        <form action="{{ route('contact.store') }}" method="post" class="js-submit-once">
                             @csrf
                             {{-- Honeypot: real people never see or fill this field (checked in StoreContactRequest) --}}
                             <div class="hp-field" aria-hidden="true">

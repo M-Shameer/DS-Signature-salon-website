@@ -6,6 +6,8 @@ use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rules\Password;
 
 class AdminUserSeeder extends Seeder
 {
@@ -15,9 +17,19 @@ class AdminUserSeeder extends Seeder
         $email = env('ADMIN_EMAIL');
         $password = env('ADMIN_PASSWORD');
 
-        if (!$email || !$password || strlen($password) < 12) {
+        // Same password rule as the admin account page.
+        $validator = Validator::make(
+            ['email' => $email, 'password' => $password],
+            [
+                'email' => ['required', 'email'],
+                'password' => ['required', 'string', Password::min(8)->mixedCase()->numbers()->symbols()],
+            ]
+        );
+
+        if ($validator->fails()) {
             throw new \RuntimeException(
-                'ADMIN_EMAIL and ADMIN_PASSWORD must be set privately in .env (password at least 12 characters).'
+                'ADMIN_EMAIL and ADMIN_PASSWORD must be set privately in .env (password at least 8 characters, '
+                .'with upper and lower case letters, a number and a symbol).'
             );
         }
 

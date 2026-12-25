@@ -8,10 +8,17 @@ use App\Services\ActivityLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class AdminAuthController extends Controller
 {
+    // Wrong logins allowed per email + IP before a one-minute lockout.
+    private const MAX_ATTEMPTS = 5;
+
+    private const DECAY_SECONDS = 60;
+
     public function showLogin()
     {
         if (Auth::check()) {
@@ -30,19 +37,46 @@ class AdminAuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
+        $throttleKey = $this->throttleKey($request);
+
+        if (RateLimiter::tooManyAttempts($throttleKey, self::MAX_ATTEMPTS)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+
+            // Never log the password; only the email that was tried.
+            $activityLogger->log(
+                'admin_login_locked',
+                null,
+                'Admin login locked after too many attempts for '.Str::limit($credentials['email'], 100).'.'
+            );
+
+            throw ValidationException::withMessages([
+                'email' => "Too many login attempts. Please try again in {$seconds} seconds.",
+            ])->status(429);
+        }
+
         $user = User::where('email', $credentials['email'])
             ->where('role', 'admin')
             ->where('is_active', true)
             ->first();
 
         if (
-            !$user ||
-            !Hash::check($credentials['password'], $user->password)
+            ! $user ||
+            ! Hash::check($credentials['password'], $user->password)
         ) {
+            RateLimiter::hit($throttleKey, self::DECAY_SECONDS);
+
+            $activityLogger->log(
+                'admin_login_failed',
+                null,
+                'Failed admin login for '.Str::limit($credentials['email'], 100).'.'
+            );
+
             throw ValidationException::withMessages([
                 'email' => 'The provided login details are incorrect.',
             ]);
         }
+
+        RateLimiter::clear($throttleKey);
 
         Auth::login($user, false);
 
@@ -81,5 +115,10 @@ class AdminAuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('admin.login');
+    }
+
+    private function throttleKey(Request $request): string
+    {
+        return 'admin-login|'.Str::lower((string) $request->input('email')).'|'.$request->ip();
     }
 }
